@@ -65,10 +65,12 @@ export function TheLuaChonMacDinhDonVi() {
   const { kho, quyen, bao, ghiNhatKy } = useUngDung();
   const [gt, setGt] = useState<LuaChonMacDinh | undefined>();
   const [goc, setGoc] = useState<string>("");
+  // Khóa ô nhập đến khi đọc xong bộ đã lưu — tránh kết quả đọc (chậm) ghi đè phần cán bộ vừa sửa
+  const [daNap, setDaNap] = useState(false);
   useEffect(() => {
-    void docLuaChonDonVi(kho).then((l) => { setGt(l ?? undefined); setGoc(JSON.stringify(l ?? null)); });
+    void docLuaChonDonVi(kho).then((l) => { setGt(l ?? undefined); setGoc(JSON.stringify(l ?? null)); setDaNap(true); });
   }, [kho]);
-  const sua = quyen("CAI_DAT");
+  const sua = quyen("CAI_DAT") && daNap;
   const daSua = JSON.stringify(gt ?? null) !== goc;
   return (
     <div>
@@ -77,7 +79,7 @@ export function TheLuaChonMacDinhDonVi() {
         mỗi dự án sửa được ở Thông tin dự án, mỗi hộ vẫn chọn riêng được. Lựa chọn thiếu lý do coi như chưa đặt.
       </p>
       <BangLuaChonMacDinh gt={gt} doi={setGt} sua={sua} />
-      {sua ? (
+      {quyen("CAI_DAT") ? (
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 8 }}>
           <button className="nut nut-chinh" disabled={!daSua} onClick={async () => {
             const v = chuanHoaLuaChon(gt) ?? null;
