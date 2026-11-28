@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { taoDuAnMau } from "../src/du-lieu-mau";
 import type { Ho } from "../src/mo-hinh";
-import { CHUA_PHAN_LOAI, dsVuongMac, tenNhom, tongHopVuongMac } from "../src/vuong-mac";
+import { CHUA_PHAN_LOAI, dsVuongMac, excelVuongMac, tenNhom, tongHopVuongMac } from "../src/vuong-mac";
+import ExcelJS from "exceljs";
 
 describe("M-5 — bảng điều khiển vướng mắc", () => {
   const { duAn, ho } = taoDuAnMau();
@@ -28,5 +29,12 @@ describe("M-5 — bảng điều khiển vướng mắc", () => {
       ["Chưa nhận tiền", 1, 8, 8],
       ["Chưa phân loại", 1, null, null],
     ]);
+  });
+  it("Excel: trang theo nhóm và chi tiết", async () => {
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load((await excelVuongMac(ds, "2026-11-28")) as never);
+    expect(wb.worksheets.map((w) => w.name)).toEqual(["Theo nhóm", "Chi tiết"]);
+    expect(wb.getWorksheet("Theo nhóm")!.getCell("A3").value).toBe("Giá đất, đơn giá bồi thường");
+    expect(wb.getWorksheet("Chi tiết")!.rowCount).toBe(1 + ds.length);
   });
 });

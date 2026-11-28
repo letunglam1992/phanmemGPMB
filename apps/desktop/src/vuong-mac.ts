@@ -84,3 +84,19 @@ export function tongHopVuongMac(ds: DongVuongMac[]): NhomTongHop[] {
       };
     });
 }
+
+/** M-5: Excel bảng vướng mắc — tổng hợp theo nhóm và danh sách chi tiết (sắp tồn lâu nhất trước). */
+export async function excelVuongMac(ds: DongVuongMac[], homNay: string): Promise<Uint8Array> {
+  const { default: E } = await import("exceljs");
+  const wb = new E.Workbook();
+  const th = wb.addWorksheet("Theo nhóm");
+  th.addRow([`Vướng mắc của các hộ chưa bàn giao mặt bằng — số liệu đến ${homNay.split("-").reverse().join("/")}`]).font = { bold: true };
+  th.addRow(["Nhóm nguyên nhân (cán bộ chọn)", "Số hộ", "Số vướng mắc", "Tồn lâu nhất (ngày)", "Tồn trung bình (ngày)"]).font = { bold: true };
+  for (const x of tongHopVuongMac(ds)) th.addRow([tenNhom(x.nhom), x.soHo, x.soVuongMac, x.tonLauNhat, x.tonTrungBinh]);
+  th.columns.forEach((c, i) => { c.width = [36, 10, 14, 18, 20][i]; });
+  const ct = wb.addWorksheet("Chi tiết");
+  ct.addRow(["Dự án", "Mã hồ sơ", "Họ tên", "Nhóm", "Bước", "Nội dung", "Ngày ghi", "Số ngày tồn"]).font = { bold: true };
+  for (const d of ds) ct.addRow([d.tenDuAn, d.ma, d.ten, tenNhom(d.nhom), d.buoc ?? "Chung của hộ", d.noiDung, d.ngay ? d.ngay.split("-").reverse().join("/") : "", d.soNgayTon]);
+  ct.columns.forEach((c, i) => { c.width = [28, 10, 24, 26, 26, 50, 12, 12][i]; });
+  return new Uint8Array(await wb.xlsx.writeBuffer());
+}

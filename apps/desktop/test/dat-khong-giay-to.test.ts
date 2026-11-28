@@ -102,3 +102,22 @@ describe("VM-11 — biểu thức khối lượng đồng/ha/năm", () => {
     expect(thuTinh("=(10-4)*0,5").giaTri?.toString()).toBe("3");
   });
 });
+
+describe("K-9 — lựa chọn mặc định của dự án cho VM-39, VM-40", () => {
+  it("VM-39: hộ chưa ghi lý do → dùng mặc định của dự án (Tạm tính, ghi nguồn); hộ có lý do riêng → giữ của hộ", () => {
+    const k: KhongGiayTo = { dieu: "D8", ngaySuDung: "1975-01-01" };
+    const da: DuAn = { ...duAn, luaChonMacDinh: { vm39: { lyDo: "Công văn hướng dẫn của Sở (thử)" } } };
+    const d = tien(thua(k, { dienTichThuHoi: "100" }), "B03", da)!;
+    expect(d.trangThai).toBe("TAM_TINH");
+    expect(d.luaChon[0]).toMatchObject({ ma: "VM-39", lyDo: "Mặc định của dự án (K-9): Công văn hướng dẫn của Sở (thử)" });
+    expect(tien(thua({ ...k, lyDoVm39: "Riêng hộ (thử)" }, { dienTichThuHoi: "100" }), "B03", da)!.luaChon[0]!.lyDo).toBe("Riêng hộ (thử)");
+  });
+  it("VM-40: phần còn lại Điều 9 theo mặc định của dự án; thửa chọn riêng thì theo thửa", () => {
+    const k: KhongGiayTo = { dieu: "D9", ngaySuDung: "2000-01-01", giaConLai: nn };
+    const da: DuAn = { ...duAn, luaChonMacDinh: { conLai: { cach: "NN", lyDo: "Thống nhất của Hội đồng (thử)" } } };
+    const d = tien(thua(k), "B04.CL", da)!;
+    expect(d.thanhTien!.toString()).toBe("15000000");
+    expect(d.luaChon[0]!.lyDo).toBe("Mặc định của dự án (K-9): Thống nhất của Hội đồng (thử)");
+    expect(tien(thua({ ...k, conLai: { cach: "KHONG", lyDo: "x" } }), "B04.CL", da)!.thanhTien!.toString()).toBe("0");
+  });
+});

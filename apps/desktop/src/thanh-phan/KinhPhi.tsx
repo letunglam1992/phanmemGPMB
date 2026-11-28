@@ -11,7 +11,9 @@ import { homNayIso } from "../trang-thai";
 import { moTaQd } from "../phuong-an";
 import { CAN_CU_KINH_PHI, CAN_CU_KP_CUONG_CHE, TEN_LOAI_KHOAN_KP, giaiNganHieuLuc, kinhPhiRong, quyetToanChiTra, tinhKinhPhi, type KinhPhiTcth, type LoaiKhoanKp } from "../quyet-toan";
 import { xuatExcelQuyetToan } from "../xuat-excel";
-import { tinhKeHoachVon, type KeHoachVon } from "../ke-hoach-von";
+import { excelKeHoachVon, tinhKeHoachVon, type KeHoachVon } from "../ke-hoach-von";
+import { taiXuong } from "../tai-xuong";
+import { tenTep } from "../ten-tep";
 
 const tien = (d: Decimal | null | undefined) => (d ? dinhDang(d, 0) : "—");
 const LOP_MUC = { CAO: "thong-bao-do", TRUNG_BINH: "thong-bao-vang", THONG_TIN: "thong-bao-xanh" } as const;
@@ -173,6 +175,8 @@ function TheKeHoachVon({ duAn }: { duAn: DuAn }) {
       <div className="the-dau">
         <h3>Kế hoạch vốn bồi thường, hỗ trợ, tái định cư</h3>
         <span className="mo chu-nho">số vốn, quyết định giao do đơn vị nhập — đối chiếu với phương án đã duyệt và giải ngân</span>
+        <span style={{ flex: 1 }} />
+        <button className="nut nut-nho" disabled={!ds.length} onClick={async () => taiXuong(await excelKeHoachVon({ ...duAn, keHoachVon: ds }, r), `Ke-hoach-von_${tenTep(duAn.ten, 60)}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}>Xuất Excel</button>
       </div>
       <div className="the-than">
         <table className="bang">

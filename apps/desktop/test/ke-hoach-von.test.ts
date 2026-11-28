@@ -5,7 +5,10 @@ import { D } from "@gpmb/core";
 import { taoDuAnMau } from "../src/du-lieu-mau";
 import { chotPhuongAn, pheDuyet } from "../src/phuong-an";
 import type { DuAn, Ho } from "../src/mo-hinh";
-import { tinhKeHoachVon } from "../src/ke-hoach-von";
+import { excelKeHoachVon, tinhKeHoachVon } from "../src/ke-hoach-von";
+import { canhBaoDuAn } from "../src/trang-thai";
+import { tinhHo } from "../src/tinh-ho";
+import ExcelJS from "exceljs";
 
 const cs = cs0 as unknown as BoChinhSach;
 
@@ -71,5 +74,17 @@ describe("M-1 — kinh phí GPMB theo kế hoạch vốn", () => {
     expect(r.canhBao).toEqual([]);
     expect(r.theoNam.find((x) => x.nam === 2027)!.von.toFixed()).toBe("4000000");
     expect(r.tyLeGiaiNgan).toBeGreaterThan(0);
+  });
+  it("cảnh báo vốn lên chuông (cảnh báo dự án) chỉ khi đã nhập kế hoạch vốn; Excel ba trang", async () => {
+    const { da, hos } = await duLieu();
+    const ds = hos.map((h) => ({ h, k: tinhHo(cs, da, h) }));
+    expect(canhBaoDuAn(da, ds, "2027-02-01").some((c) => c.noiDung.startsWith("Kế hoạch vốn"))).toBe(false);
+    const von: DuAn = { ...da, keHoachVon: [{ id: "1", nam: 2026, soTien: "1000", soQd: "1", ngayQd: "2026-03-01" }] };
+    const cb = canhBaoDuAn(von, ds, "2027-02-01").filter((c) => c.noiDung.startsWith("Kế hoạch vốn"));
+    expect(cb.map((c) => c.muc)).toContain("CAO");
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load((await excelKeHoachVon(von, tinhKeHoachVon(von, hos, [], "2027-02-01"))) as never);
+    expect(wb.worksheets.map((w) => w.name)).toEqual(["Tổng hợp", "Theo năm", "Quyết định giao vốn"]);
+    expect(wb.getWorksheet("Tổng hợp")!.getCell("B2").value).toBe(1000);
   });
 });

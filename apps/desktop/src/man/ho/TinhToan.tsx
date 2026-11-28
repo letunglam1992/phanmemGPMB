@@ -100,6 +100,7 @@ export function TabTinhToan({ h, duAn, kq }: { h: Ho; duAn: DuAn; kq: KetQuaHo }
             }}>Xuất Word (kèm giải trình)</button>
             <button className="nut nut-nho" title="In bảng tính kèm giải trình; chọn máy in “Microsoft Print to PDF” để lưu PDF" onClick={() => inTaiLieu(taiLieuBangTinh(duAn, h, kq))}>In / PDF</button>
             <button className="nut nut-nho" title="M-3: phiếu một trang cho hộ dân — thửa, các khoản tạm tính theo nhóm, căn cứ chính, tiến độ, nơi liên hệ (chỉ in, không gửi ra ngoài)" onClick={() => inTaiLieu(taiLieuPhieuTraCuu(duAn, h, kq, donViSuDung(dsDonVi)))}>Phiếu cho hộ dân</button>
+            <button className="nut nut-nho" title="Phiếu thông tin cho hộ dân dạng Word (sửa được trước khi in)" onClick={async () => { if (await taiXuong(taoDocx(taiLieuPhieuTraCuu(duAn, h, kq, donViSuDung(dsDonVi))), tenTep(`Phieu-thong-tin_${h.ma} ${h.ten}.docx`), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")) bao("Đã xuất Word phiếu thông tin"); }}>Phiếu (Word)</button>
             <button className="nut nut-nho" title="Tạo tệp PDF trực tiếp (không cần hộp in, máy in PDF) — chữ chọn, tìm được (phông Liberation Serif nhúng kèm)" onClick={async () => {
               try {
                 const tl = taiLieuBangTinh(duAn, h, kq);

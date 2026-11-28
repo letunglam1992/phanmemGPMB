@@ -364,7 +364,21 @@ export function FormDuAn({ d, setD }: { d: DuAn; setD: (d: DuAn) => void }) {
       <details className="mt-8" open={!!d.luaChonMacDinh}>
         <summary className="chu-nho"><b>Lựa chọn mặc định của dự án (K-9)</b> — hộ chưa chọn riêng thì tính theo lựa chọn này</summary>
         <BangLuaChonMacDinh gt={d.luaChonMacDinh} doi={(l) => setD({ ...d, luaChonMacDinh: l })} />
+        <NutApBoDonVi ap={(l) => setD({ ...d, luaChonMacDinh: l })} />
       </details>
       </div>
+  );
+}
+
+/** K-9: áp bộ lựa chọn mặc định của đơn vị cho dự án (dự án tạo trước 1.3.7 hoặc khi đơn vị đổi bộ). */
+function NutApBoDonVi({ ap }: { ap: (l: NonNullable<DuAn["luaChonMacDinh"]>) => void }) {
+  const { kho, bao } = useUngDung();
+  return (
+    <button className="nut nut-nho mt-6" type="button" onClick={async () => {
+      const l = await docLuaChonDonVi(kho);
+      if (!l) return bao("Đơn vị chưa đặt bộ lựa chọn mặc định (Cài đặt chung → Lựa chọn mặc định)", "loi");
+      ap(l);
+      bao("Đã áp bộ lựa chọn của đơn vị — bấm Lưu để ghi vào dự án");
+    }}>Áp bộ lựa chọn của đơn vị</button>
   );
 }

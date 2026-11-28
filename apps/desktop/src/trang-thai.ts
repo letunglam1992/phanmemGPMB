@@ -21,6 +21,7 @@ import { HAN_BUOC, hanBuocChung, hanThuHoiNhom, nhomThuHoi, hanGuiQdBan, hanPheD
 import { LICH_TRONG, type LichLamViec } from "./lich-lam-viec";
 import { tinhChiTra, type GiaiDoanTyLe } from "./chi-tra";
 import { dinhDang } from "@gpmb/core";
+import { tinhKeHoachVon } from "./ke-hoach-von";
 import { dtDaBanGiao, dtThuHoiHo } from "./ban-giao";
 import { TEN_LOAI_DON, canhBaoThuTucDon, hanDon, hanGuiQd } from "./khieu-nai";
 import { TEN_LOAI_CC, cuongCheDangMo, kiemCuongChe } from "./cuong-che";
@@ -340,6 +341,11 @@ export function canhBaoDuAn(duAn: DuAn, ds: { h: Ho; k: KetQuaHo }[], homNay: st
     out.push({ muc: "CAO", duAnId: duAn.id, hoId: l.h.id, noiDung: `${l.h.ma} · ${l.h.ten}: hồ sơ đã sửa sau khi phương án bản ${l.ban.so} được phê duyệt${l.ban.pheDuyet?.so ? ` (${l.ban.pheDuyet.so})` : ""} — tạm tính khác số đã duyệt; nếu đúng cần lập phương án điều chỉnh` });
   const chuaDu = ds.filter(({ h, k }) => k.tong.soDongThieuCanCu && !dangLapPhuongAn(hoHieuLuc(duAn, h))).length;
   if (chuaDu) out.push({ muc: "THONG_TIN", duAnId: duAn.id, noiDung: `${chuaDu} hồ sơ đang điều tra, kiểm đếm chưa đủ số liệu tính (giá đất, khối lượng…)` });
+  // M-1: kế hoạch vốn — chỉ khi dự án đã nhập kế hoạch vốn (tránh nhắc thông tin ở mọi dự án)
+  if (duAn.keHoachVon?.length) {
+    const v = tinhKeHoachVon(duAn, ds.map((x) => x.h), tyLeCham, homNay);
+    for (const c of v.canhBao) if (c.muc !== "THONG_TIN") out.push({ muc: c.muc, duAnId: duAn.id, noiDung: `Kế hoạch vốn: ${c.noiDung}`, canCu: "Số vốn, quyết định giao do đơn vị nhập (Chi trả, kinh phí → Kế hoạch vốn)" });
+  }
   return out;
 }
 

@@ -110,3 +110,36 @@ export function tinhKeHoachVon(duAn: DuAn, hos: Ho[], tyLe: GiaiDoanTyLe[], homN
     canhBao,
   };
 }
+
+/** M-1: Excel theo dõi kế hoạch vốn — tổng hợp, theo năm, danh sách quyết định giao vốn, cảnh báo. */
+export async function excelKeHoachVon(duAn: DuAn, r: KetQuaVon): Promise<Uint8Array> {
+  const { default: E } = await import("exceljs");
+  const wb = new E.Workbook();
+  const n = (d: Decimal) => d.toNumber();
+  const th = wb.addWorksheet("Tổng hợp");
+  th.addRow([`Theo dõi kế hoạch vốn bồi thường, hỗ trợ, tái định cư — ${duAn.ten}`]).font = { bold: true };
+  for (const [ten, gt] of [
+    ["Tổng vốn đã bố trí", n(r.tongVon)],
+    ["Phải trả theo phương án đã phê duyệt", n(r.pheDuyet)],
+    ["Dự toán kinh phí tổ chức thực hiện", n(r.duToanKp)],
+    ["Nhu cầu", n(r.nhuCau)],
+    ["Đã chi trả cho người có đất", n(r.daChiTra)],
+    ["Kinh phí tổ chức thực hiện đã giải ngân", n(r.daGiaiNganKp)],
+    ["Đã giải ngân", n(r.daGiaiNgan)],
+    ["Vốn còn lại", n(r.conLaiVon)],
+    ["Nhu cầu vượt vốn", n(r.thieuVon)],
+  ] as const) th.addRow([ten, gt]);
+  th.addRow(["Tỷ lệ giải ngân / vốn (%)", r.tyLeGiaiNgan]);
+  th.addRow([]);
+  for (const c of r.canhBao) th.addRow([`Cảnh báo: ${c.noiDung}`]);
+  th.columns.forEach((c, i) => { c.width = [48, 20][i]; if (i === 1) c.numFmt = "#,##0"; });
+  const tn = wb.addWorksheet("Theo năm");
+  tn.addRow(["Năm", "Vốn giao (đ)", "Giải ngân trong năm (đ)", "Còn lại (đ)"]).font = { bold: true };
+  for (const x of r.theoNam) tn.addRow([x.nam, n(x.von), n(x.giaiNgan), n(x.conLai)]);
+  tn.columns.forEach((c, i) => { c.width = [8, 20, 22, 20][i]; if (i) c.numFmt = "#,##0"; });
+  const qd = wb.addWorksheet("Quyết định giao vốn");
+  qd.addRow(["Năm", "Số vốn (đ)", "Số quyết định", "Ngày", "Nguồn vốn", "Người ghi"]).font = { bold: true };
+  for (const k of duAn.keHoachVon ?? []) qd.addRow([k.nam, laSo(k.soTien) ? Number(k.soTien) : k.soTien, k.soQd, k.ngayQd.split("-").reverse().join("/"), k.nguonVon ?? "", k.nguoiGhi ?? ""]);
+  qd.columns.forEach((c, i) => { c.width = [8, 18, 24, 12, 24, 16][i]; if (i === 1) c.numFmt = "#,##0"; });
+  return new Uint8Array(await wb.xlsx.writeBuffer());
+}

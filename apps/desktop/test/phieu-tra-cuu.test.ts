@@ -32,3 +32,13 @@ describe("M-3 — phiếu tra cứu cho hộ dân", () => {
     expect(taoHtmlIn(tl)).toContain("Đơn vị thực hiện bồi thường, hỗ trợ, tái định cư của dự án");
   });
 });
+
+describe("M-3 — phiếu dạng Word", () => {
+  it("tạo được tệp Word, có tiêu đề phiếu", async () => {
+    const PizZip = (await import("pizzip")).default;
+    const { taoDocx } = await import("../src/van-ban/tai-lieu-don-gian");
+    const { duAn, ho } = taoDuAnMau();
+    const docx = taoDocx(taiLieuPhieuTraCuu(duAn, ho[0]!, tinhHo(cs, duAn, ho[0]!), null));
+    expect(new PizZip(docx).file("word/document.xml")!.asText()).toContain("PHIẾU THÔNG TIN BỒI THƯỜNG");
+  });
+});

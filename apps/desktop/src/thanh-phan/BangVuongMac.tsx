@@ -2,7 +2,8 @@
 import { useMemo, useState } from "react";
 import { useUngDung } from "../ung-dung";
 import { homNayIso } from "../trang-thai";
-import { dsVuongMac, tenNhom, tongHopVuongMac, type NhomHienThi } from "../vuong-mac";
+import { dsVuongMac, excelVuongMac, tenNhom, tongHopVuongMac, type NhomHienThi } from "../vuong-mac";
+import { taiXuong } from "../tai-xuong";
 
 export function TheVuongMac() {
   const { dsDuAn, hoCua, di } = useUngDung();
@@ -14,7 +15,7 @@ export function TheVuongMac() {
   const hien = (loc ? ds.filter((d) => d.nhom === loc) : ds).slice(0, 12);
   return (
     <div className="the" data-bang-vuong-mac>
-      <div className="the-dau"><h3>Vướng mắc chưa bàn giao</h3><span className="mo chu-nho">{ds.length} vướng mắc · nhóm do cán bộ chọn khi ghi</span></div>
+      <div className="the-dau"><h3>Vướng mắc chưa bàn giao</h3><span className="mo chu-nho">{ds.length} vướng mắc · nhóm do cán bộ chọn khi ghi</span><span style={{ flex: 1 }} /><button className="nut nut-nho" onClick={async () => taiXuong(await excelVuongMac(ds, homNay), `Vuong-mac_${homNay}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}>Xuất Excel</button></div>
       <div className="the-than">
         <table className="bang">
           <thead><tr><th>Nhóm nguyên nhân</th><th className="so">Hộ</th><th className="so">Tồn lâu nhất</th><th className="so">TB (ngày)</th></tr></thead>
