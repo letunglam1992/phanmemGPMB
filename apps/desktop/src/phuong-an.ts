@@ -385,3 +385,39 @@ export function moTaDemBanPA(d: DemBanPA | undefined): string {
     d.daPheDuyet && `${d.daPheDuyet} bản đã phê duyệt`,
   ].filter(Boolean).join("; ");
 }
+
+/**
+ * M-2 (docs/23): bảng chênh lệch hai bản phương án (hoặc bản ↔ tạm tính hiện tại) cho cả dự án — theo hộ, theo cột tổng hợp
+ * và theo từng khoản — để lập tờ trình điều chỉnh phương án. Chỉ tổng hợp số liệu đã tính, không tự kết luận lý do chênh.
+ */
+export async function excelSoSanhPhuongAn(tenDuAn: string, tenA: string, tenB: string, kq: ReturnType<typeof soSanh>): Promise<Uint8Array> {
+  const { default: E } = await import("exceljs");
+  const wb = new E.Workbook();
+  const so = (x: string | null) => (x == null ? null : D(x).toNumber());
+  const ws = wb.addWorksheet("Theo hộ");
+  ws.addRow([`So sánh phương án — ${tenDuAn}: ${tenA} → ${tenB}`]).font = { bold: true };
+  ws.addRow(["Mã", "Họ tên", `${tenA} (đ)`, `${tenB} (đ)`, "Chênh lệch (đ)", "Thay đổi"]).font = { bold: true };
+  const TEN: Record<string, string> = { THEM: "Thêm hộ", BO: "Bỏ hộ", TANG: "Tăng", GIAM: "Giảm", GIU: "Không đổi" };
+  for (const d of kq.dong) ws.addRow([d.ma, d.ten, so(d.truoc), so(d.sau), so(d.chenh), TEN[d.loai] ?? d.loai]);
+  ws.addRow(["", "Tổng cộng", so(kq.tongTruoc), so(kq.tongSau), so(kq.chenh)]).font = { bold: true };
+  ws.columns.forEach((c, i) => {
+    c.width = [10, 28, 18, 18, 18, 12][i];
+    if (i >= 2 && i <= 4) c.numFmt = "#,##0";
+  });
+  // theo cột tổng hợp (bồi thường đất, tài sản, hỗ trợ…): cộng chênh của các hộ
+  const cot = new Map<string, { ten: string; chenh: ReturnType<typeof D> }>();
+  for (const d of kq.dong) for (const c of d.cot) {
+    const x = cot.get(c.cot) ?? { ten: c.ten, chenh: D(0) };
+    x.chenh = x.chenh.plus(c.chenh);
+    cot.set(c.cot, x);
+  }
+  const tc = wb.addWorksheet("Theo cột tổng hợp");
+  tc.addRow(["Cột", "Chênh lệch (đ)"]).font = { bold: true };
+  for (const x of cot.values()) tc.addRow([x.ten, x.chenh.toNumber()]);
+  tc.columns.forEach((c, i) => { c.width = [40, 18][i]; if (i === 1) c.numFmt = "#,##0"; });
+  const ck = wb.addWorksheet("Chi tiết khoản");
+  ck.addRow(["Mã hộ", "Họ tên", "Mã khoản", "Nội dung", `${tenA} (đ)`, `${tenB} (đ)`, "Chênh lệch (đ)"]).font = { bold: true };
+  for (const d of kq.dong) for (const k of d.khoan) ck.addRow([d.ma, d.ten, k.ma, k.noiDung, so(k.truoc), so(k.sau), so(k.chenh)]);
+  ck.columns.forEach((c, i) => { c.width = [10, 24, 10, 50, 16, 16, 16][i]; if (i >= 4) c.numFmt = "#,##0"; });
+  return new Uint8Array(await wb.xlsx.writeBuffer());
+}

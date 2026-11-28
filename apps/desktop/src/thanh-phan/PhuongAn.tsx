@@ -40,6 +40,8 @@ import {
 } from "../phuong-an";
 import { Chon } from "./Chon";
 import { coDot, dsDot, tenDot, timDot } from "../dot-thu-hoi";
+import { excelSoSanhPhuongAn } from "../phuong-an";
+import { taiXuong } from "../tai-xuong";
 import { QUY_TAC_SOAT, TEN_MUC_SOAT, demSoat, soatPhuongAn, type KetQuaSoat } from "../soat-phuong-an";
 
 const dong = (x: string | null | undefined) => (x == null ? "—" : dinhDang(D(x), 0));
@@ -258,7 +260,7 @@ export function ThePhuongAn({ duAn, kq }: { duAn: DuAn; kq: { h: Ho; k: KetQuaHo
       )}
       {hop?.loai === "huy" && <HopHuy p={hop.p} dong={() => setHop(null)} luu={async (lyDo) => { await capNhat(huyBan(hop.p, lyDo, nguoiDung)); await ghiNhatKy("Hủy bản phương án", `${duAn.ten} – bản ${hop.p.so}: ${lyDo}`); }} />}
       {hop?.loai === "xem" && <HopXem p={hop.p} dong={() => setHop(null)} />}
-      {hop?.loai === "so-sanh" && <HopSoSanh ds={ds} kq={kq} dong={() => setHop(null)} />}
+      {hop?.loai === "so-sanh" && <HopSoSanh ds={ds} kq={kq} tenDuAn={duAn.ten} dong={() => setHop(null)} />}
     </div>
   );
 }
@@ -591,7 +593,7 @@ function HopXem({ p, dong: dongHop }: { p: PhienBanPA; dong: () => void }) {
 
 const HIEN_TAI = "__hien_tai";
 
-function HopSoSanh({ ds, kq, dong: dongHop }: { ds: PhienBanPA[]; kq: { h: Ho; k: KetQuaHo }[]; dong: () => void }) {
+function HopSoSanh({ ds, kq, tenDuAn, dong: dongHop }: { ds: PhienBanPA[]; kq: { h: Ho; k: KetQuaHo }[]; tenDuAn: string; dong: () => void }) {
   const [a, setA] = useState(ds.find((p) => p.trangThai === "DA_PHE_DUYET")?.id ?? ds[0]?.id ?? "");
   const [b, setB] = useState(HIEN_TAI);
   const [mo, setMo] = useState<string | null>(null);
@@ -613,6 +615,9 @@ function HopSoSanh({ ds, kq, dong: dongHop }: { ds: PhienBanPA[]; kq: { h: Ho; k
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 10 }}>
         <span>Từ</span>{chon(a, setA, false)}<span>đến</span>{chon(b, setB, true)}
         <span className="mo day-phai">{ten(a)}: {dong(kqSs.tongTruoc)} đ → {ten(b)}: {dong(kqSs.tongSau)} đ · chênh <b>{dau(kqSs.chenh)}</b> đ</span>
+        <button className="nut nut-nho" disabled={!kqSs.dong.length} title="M-2: bảng chênh lệch theo hộ, theo cột tổng hợp, theo từng khoản — dùng lập tờ trình điều chỉnh phương án" onClick={async () => {
+          await taiXuong(await excelSoSanhPhuongAn(tenDuAn, ten(a), ten(b), kqSs), `So-sanh-phuong-an_${ten(a)}_${ten(b)}.xlsx`.replace(/\s+/g, "-"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        }}>Xuất Excel</button>
       </div>
       {b === HIEN_TAI && <div className="thong-bao thong-bao-xanh">So với tạm tính hiện tại chỉ xét các hộ có trong {ten(a)}.</div>}
       <table className="bang">
