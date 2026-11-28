@@ -4,6 +4,22 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.3.7
+
+- **Thời hạn theo Nghị quyết 254/2025/QH15** (hiệu lực 01/01/2026): thông báo thu hồi đất chậm nhất **60 ngày** (đất nông nghiệp) /
+  **120 ngày** (đất phi nông nghiệp) trước quyết định thu hồi; niêm yết phương án **10 ngày**; đối thoại **không quá 30 ngày** kể từ
+  ngày lấy ý kiến. Việc có ngày trước 01/01/2026 vẫn theo Luật Đất đai (90/180, 30, 60 ngày). Có trích nguyên văn NQ 254, NĐ 49/2026
+  để tra cứu.
+- **Kế hoạch vốn** (Dự án → Chi trả, kinh phí): nhập vốn giao theo năm kèm số, ngày quyết định; so với phương án đã duyệt, kinh phí tổ
+  chức thực hiện và số đã giải ngân; cảnh báo vượt vốn.
+- **Lựa chọn mặc định** cho các điểm văn bản chưa rõ (VM-17, VM-39, VM-40): đặt một lần ở Cài đặt chung, áp cho dự án mới, hộ vẫn
+  chọn riêng được.
+- **Bản đồ**: xuất phần thửa thu hồi ra **GeoJSON / DXF** để gửi đơn vị đo đạc; **sơ đồ thửa** của hộ (tải PNG hoặc kèm cuối văn bản
+  Word của hộ — sơ đồ minh họa, không phải trích lục).
+- **Phiếu thông tin cho hộ dân** (một trang) ở màn Tính toán của hộ; **Xuất Excel** bảng chênh lệch hai bản phương án.
+- **Tổng quan**: bảng vướng mắc của các hộ chưa bàn giao theo nhóm nguyên nhân, số ngày tồn; khi ghi vướng mắc chọn nhóm nguyên nhân.
+- Mở phần mềm nhanh hơn: các màn ít dùng chỉ nạp khi mở lần đầu.
+
 ## 1.3.6
 
 - **Bản đồ — nhập và nhận diện tốt hơn hẳn** (thử trên 4 tệp trích đo thật): bản trích đo gCadas dựng đủ thửa (vd. 594/594,

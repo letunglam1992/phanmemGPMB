@@ -33,14 +33,15 @@ test("Bước 7: ghi không đồng ý, ngày lấy ý kiến → hạn đối t
   await k.getByLabel("Ngày tổ chức lấy ý kiến").fill("01/09/2026");
   await k.getByLabel("Ngày tổ chức lấy ý kiến").press("Tab");
   await k.getByLabel("Nội dung ý kiến về phương án").fill("Đề nghị xem lại đơn giá cây nhãn");
-  await expect(k).toContainText("hạn tổ chức đối thoại: 02/11/2026");
+  // NQ 254 (điểm b k9 Đ3): lấy ý kiến từ 01/01/2026 → đối thoại không quá 30 ngày
+  await expect(k).toContainText("hạn tổ chức đối thoại: 01/10/2026");
   await expect(k.getByRole("button", { name: /Ghi ngày lấy ý kiến này cho 1 hồ sơ khác/ })).toBeVisible();
   await p.getByRole("button", { name: "Lưu hồ sơ" }).click();
   // Soát phương án: nhắc chưa đối thoại (hoặc quá hạn, tùy ngày chạy)
   await p.keyboard.press("Alt+3");
   await p.getByRole("button", { name: "Soát phương án" }).click();
   const hop = p.locator("[role=dialog]", { hasText: "Soát phương án" });
-  await expect(hop).toContainText("Không đồng ý phương án (Đề nghị xem lại đơn giá cây nhãn), chưa ghi đối thoại — hạn 02/11/2026");
+  await expect(hop).toContainText("Không đồng ý phương án (Đề nghị xem lại đơn giá cây nhãn), chưa ghi đối thoại — hạn 01/10/2026");
   await p.keyboard.press("Escape");
   // ghi đối thoại → thống nhất
   await p.locator("[role=tablist] button", { hasText: "Hộ, cá nhân" }).click();
