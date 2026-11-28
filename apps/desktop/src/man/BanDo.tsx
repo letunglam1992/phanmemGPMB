@@ -7,7 +7,8 @@ import { useUngDung } from "../ung-dung";
 import { type DuAn, type Ho } from "../mo-hinh";
 import { HopThoai } from "../thanh-phan/chung";
 import { tinhHo } from "../tinh-ho";
-import { THU_TU_TRANG_THAI, homNayIso, trangThaiHo, type TrangThaiGpmb } from "../trang-thai";
+import { THU_TU_TRANG_THAI, TT_GPMB, homNayIso, trangThaiHo, type TrangThaiGpmb } from "../trang-thai";
+import { dxfThuHoi, geoJsonThuHoi, locThuHoi, type ThuaXuat } from "./ban-do/xuat-thu-hoi";
 import { PhanBoTrangThai } from "../thanh-phan/BieuDo";
 import { Chon } from "../thanh-phan/Chon";
 import { type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_CO, dungLai, khoaNapBanDo, khoaTepGhep, napTatCa, thamChieuThieu, locThuaXoa } from "./ban-do/du-lieu";
@@ -431,6 +432,18 @@ export function BanDo({ duAnId }: { duAnId: string }) {
               }}>{dangPdf ? "Đang xuất…" : "Xuất PDF tiến độ"}</button>
             </span>
           )}
+          {dl && thuHoi.size > 0 && (() => {
+            // BĐ-12: phần thửa thu hồi kèm thuộc tính, tọa độ giữ hệ của tệp gốc — trả đơn vị đo đạc, chồng lên QGIS / MicroStation
+            const dsX: ThuaXuat[] = dl.kq.thua.map((t, i) => ({ thua: t, thuHoi: thuHoi.get(t.ma + "#" + i)!, maHoSo: daLienKet.get(t.ma)?.ma, hienTrang: ttThua.has(t.ma) ? TT_GPMB[ttThua.get(t.ma)!].ten : undefined })).filter((x) => x.thuHoi);
+            if (!locThuHoi(dsX).length) return null;
+            const ten = `Thua-thu-hoi_${tenTep(duAn.ten, 60)}`;
+            return (
+              <span className="nhom-nut" title="Phần thửa thu hồi (giao với ranh GPMB / thửa đã chọn) kèm tờ, thửa, mã hồ sơ, DT thu hồi, hiện trạng; tọa độ theo hệ của tệp bản đồ gốc — không gồm họ tên">
+                <button className="nut nut-nho" onClick={() => void taiXuong(new TextEncoder().encode(geoJsonThuHoi(dsX, duAn.ten)), `${ten}.geojson`, "application/geo+json")}>Xuất GeoJSON</button>
+                <button className="nut nut-nho" onClick={() => void taiXuong(new TextEncoder().encode(dxfThuHoi(dsX)), `${ten}.dxf`, "application/dxf")}>Xuất DXF</button>
+              </span>
+            );
+          })()}
           {dl && <button className="nut nut-chinh" onClick={() => (coPhamVi ? setTaoHo(true) : setThieuPhamVi(true))}>Tạo hồ sơ từ thửa thu hồi</button>}
         </div>
       </div>
