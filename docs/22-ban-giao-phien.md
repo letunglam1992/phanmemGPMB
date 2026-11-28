@@ -8,7 +8,7 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
   28/11/2026. **Nhánh mặc định trên GitHub (`claude/gallant-shannon-g30812`) vẫn là 0.9.0** — phiên mới mở từ nhánh mặc định sẽ thấy
   bản cũ: đổi nhánh mặc định trong GitHub → Settings (K-7, người dùng làm) hoặc chuyển nhánh ngay đầu phiên.
 - **Phiên bản trong kho**: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
-  nội dung 1.3.6 nằm trong 1.3.7. Bản đã phát hành gần nhất trước phiên: 1.3.5 (08/11/2026); phát hành 1.3.7: xem mục 1b.
+  nội dung 1.3.6 nằm trong 1.3.7. **Đã phát hành 1.3.7 (28/11/2026)**; trước đó 1.3.5 (08/11/2026).
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
@@ -54,7 +54,7 @@ Kết quả kiểm thử cuối phiên: xem mục 1 (đã cập nhật số li�
 
 ## 3. Việc còn mở
 
-1. **Phát hành 1.3.7** nếu job phát hành chưa chạy xong (mục 1b, docs/20) — kiểm `latest.json` có `"version": "1.3.7"`.
+1. ~~Phát hành 1.3.7~~ — **đã phát hành 28/11/2026** (workflow chạy tay có "Phát hành bản cập nhật", run 46139744210, nhãn `v1.3.7` tại 7348a47; `latest.json` = 1.3.7). Phiên đám mây không đẩy được nhãn (proxy 403) — dùng nút Run workflow.
 2. **K-7**: đổi nhánh mặc định GitHub sang nhánh làm việc (người dùng làm trong Settings).
 3. **K-4**: tách `tinh-ho.ts`, `xuat-excel.ts` theo nhóm — đợt riêng, chưa làm. **K-3 còn**: docxtemplater/xmldom (gọi đồng bộ
    `dienMau` ở 7 nơi) và jsts chưa tách khỏi khối chính.
