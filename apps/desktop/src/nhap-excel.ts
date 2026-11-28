@@ -34,6 +34,8 @@ export interface KetQuaNhap {
   hoMoi: Ho[];
   hoBoSung: Ho[];
   dem: { ho: number; nhanKhau: number; thua: number; kiemDem: number };
+  /** M-4: ảnh hiện trường ghi ở cột "Ảnh" trang KiemDem (tên tệp) — gắn vào hồ sơ (bước 4) khi cán bộ chọn kèm các tệp ảnh. */
+  anh?: { maHo: string; ten: string; dong: number }[];
 }
 
 type CotMau = { khoa: string; tieuDe: string; batBuoc?: boolean; rong: number; ghiChu?: string };
@@ -75,6 +77,7 @@ export const MAU: Record<string, CotMau[]> = {
     { khoa: "khoiLuong", tieuDe: "Khối lượng / số lượng", batBuoc: true, rong: 14, ghiChu: "Số hoặc biểu thức =10*9,8" },
     { khoa: "dot", tieuDe: "Đợt kiểm đếm", rong: 10, ghiChu: "Bỏ trống = 1" },
     { khoa: "ghiChu", tieuDe: "Ghi chú", rong: 24 },
+    { khoa: "anh", tieuDe: "Ảnh hiện trường (tên tệp)", rong: 26, ghiChu: "Không bắt buộc: tên tệp ảnh chụp, nhiều ảnh cách nhau dấu ; — chọn kèm các tệp ảnh khi nhập" },
   ],
 };
 
@@ -225,6 +228,7 @@ export const TRUONG: Record<LoaiTrang, TruongNhap[]> = {
     { khoa: "khoiLuong", tieuDe: "Khối lượng / số lượng", batBuoc: true, dongNghia: ["khoi luong", "so luong", "kl", "khoi luong so luong", "so luong khoi luong"] },
     { khoa: "dot", tieuDe: "Đợt kiểm đếm", dongNghia: ["dot", "dot kiem dem"] },
     { khoa: "ghiChu", tieuDe: "Ghi chú", dongNghia: ["ghi chu"] },
+    { khoa: "anh", tieuDe: "Ảnh hiện trường (tên tệp)", ghiChu: "Tên tệp ảnh, cách nhau dấu ;", dongNghia: ["anh", "anh hien truong", "anh hien truong ten tep", "ten anh", "hinh anh"] },
   ],
 };
 
@@ -629,7 +633,10 @@ export function kiemTraNhap(tep: TepExcel, ax: AnhXa, duAn: DuAn, hienCoTatCa: H
     return bangDonGia.get(bo)!;
   };
   const tatCaHo = () => [...moi.values(), ...hienCo.map((h) => boSung.get(h.id) ?? h)];
+  const anh: NonNullable<KetQuaNhap["anh"]> = [];
   for (const { dong, o } of doc("KiemDem")) {
+    // M-4: dòng của mẫu hiện trường điền sẵn hộ, thửa mà chưa ghi tài sản, ảnh → bỏ qua (thửa không có tài sản)
+    if (!chuO(o.maDonGia) && !chuO(o.khoiLuong) && !chuO(o.anh)) continue;
     const loiTruoc = soLoi();
     const soTo = chuO(o.soTo);
     const soThua = chuO(o.soThua);
@@ -657,6 +664,7 @@ export function kiemTraNhap(tep: TepExcel, ax: AnhXa, duAn: DuAn, hienCoTatCa: H
     const dotS = chuO(o.dot);
     const dot = dotS ? Number(dotS) : 1;
     if (!Number.isInteger(dot) || dot < 1) bao("KiemDem", dong, "dot", `Đợt "${dotS}" phải là số nguyên ≥ 1`);
+    if (h && t) for (const ten of chuO(o.anh).split(/[;\n]/).map((x) => x.trim()).filter(Boolean)) if (!anh.some((a) => a.maHo === h!.ma && a.ten === ten)) anh.push({ maHo: h.ma, ten, dong });
     if (!h || !t || !r || !kl || soLoi() > loiTruoc) continue;
     const coSo = { id: taoId(), thuaId: t.id, dot: Number.isInteger(dot) && dot > 0 ? dot : 1, ten: r.ten, maDonGia: r.ma, donVi: r.donVi, donGia: String(r.donGia), ghiChu: chuO(o.ghiChu) || undefined };
     const ts: TaiSan =
@@ -668,7 +676,21 @@ export function kiemTraNhap(tep: TepExcel, ax: AnhXa, duAn: DuAn, hienCoTatCa: H
   }
 
   loi.sort((a, b) => (a.muc === b.muc ? 0 : a.muc === "LOI" ? -1 : 1));
-  return { loi, hoMoi: [...moi.values()], hoBoSung: [...boSung.values()], dem };
+  return { loi, hoMoi: [...moi.values()], hoBoSung: [...boSung.values()], dem, ...(anh.length ? { anh } : {}) };
+}
+
+/**
+ * M-4: mẫu kiểm đếm hiện trường của dự án — tệp mẫu nhập (hướng dẫn, danh mục đơn giá) với trang KiemDem điền sẵn mã hộ, tờ,
+ * thửa của các thửa có DT thu hồi; tổ kiểm đếm ghi mã đơn giá, khối lượng, tên ảnh (chèn thêm dòng nếu thửa có nhiều tài sản).
+ */
+export async function taoMauHienTruong(duAn: DuAn, hos: Ho[]): Promise<Uint8Array> {
+  const E = await excel();
+  const wb = new E.Workbook();
+  await wb.xlsx.load((await taoMauNhap(duAn.boChinhSach)) as never);
+  const ws = wb.getWorksheet(TEN_TRANG.KiemDem!)!;
+  for (const h of hos.filter((x) => !x.daXoa).sort((a, b) => a.ma.localeCompare(b.ma, "vi", { numeric: true })))
+    for (const t of h.thua) if (Number(t.dienTichThuHoi || 0) > 0) ws.addRow([h.ma, t.soTo, t.soThua, "", "", "", `${h.ten} — ${t.loaiDat}, DT thu hồi ${t.dienTichThuHoi} m²`, ""]);
+  return new Uint8Array(await wb.xlsx.writeBuffer());
 }
 
 /** Đọc, tự ánh xạ, kiểm tra tệp nhập. Không ghi gì vào kho. */

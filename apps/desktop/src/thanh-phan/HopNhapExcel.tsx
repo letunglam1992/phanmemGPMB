@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { ChonTep } from "./ChonTep";
+import { taoId } from "../mo-hinh";
+import { loiTepDinhKem } from "./DinhKemHo";
 import { useUngDung } from "../ung-dung";
 import { HopThoai } from "./chung";
 import { taiXuong } from "../tai-xuong";
@@ -13,6 +15,7 @@ import {
   moTepExcel,
   nhanCot,
   taoMauNhap,
+  taoMauHienTruong,
   TEN_LOAI_TRANG,
   TRUONG,
   xemTruoc,
@@ -39,6 +42,8 @@ export function HopNhapExcel({ duAn, dong }: { duAn: DuAn; dong: () => void }) {
   const [loiDoc, setLoiDoc] = useState("");
   const [xong, setXong] = useState("");
   const [taiMau, setTaiMau] = useState(false);
+  // M-4: ảnh hiện trường chọn kèm — gắn vào hồ sơ (bước 4) theo tên tệp ghi ở cột "Ảnh" trang KiemDem
+  const [anhTep, setAnhTep] = useState<File[]>([]);
 
   const kq = useMemo(() => (tep && ax ? kiemTraNhap(tep.tep, ax, duAn, hoCua(duAn.id, true), tep.ten, nguoiDung) : null), [tep, ax, duAn, hoCua, nguoiDung]);
   const chan = kq ? coLoiChan(kq) : true;
@@ -78,13 +83,36 @@ export function HopNhapExcel({ duAn, dong }: { duAn: DuAn; dong: () => void }) {
         return;
       }
       await taiLai();
+      let soAnh = 0;
+      const thieuAnh: string[] = [];
+      if (kq.anh?.length) {
+        const theoTen = new Map(anhTep.map((f) => [f.name.toLowerCase(), f]));
+        const hoTheoMa = new Map([...kq.hoMoi, ...kq.hoBoSung].map((h) => [h.ma, h]));
+        const lo = [];
+        for (const a of kq.anh) {
+          const f = theoTen.get(a.ten.toLowerCase());
+          const h = hoTheoMa.get(a.maHo);
+          if (!f || !h || loiTepDinhKem(f.name, f.size)) { thieuAnh.push(a.ten); continue; }
+          lo.push({ meta: { id: taoId(), hoId: h.id, duAnId: duAn.id, buoc: "4", ten: f.name, loai: f.type || "image/jpeg", kichThuoc: f.size, luc: new Date().toISOString(), nguoi: nguoiDung, ghiChu: `Ảnh hiện trường — nhập từ ${tep.ten}` }, bytes: new Uint8Array(await f.arrayBuffer()) });
+        }
+        if (lo.length) { await kho.ghiLo({ dinhKem: lo }); soAnh = lo.length; }
+      }
       await ghiNhatKy("Nhập hồ sơ từ Excel", `${duAn.ten} – tệp ${tep.ten}: ${kq.hoMoi.length} hồ sơ mới, bổ sung ${kq.hoBoSung.length}; ${kq.dem.thua} thửa, ${kq.dem.kiemDem} dòng kiểm đếm`);
       const d = kq.dem;
       setXong(`Đã nhập: ${kq.hoMoi.length} hồ sơ mới, bổ sung ${kq.hoBoSung.length} hồ sơ đã có (${d.nhanKhau} nhân khẩu, ${d.thua} thửa, ${d.kiemDem} dòng kiểm đếm). Giá đất và các khoản hỗ trợ chọn tiếp trong từng hồ sơ.`);
+      if (kq.anh?.length) setXong((x) => `${x} Ảnh hiện trường: đã gắn ${soAnh} ảnh vào hồ sơ (bước 4)${thieuAnh.length ? `; chưa chọn tệp: ${thieuAnh.slice(0, 8).join(", ")}${thieuAnh.length > 8 ? "…" : ""}` : ""}.`);
       setTep(null);
       setAx(null);
     } finally {
       setDang(false);
+    }
+  };
+  const taiMauHienTruong = async () => {
+    setTaiMau(true);
+    try {
+      await taiXuong(await taoMauHienTruong(duAn, hoCua(duAn.id)), `Mau-kiem-dem-hien-truong_${duAn.ten.slice(0, 40).replace(/[^\p{L}\p{N}]+/gu, "-")}.xlsx`, XLSX);
+    } finally {
+      setTaiMau(false);
     }
   };
   const taiTepMau = async () => {
@@ -104,6 +132,7 @@ export function HopNhapExcel({ duAn, dong }: { duAn: DuAn; dong: () => void }) {
       chan={
         <>
           <button className="nut" style={{ marginRight: "auto" }} disabled={taiMau} onClick={() => void taiTepMau()}>{taiMau ? "Đang tạo tệp…" : "Tải tệp mẫu"}</button>
+          <button className="nut" disabled={taiMau} title="M-4: trang KiemDem điền sẵn mã hộ, tờ, thửa có DT thu hồi của dự án — tổ kiểm đếm ghi mã đơn giá, khối lượng, tên ảnh rồi nhập lại" onClick={() => void taiMauHienTruong()}>Mẫu kiểm đếm hiện trường</button>
           <button className="nut" onClick={dong}>Đóng</button>
           <button className="nut nut-chinh" disabled={dang || chan || !kq || (!kq.hoMoi.length && !kq.hoBoSung.length)} onClick={nhap}>
             {kq ? `Nhập ${kq.hoMoi.length} hồ sơ mới, bổ sung ${kq.hoBoSung.length}` : "Nhập"}
@@ -116,6 +145,13 @@ export function HopNhapExcel({ duAn, dong }: { duAn: DuAn; dong: () => void }) {
       </p>
       <ChonTep accept=".xlsx" aria-label="Chọn tệp Excel" disabled={dang} onChange={(e) => void chon(e.target.files?.[0])} />
       {dang && <span className="mo" style={{ marginLeft: 8 }}>Đang đọc…</span>}
+      {kq?.anh?.length ? (
+        <div className="mt-8 chu-nho">
+          Tệp ghi {kq.anh.length} ảnh hiện trường (cột “Ảnh” trang KiemDem) — chọn các tệp ảnh để gắn vào hồ sơ:{" "}
+          <ChonTep accept="image/*" multiple aria-label="Chọn ảnh hiện trường" onChange={(e) => setAnhTep([...(e.target.files ?? [])])} />
+          {anhTep.length > 0 && <span className="mo"> đã chọn {anhTep.length} tệp; khớp {kq.anh.filter((a) => anhTep.some((f) => f.name.toLowerCase() === a.ten.toLowerCase())).length}/{kq.anh.length}</span>}
+        </div>
+      ) : null}
       {loiDoc && <div className="thong-bao thong-bao-do mt-12">{loiDoc}</div>}
       {xong && <div className="thong-bao thong-bao-xanh mt-12" role="status">{xong}</div>}
 
