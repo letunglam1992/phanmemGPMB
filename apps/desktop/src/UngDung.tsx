@@ -6,22 +6,14 @@ import { TroLyAi, moTroLy } from "./man/HoiDap";
 import { napNgamChiMuc } from "./hoi-dap/tim-kiem";
 import { TuDongGuiTinh } from "./thanh-phan/TuDongGuiTinh";
 import { TheoDoiGoiTinh } from "./thanh-phan/TheoDoiGoiTinh";
-import { TongHopTinh } from "./man/TongHopTinh";
-import { NguoiCoDat } from "./man/NguoiCoDat";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDongKhiBamNgoai } from "./thanh-phan/dong-khi-bam-ngoai";
 import { SU_KIEN_DA_XEM_VIEC, hoMoiGiao } from "./phan-cong";
 import { useUngDung } from "./ung-dung";
 import { TongQuan } from "./man/TongQuan";
 import { ManDuAn } from "./man/DuAn";
 import { HoSo } from "./man/HoSo";
-import { TraCuu } from "./man/TraCuu";
-import { KiemTraPhuongAn } from "./man/KiemTraPhuongAn";
-import { ThungRac } from "./man/ThungRac";
-import { RaSoatSo } from "./man/RaSoatSo";
 import { raSoat } from "./ra-soat-so";
-import { DocScan } from "./man/DocScan";
-import { BaoCao } from "./man/BaoCao";
 import { HopSaoLuu } from "./thanh-phan/HopSaoLuu";
 import { HopDoiMatKhau, HopNhatKy, HopQuanLyTaiKhoan, ManDangNhap, ThongBaoNhanh } from "./thanh-phan/TaiKhoan";
 import { TEN_VAI_TRO } from "./tai-khoan";
@@ -32,7 +24,6 @@ import { moTaCheDo } from "./thanh-phan/KetNoi";
 import { docGiaoDien, ghiGiaoDien, type GiaoDien } from "./giao-dien-sang-toi";
 import { DanhSachHo } from "./man/DanhSachHo";
 import { ThietLapDonVi } from "./man/ThietLapDonVi";
-import { HuongDan } from "./man/HuongDan";
 import { KhongGianDuAn } from "./man/KhongGianDuAn";
 import { TimKiemChung } from "./thanh-phan/TimKiem";
 import { MenuChuotPhai } from "./thanh-phan/MenuChuotPhai";
@@ -43,6 +34,17 @@ import { donViSuDung } from "./don-vi";
 import { HopGioiThieu } from "./thanh-phan/GioiThieu";
 import { denLucKiemTra, docCaiDat, kiemTraCapNhat, type KetQuaKiemTra } from "./cap-nhat";
 import { BAN_QUYEN, MA_BUILD, moTaPhienBan } from "./phien-ban";
+
+// K-3 (docs/23): màn ít dùng, nặng — tách khối JS, nạp khi mở lần đầu.
+const TongHopTinh = lazy(() => import("./man/TongHopTinh").then((m) => ({ default: m.TongHopTinh })));
+const NguoiCoDat = lazy(() => import("./man/NguoiCoDat").then((m) => ({ default: m.NguoiCoDat })));
+const TraCuu = lazy(() => import("./man/TraCuu").then((m) => ({ default: m.TraCuu })));
+const KiemTraPhuongAn = lazy(() => import("./man/KiemTraPhuongAn").then((m) => ({ default: m.KiemTraPhuongAn })));
+const ThungRac = lazy(() => import("./man/ThungRac").then((m) => ({ default: m.ThungRac })));
+const RaSoatSo = lazy(() => import("./man/RaSoatSo").then((m) => ({ default: m.RaSoatSo })));
+const DocScan = lazy(() => import("./man/DocScan").then((m) => ({ default: m.DocScan })));
+const BaoCao = lazy(() => import("./man/BaoCao").then((m) => ({ default: m.BaoCao })));
+const HuongDan = lazy(() => import("./man/HuongDan").then((m) => ({ default: m.HuongDan })));
 
 type MucBen = { ten: string; bt: string; chon?: boolean; bam: () => void; tat?: boolean; an?: boolean };
 
@@ -274,6 +276,7 @@ export function UngDung() {
 
       <main className="noi-dung">
         <RaoLoi ten="màn hình này" khoa={JSON.stringify(man)} khiLoi={(m) => void ghiNhatKy("Lỗi giao diện", m).catch(() => undefined)}>
+        <Suspense fallback={<div className="mo" style={{ padding: 16 }}>Đang mở…</div>}>
         {man.ten === "tong-quan" && <TongQuan />}
         {man.ten === "du-an" && !man.duAnId && <CongTinhNen><ManDuAn /></CongTinhNen>}
         {man.ten === "du-an" && man.duAnId && <CongTinhNen duAnId={man.duAnId}><KhongGianDuAn duAnId={man.duAnId} tab={man.tab} ma={man.ma} hoId={man.hoId} /></CongTinhNen>}
@@ -296,6 +299,7 @@ export function UngDung() {
           const hoVb = man.hoId && hoCua(man.duAnId).some((h) => h.id === man.hoId) ? man.hoId : undefined;
           return hoVb ? <HoSo key={`${hoVb}-${man.ma ?? ""}`} duAnId={man.duAnId} hoId={hoVb} tabDau="van-ban" maVbDau={man.ma} /> : <CongTinhNen duAnId={man.duAnId}><KhongGianDuAn duAnId={man.duAnId} tab="van-ban" ma={man.ma} /></CongTinhNen>;
         })()}
+        </Suspense>
         </RaoLoi>
       </main>
       <HopGioiHanDuAn />
