@@ -78,17 +78,26 @@ export function hanMucConLaiCdn(hanMucM2: SoVao, daDungM2?: SoVao): Decimal {
 
 export function chuyenDoiNghe(
   cs: BoChinhSach,
-  p: { xa: string; loaiDat: string; dienTichThuHoiM2: SoVao; hanMucM2: SoVao; canCuHanMuc: string; giaDatNNNghinDong: SoVao; thon?: string[]; hanMucDaDungM2?: SoVao },
+  p: {
+    xa: string; loaiDat: string; dienTichThuHoiM2: SoVao; hanMucM2: SoVao; canCuHanMuc: string; giaDatNNNghinDong: SoVao; thon?: string[]; hanMucDaDungM2?: SoVao;
+    /**
+     * K-1 (QD-52): tổng DT thu hồi cùng nhóm đất của hộ vượt hạn mức → phân bổ hạn mức theo tỷ lệ diện tích; `phanM2` là phần
+     * hạn mức của thửa này (= hạn mức × DT thửa / tổng DT nhóm). Có phanBo thì bỏ qua hanMucDaDungM2.
+     */
+    phanBo?: { tongDtNhomM2: SoVao; phanM2: SoVao };
+  },
 ): DongTinh {
   const k = cs.chuyenDoiNghe;
   const hs = heSoChuyenDoiNghe(cs, p.xa, p.thon);
   const heSo = D(hs.heSo);
   const dt = lamTronDienTich(p.dienTichThuHoiM2);
-  const daDung = D(p.hanMucDaDungM2 ?? 0);
-  const con = hanMucConLaiCdn(p.hanMucM2, daDung);
+  const daDung = p.phanBo ? D(0) : D(p.hanMucDaDungM2 ?? 0);
+  const con = p.phanBo ? D(p.phanBo.phanM2) : hanMucConLaiCdn(p.hanMucM2, daDung);
   const dtTinh = dt.lt(con) ? dt : con;
   const gia = D(p.giaDatNNNghinDong).mul(1000);
-  const canhBaoHm = daDung.gt(0) && dt.gt(con)
+  const canhBaoHm = p.phanBo
+    ? [`Hạn mức cộng dồn theo hộ, phân bổ theo tỷ lệ diện tích (QD-52): tổng DT thu hồi cùng nhóm đất của hộ ${dinhDang(p.phanBo.tongDtNhomM2, 2)} m² vượt hạn mức ${dinhDang(p.hanMucM2, 2)} m² — thửa này tính ${dinhDang(con, 2)} m²; phần ${dinhDang(dt.minus(dtTinh), 2)} m² không tính`]
+    : daDung.gt(0) && dt.gt(con)
     ? [`Hạn mức cộng dồn theo hộ (QD-49): các thửa trước của hộ đã dùng ${dinhDang(daDung, 2)} m² — thửa này chỉ còn ${dinhDang(con, 2)} m²; phần ${dinhDang(dt.minus(con), 2)} m² không tính`]
     : [];
   return dong({
@@ -98,11 +107,12 @@ export function chuyenDoiNghe(
       "Địa bàn": `${hs.moTa}, hệ số ${heSo}${hs.canCu ? ` (${hs.canCu})` : ""}`,
       "Diện tích thu hồi": `${dinhDang(dt, 2)} m²`,
       "Hạn mức": `${dinhDang(p.hanMucM2, 2)} m² (${p.canCuHanMuc})`,
+      ...(p.phanBo ? { "Tổng DT thu hồi cùng nhóm đất của hộ": `${dinhDang(p.phanBo.tongDtNhomM2, 2)} m²`, "Phần hạn mức phân bổ cho thửa": `${dinhDang(con, 2)} m²` } : {}),
       ...(daDung.gt(0) ? { "Hạn mức đã tính cho thửa khác của hộ": `${dinhDang(daDung, 2)} m²`, "Hạn mức còn lại": `${dinhDang(con, 2)} m²` } : {}),
       "Diện tích tính": `${dinhDang(dtTinh, 2)} m²`,
       "Giá đất NN cùng loại": `${dinhDang(gia)} đ/m²`,
     },
-    congThuc: daDung.gt(0) ? "Hệ số × Giá đất NN × min(DT thu hồi; hạn mức − phần đã tính cho thửa khác của hộ)" : "Hệ số × Giá đất NN × min(DT thu hồi; hạn mức)",
+    congThuc: p.phanBo ? "Hệ số × Giá đất NN × min(DT thu hồi; hạn mức × DT thu hồi của thửa / tổng DT thu hồi cùng nhóm đất của hộ)" : daDung.gt(0) ? "Hệ số × Giá đất NN × min(DT thu hồi; hạn mức − phần đã tính cho thửa khác của hộ)" : "Hệ số × Giá đất NN × min(DT thu hồi; hạn mức)",
     thanhTien: heSo.mul(gia).mul(dtTinh),
     canCu: k.canCu,
     ...(hs.canXacNhan ? { trangThai: "CAN_XAC_NHAN" as const, canhBao: [hs.canXacNhan, ...canhBaoHm] } : canhBaoHm.length ? { canhBao: canhBaoHm } : {}),

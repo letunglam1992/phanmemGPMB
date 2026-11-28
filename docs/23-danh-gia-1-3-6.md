@@ -76,7 +76,7 @@ nào nhận sai — vì các ca trên là suy từ lỗi vẽ phổ biến, chư
 
 | Mã | Vấn đề | Chứng cứ | Đề xuất |
 |---|---|---|---|
-| K-1 | Hạn mức chuyển đổi nghề cộng dồn dùng dần **theo thứ tự thửa** (QD-49) — đổi thứ tự thửa có thể đổi tổng tiền khi giá / hệ số thôn khác nhau | `tinhHoGoc` [Đọc mã] | Người dùng quyết cách phân bổ (theo thứ tự / ưu tiên có lợi cho hộ / theo tỷ lệ diện tích) rồi ghi QD |
+| K-1 | Hạn mức chuyển đổi nghề cộng dồn dùng dần **theo thứ tự thửa** (QD-49) — đổi thứ tự thửa có thể đổi tổng tiền khi giá / hệ số thôn khác nhau | `tinhHoGoc` [Đọc mã] | Người dùng quyết cách phân bổ (theo thứ tự / ưu tiên có lợi cho hộ / theo tỷ lệ diện tích) rồi ghi QD **1.3.7: đã làm — người dùng chọn phân bổ theo tỷ lệ diện tích (QD-52)** |
 | K-2 | `exceljs` 4.4.0 có lỗi `spliceRows` (đã vá vòng ở 1.3.6), còn cảnh báo `uuid` | `npm audit` [Đo] | Kiểm thử hồi quy cho mọi thao tác chèn / xóa dòng; cân nhắc ghim bản vá riêng |
 | K-3 | Một khối JS 3,1 MB nạp ngay khi mở | `dist/assets` [Đo] | Tách theo màn (Bản đồ, Tổng hợp tỉnh, Văn bản) bằng `import()` — mở phần mềm nhanh hơn trên máy yếu **1.3.7: đã làm một phần** — nạp lười 9 màn (khối chính 2.954 → 2.733 kB); docxtemplater/xmldom (dienMau đồng bộ, 7 nơi gọi) và jsts (packages/gis) chưa tách |
 | K-4 | Tệp quá lớn, khó bảo trì: `tinh-ho.ts` 1.245 dòng, `xuat-excel.ts` 1.225, `KhungVe.tsx` 1.007, `TongHopTinh.tsx` 957 | [Đo] | Tách `tinh-ho.ts` theo nhóm khoản (đất, tài sản, hỗ trợ) — không đổi kết quả, có kiểm thử che |

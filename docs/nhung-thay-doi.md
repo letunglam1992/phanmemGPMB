@@ -19,6 +19,8 @@ mới hơn bản đang dùng khi có bản cập nhật.
 - **Phiếu thông tin cho hộ dân** (một trang) ở màn Tính toán của hộ; **Xuất Excel** bảng chênh lệch hai bản phương án.
 - **Tổng quan**: bảng vướng mắc của các hộ chưa bàn giao theo nhóm nguyên nhân, số ngày tồn; khi ghi vướng mắc chọn nhóm nguyên nhân.
 - Mở phần mềm nhanh hơn: các màn ít dùng chỉ nạp khi mở lần đầu.
+- **Hỗ trợ đào tạo, chuyển đổi nghề** (QD-52): khi tổng diện tích các thửa cùng nhóm đất của hộ vượt hạn mức, hạn mức được chia cho
+  các thửa **theo tỷ lệ diện tích** (trước đây dùng dần theo thứ tự thửa) — đổi thứ tự thửa không còn làm đổi số tiền.
 
 ## 1.3.6
 

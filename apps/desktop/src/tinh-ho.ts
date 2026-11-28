@@ -424,8 +424,10 @@ function tinhHoGoc(cs: BoChinhSach, duAn: DuAn, ho: Ho): KetQuaHo {
   ];
   const n = (ma: string) => nhom.find((x) => x.ma === ma)!;
   // 1.3.6 (QD-49): hạn mức hỗ trợ chuyển đổi nghề cộng dồn theo hộ, riêng từng nhóm loại đất (khoản 1 Điều 7 PL I QĐ 106/2025);
-  // dùng hạn mức theo thứ tự thửa trong hồ sơ.
+  // K-1 (QD-52, người dùng quyết định 28/11/2026): nhóm vượt hạn mức thì phân bổ hạn mức theo tỷ lệ diện tích (phanBoHanMucCdn),
+  // không phụ thuộc thứ tự thửa; nhóm chưa vượt thì mỗi thửa tính đủ diện tích.
   const hmCdnDaDung = new Map<string, Decimal>();
+  const phanBoCdn = phanBoHanMucCdn(duAn, ho);
 
   for (const t of ho.thua) {
     const khoaCdn = nhomDatNN(t.loaiDat) ?? "KHAC";
@@ -470,7 +472,7 @@ function tinhHoGoc(cs: BoChinhSach, duAn: DuAn, ho: Ho): KetQuaHo {
     }
     if (t.chiPhiDauTu) n("A.I").dong.push({ dong: dongChiPhiDauTu(cs, ho, t), cot: "BT_DAT", thuaId: t.id });
     if (t.hanhLang) n("A.I").dong.push({ dong: dongHanhLang(cs, duAn, t), cot: "BT_DAT", thuaId: t.id });
-    if (t.chenhLech && D(t.dienTichThuHoi || "0").gt(0)) for (const x of dongChenhLech(cs, duAn, ho, t, daDungCdn)) n(x.nhom).dong.push(x.kq);
+    if (t.chenhLech && D(t.dienTichThuHoi || "0").gt(0)) for (const x of dongChenhLech(cs, duAn, ho, t, daDungCdn, phanBoCdn.get(t.id))) n(x.nhom).dong.push(x.kq);
     const tsThua = ho.taiSan.filter((x) => x.thuaId === t.id);
     for (const ts of tsThua) {
       if (ts.khongBtHt) {
@@ -587,6 +589,7 @@ function tinhHoGoc(cs: BoChinhSach, duAn: DuAn, ho: Ho): KetQuaHo {
           giaDatNNNghinDong: t.gia.giaNghinDong,
           thon: t.thonBan,
           hanMucDaDungM2: daDungCdn,
+          phanBo: phanBoCdn.get(t.id),
         });
       if (hmNN && laSoMay(hmNN.m2)) {
         const con = hanMucConLaiCdn(hmNN.m2, daDungCdn);
@@ -596,7 +599,8 @@ function tinhHoGoc(cs: BoChinhSach, duAn: DuAn, ho: Ho): KetQuaHo {
       let bieu: DongBieu[] | undefined;
       if (d.thanhTien && d.thanhTien.gt(0) && hmNN && laSoMay(hmNN.m2) && t.gia) {
         const dt = D(t.dienTichThuHoi).toDecimalPlaces(2);
-        const con = hanMucConLaiCdn(hmNN.m2, daDungCdn);
+        const pb = phanBoCdn.get(t.id);
+        const con = pb ? D(pb.phanM2) : hanMucConLaiCdn(hmNN.m2, daDungCdn);
         const dtTinh = dt.lt(con) ? dt : con;
         const gia = D(t.gia.giaNghinDong).mul(1000);
         bieu = [{ dvt: "m²", kl: dtTinh, heSo: d.thanhTien.div(dtTinh.mul(gia)), donGia: gia }];
@@ -977,7 +981,38 @@ export const TEN_CHENH_LECH: Record<"K8_RSX" | "K8_RPH_RDD" | "K10", string> = {
  * rừng phòng hộ, đặc dụng: bằng giá hiện trạng), khoản 8 không vượt hạn mức công nhận; chuyển đổi nghề bằng chênh lệch giá
  * đất NN cùng loại trong bảng giá (hiện trạng − theo GCN), không vượt hạn mức, tính theo Điều 14 PL II QĐ 106/2025.
  */
-function dongChenhLech(cs: BoChinhSach, duAn: DuAn, ho: Ho, t: Thua, daDungCdn: Decimal = D(0)): { nhom: "B.I" | "B.IV"; kq: DongKetQua }[] {
+/**
+ * K-1 (QD-52): phần hạn mức hỗ trợ chuyển đổi nghề của từng thửa khi tổng DT thu hồi cùng nhóm đất (và cùng hạn mức) của hộ vượt
+ * hạn mức: phần = hạn mức × DT thửa / tổng DT nhóm, làm tròn 2 số lẻ; phần chênh do làm tròn dồn cho thửa có DT lớn nhất
+ * (trùng thì theo mã thửa) để tổng đúng bằng hạn mức — không phụ thuộc thứ tự thửa. Nhóm chưa vượt: không có trong kết quả.
+ */
+export function phanBoHanMucCdn(duAn: DuAn, ho: Ho): Map<string, { tongDtNhomM2: Decimal; phanM2: Decimal }> {
+  const out = new Map<string, { tongDtNhomM2: Decimal; phanM2: Decimal }>();
+  if (!ho.hoTro.chuyenDoiNghe) return out;
+  const nhomThua = new Map<string, { hm: Decimal; ds: { id: string; dt: Decimal }[] }>();
+  for (const t of ho.thua) {
+    const dt = lamTronDienTich(t.dienTichThuHoi || "0");
+    if (!laDatNN(t.loaiDat) || !dt.gt(0)) continue;
+    const hmNN = hanMucNNDuAn(duAn, t.loaiDat);
+    if (!hmNN || !laSoMay(hmNN.m2)) continue;
+    const khoa = `${nhomDatNN(t.loaiDat) ?? "KHAC"}|${D(hmNN.m2).toString()}`;
+    const g = nhomThua.get(khoa) ?? { hm: D(hmNN.m2), ds: [] };
+    g.ds.push({ id: t.id, dt });
+    nhomThua.set(khoa, g);
+  }
+  for (const { hm, ds } of nhomThua.values()) {
+    const tong = ds.reduce((a, x) => a.plus(x.dt), D(0));
+    if (!tong.gt(hm)) continue;
+    const phan = ds.map((x) => ({ id: x.id, dt: x.dt, p: hm.mul(x.dt).div(tong).toDecimalPlaces(2, 1) }));
+    const du = hm.minus(phan.reduce((a, x) => a.plus(x.p), D(0)));
+    const lon = [...phan].sort((a, b) => b.dt.cmp(a.dt) || a.id.localeCompare(b.id))[0]!;
+    lon.p = lon.p.plus(du);
+    for (const x of phan) out.set(x.id, { tongDtNhomM2: tong, phanM2: x.p });
+  }
+  return out;
+}
+
+function dongChenhLech(cs: BoChinhSach, duAn: DuAn, ho: Ho, t: Thua, daDungCdn: Decimal = D(0), phanBo?: { tongDtNhomM2: Decimal; phanM2: Decimal }): { nhom: "B.I" | "B.IV"; kq: DongKetQua }[] {
   const c = t.chenhLech!;
   const k = cs.hoTroKhac?.chenhLechDat;
   const ten = `${tenDayDu(t.loaiDat)} → hiện trạng ${c.loaiHienTrang ? tenDayDu(c.loaiHienTrang) : "?"} – ${nhanThua(t)}`;
@@ -1045,7 +1080,7 @@ function dongChenhLech(cs: BoChinhSach, duAn: DuAn, ho: Ho, t: Thua, daDungCdn: 
     else if (!han) d = thieu("B14.CĐN", ndCdn, "Chưa có hạn mức công nhận quyền sử dụng đất NN cùng loại", cvb);
     else if (giaHT.lte(giaGcn)) d = dong({ ma: "B14.CĐN", noiDung: ndCdn, congThuc: "Chênh lệch giá ≤ 0", thanhTien: D(0), canCu, canhBao: ["Giá đất NN hiện trạng không cao hơn giá theo GCN — không có chênh lệch"] });
     else {
-      const x = chuyenDoiNghe(cs, { xa: duAn.xa, loaiDat: ten, dienTichThuHoiM2: t.dienTichThuHoi, hanMucM2: han.toString(), canCuHanMuc: canCuHan, giaDatNNNghinDong: giaHT.minus(giaGcn).toString(), thon: t.thonBan, hanMucDaDungM2: daDungCdn });
+      const x = chuyenDoiNghe(cs, { xa: duAn.xa, loaiDat: ten, dienTichThuHoiM2: t.dienTichThuHoi, hanMucM2: han.toString(), canCuHanMuc: canCuHan, giaDatNNNghinDong: giaHT.minus(giaGcn).toString(), thon: t.thonBan, hanMucDaDungM2: daDungCdn, phanBo });
       d = { ...x, ma: "B14.CĐN", noiDung: ndCdn, thamSo: { ...x.thamSo, "Giá đất NN cùng loại (hiện trạng)": `${dinhDang(giaHT.mul(1000))} đ/m²`, "Giá theo GCN": `${dinhDang(giaGcn.mul(1000))} đ/m²` }, congThuc: `${x.congThuc} (giá = chênh lệch hiện trạng − GCN)`, canCu: [...canCu, ...x.canCu] };
     }
     out.push({ nhom: "B.IV", kq: { dong: d, cot: "HT_CDN", thuaId: t.id } });
