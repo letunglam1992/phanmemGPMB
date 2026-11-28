@@ -3,7 +3,8 @@ import { TheQd64 } from "../thanh-phan/Qd64";
 import { TheNq28 } from "../thanh-phan/Nq28";
 import { GOI_MOI_NHAT } from "../goi-chinh-sach";
 import { TheBatDau } from "../thanh-phan/BatDau";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BangLuaChonMacDinh, docLuaChonDonVi } from "../thanh-phan/LuaChonMacDinh";
 import { TienDoTinhNen } from "../thanh-phan/CongTinhNen";
 import { homNayIso } from "../trang-thai";
 import { NhacGiayPhep } from "../thanh-phan/GiayPhep";
@@ -217,7 +218,7 @@ export function PhanBoTrangThaiGon({ dem, tong }: { dem: Record<TrangThaiGpmb, n
 }
 
 export function HopTaoDuAn({ dong, duAn }: { dong: () => void; duAn?: DuAn }) {
-  const { luuDuAn, di } = useUngDung();
+  const { luuDuAn, di, kho } = useUngDung();
   const [d, setD] = useState<DuAn>(
     duAn ?? {
       id: taoId(), ten: "", xa: "", chuDauTu: "", canCuThuHoi: "", ngayThongBao: "", boChinhSach: GOI_MOI_NHAT,
@@ -225,6 +226,11 @@ export function HopTaoDuAn({ dong, duAn }: { dong: () => void; duAn?: DuAn }) {
     },
   );
   const { hopLe, heSoKhac1, thieuLyDoLamTron } = kiemTraDuAn(d);
+  // K-9: dự án mới nhận bộ lựa chọn mặc định của đơn vị
+  useEffect(() => {
+    if (duAn) return;
+    void docLuaChonDonVi(kho).then((l) => l && setD((x) => (x.luaChonMacDinh ? x : { ...x, luaChonMacDinh: l })));
+  }, [duAn, kho]);
   return (
     <HopThoai
       tieuDe={duAn ? "Thông tin dự án" : "Dự án mới"}
@@ -352,6 +358,10 @@ export function FormDuAn({ d, setD }: { d: DuAn; setD: (d: DuAn) => void }) {
         </O>
         <O nhan="Lý do, căn cứ cách làm tròn"><input className={thieuLyDoLamTron ? "loi-nhap" : ""} value={d.lamTron?.lyDo ?? ""} disabled={!d.lamTron} onChange={(e) => setD({ ...d, lamTron: { cach: d.lamTron!.cach, lyDo: e.target.value } })} /></O>
         <O nhan="Văn bản quyết định hệ số"><input className={heSoKhac1 && !d.heSoGiaDat?.vanBan ? "loi-nhap" : ""} value={d.heSoGiaDat?.vanBan ?? ""} onChange={(e) => setD({ ...d, heSoGiaDat: { heSo: d.heSoGiaDat?.heSo ?? "1", vanBan: e.target.value } })} /></O>
+      <details className="mt-8" open={!!d.luaChonMacDinh}>
+        <summary className="chu-nho"><b>Lựa chọn mặc định của dự án (K-9)</b> — hộ chưa chọn riêng thì tính theo lựa chọn này</summary>
+        <BangLuaChonMacDinh gt={d.luaChonMacDinh} doi={(l) => setD({ ...d, luaChonMacDinh: l })} />
+      </details>
       </div>
   );
 }

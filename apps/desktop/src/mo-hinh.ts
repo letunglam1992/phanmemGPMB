@@ -606,6 +606,16 @@ export const TEN_LOAI_DU_AN: Record<LoaiDuAn, string> = {
 export type TrangThaiDuAn = "DANG_TRIEN_KHAI" | "TAM_DUNG" | "HOAN_THANH";
 export const TEN_TRANG_THAI_DU_AN: Record<TrangThaiDuAn, string> = { DANG_TRIEN_KHAI: "Đang triển khai", TAM_DUNG: "Tạm dừng", HOAN_THANH: "Hoàn thành" };
 
+/** K-9: bộ lựa chọn mặc định cho điểm linh động (mỗi lựa chọn bắt buộc lý do — thiếu lý do coi như chưa chọn). */
+export interface LuaChonMacDinh {
+  /** VM-17: hộ vừa có đối tượng chính sách (k1) vừa là hộ nghèo (k2) — Điều 6 QĐ 14/2026. */
+  vm17?: { cach: "CONG" | "CAO_HON"; lyDo: string };
+  /** VM-40: phần DT thu hồi còn lại sau phần được bồi thường của Điều 9 NĐ 88. */
+  conLai?: { cach: "NN" | "KHONG"; lyDo: string };
+  /** VM-39: điểm b khoản 1 Điều 8 NĐ 88 — bồi thường đất ở toàn bộ DT thu hồi (lý do của cách hiểu). */
+  vm39?: { lyDo: string };
+}
+
 export interface DuAn {
   id: string;
   ten: string;
@@ -647,6 +657,12 @@ export interface DuAn {
    * đến 1.000 đ). Chọn khác thì bắt buộc lý do.
    */
   lamTron?: { cach: "LEN" | "NUA_LEN" | "XUONG" | "KHONG"; lyDo: string };
+  /**
+   * K-9 (docs/23): lựa chọn mặc định của dự án cho các điểm linh động mang tính cách hiểu văn bản (giống nhau giữa các hộ).
+   * Hộ chưa chọn riêng thì dùng lựa chọn này (giải trình ghi "Mặc định của dự án"); vẫn chọn riêng được ở từng hộ.
+   * Khi tạo dự án, sao từ bộ lựa chọn mặc định của đơn vị (Cài đặt chung).
+   */
+  luaChonMacDinh?: LuaChonMacDinh;
   banDo: BanDoDuAn | null;
   /** Mẫu mã hồ sơ do người dùng đặt (ma-ho.ts), vd. "H###", "CM-2026-####". Trống = "H###". */
   mauMaHo?: string;

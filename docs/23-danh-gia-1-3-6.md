@@ -78,13 +78,13 @@ nào nhận sai — vì các ca trên là suy từ lỗi vẽ phổ biến, chư
 |---|---|---|---|
 | K-1 | Hạn mức chuyển đổi nghề cộng dồn dùng dần **theo thứ tự thửa** (QD-49) — đổi thứ tự thửa có thể đổi tổng tiền khi giá / hệ số thôn khác nhau | `tinhHoGoc` [Đọc mã] | Người dùng quyết cách phân bổ (theo thứ tự / ưu tiên có lợi cho hộ / theo tỷ lệ diện tích) rồi ghi QD |
 | K-2 | `exceljs` 4.4.0 có lỗi `spliceRows` (đã vá vòng ở 1.3.6), còn cảnh báo `uuid` | `npm audit` [Đo] | Kiểm thử hồi quy cho mọi thao tác chèn / xóa dòng; cân nhắc ghim bản vá riêng |
-| K-3 | Một khối JS 3,1 MB nạp ngay khi mở | `dist/assets` [Đo] | Tách theo màn (Bản đồ, Tổng hợp tỉnh, Văn bản) bằng `import()` — mở phần mềm nhanh hơn trên máy yếu |
+| K-3 | Một khối JS 3,1 MB nạp ngay khi mở | `dist/assets` [Đo] | Tách theo màn (Bản đồ, Tổng hợp tỉnh, Văn bản) bằng `import()` — mở phần mềm nhanh hơn trên máy yếu **1.3.7: đã làm một phần** — nạp lười 9 màn (khối chính 2.954 → 2.733 kB); docxtemplater/xmldom (dienMau đồng bộ, 7 nơi gọi) và jsts (packages/gis) chưa tách |
 | K-4 | Tệp quá lớn, khó bảo trì: `tinh-ho.ts` 1.245 dòng, `xuat-excel.ts` 1.225, `KhungVe.tsx` 1.007, `TongHopTinh.tsx` 957 | [Đo] | Tách `tinh-ho.ts` theo nhóm khoản (đất, tài sản, hỗ trợ) — không đổi kết quả, có kiểm thử che |
 | K-5 | Mẫu Excel theo xã: bảng thứ hai trên cùng trang chỉ được báo, chưa điền; chưa thử tệp thật | docs/22 | Chờ tệp thật ẩn danh |
 | K-6 | Tài liệu: `docs/17` lỗi thời; hai tệp cùng số 22; `docs/09` mỗi dòng dài hàng nghìn ký tự, khó tra | [Đọc] | Tách `docs/09` theo nhóm chức năng; đánh dấu `docs/17` là lịch sử |
 | K-7 | Nhánh mặc định của kho lạc hậu so với nhánh làm việc (CLAUDE.md ở hai nhánh khác nhau) | Phiên này clone nhánh mặc định phải chuyển nhánh | Gộp `claude/great-rubin-4x4alw` vào nhánh mặc định sau mỗi bản phát hành |
 | K-8 | Playwright toàn bộ ≈ 5 phút, chạy tuần tự | [Đo] | Chạy song song theo tệp trong CI |
-| K-9 | 11 vướng mắc còn "linh động" (cán bộ chọn kèm lý do) — đúng nguyên tắc, nhưng mỗi dự án phải chọn lại | docs/03 | "Bộ lựa chọn mặc định của đơn vị": lưu cách chọn + lý do, áp sẵn cho dự án mới, vẫn sửa được từng hộ |
+| K-9 | 11 vướng mắc còn "linh động" (cán bộ chọn kèm lý do) — đúng nguyên tắc, nhưng mỗi dự án phải chọn lại | docs/03 | "Bộ lựa chọn mặc định của đơn vị": lưu cách chọn + lý do, áp sẵn cho dự án mới, vẫn sửa được từng hộ **1.3.7: đã làm** cho VM-17, VM-39, VM-40 (docs/09) |
 
 ## 4. Tính năng, công cụ mới đề xuất
 

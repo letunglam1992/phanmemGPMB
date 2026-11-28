@@ -800,7 +800,7 @@ function dongHoTroKhac(cs: BoChinhSach, duAn: DuAn, ho: Ho, k: NonNullable<Ho["h
   let c15 = k.hoNgheo ? hoTroHoNgheo(cs, { xacNhan: k.hoNgheo.xacNhan }) : null;
   if (c14 && khongDiChuyen) c14 = { ...c14, canhBao: [...c14.canhBao, "Thẻ Hỗ trợ ghi hộ không phải di chuyển chỗ ở — khoản 1 Điều 6 áp dụng cho hộ phải di chuyển chỗ ở, kiểm tra"] };
   if (c14 && c15 && c14.thanhTien && c15.thanhTien) {
-    const v = k.vm17?.lyDo.trim() ? k.vm17 : undefined;
+    const v = k.vm17?.lyDo.trim() ? k.vm17 : macDinh(duAn.luaChonMacDinh?.vm17);
     if (!v) {
       const nhac = "VM-17: hộ vừa có đối tượng chính sách (k1) vừa là hộ nghèo (k2) — chọn cộng cả hai hay chỉ lấy khoản cao hơn, ghi lý do";
       c14 = { ...c14, trangThai: "CAN_XAC_NHAN", canhBao: [...c14.canhBao, nhac] };
@@ -1062,6 +1062,11 @@ export const TEN_CACH_LAM_TRON: Record<"LEN" | "NUA_LEN" | "XUONG" | "KHONG", st
   KHONG: "Không làm tròn",
 };
 
+/** K-9: lựa chọn mặc định của dự án (có lý do) → ghi rõ nguồn trong lý do của dòng giải trình. */
+function macDinh<T extends { lyDo: string }>(x: T | undefined): T | undefined {
+  return x?.lyDo.trim() ? { ...x, lyDo: `Mặc định của dự án (K-9): ${x.lyDo.trim()}` } : undefined;
+}
+
 export function moTaLamTron(cach: string, buoc: number, lyDo?: string): string {
   const ten = TEN_CACH_LAM_TRON[cach as keyof typeof TEN_CACH_LAM_TRON] ?? cach;
   const co = cach === "KHONG" ? ten : `${ten} đến ${buoc.toLocaleString("vi-VN")} đ ở cấp hộ`;
@@ -1200,7 +1205,8 @@ function dongKhongGiayTo(cs: BoChinhSach, duAn: DuAn, t: Thua): { nhom: "A.I" | 
     "DT thu hồi": `${dinhDang(lamTronDienTich(t.dienTichThuHoi), 2)} m²`,
   };
   const dieuKien = `Điều kiện: ${TEN_KHONG_GIAY_TO[k.dieu]} (${k.dieu === "D8" ? "khoản 1" : k.dieu === "D9" ? "khoản 2" : "khoản 3"} Điều 5 NĐ 88)${k.vungKhoKhan ? "; hộ thuộc đối tượng giao đất NN (k1 Đ118 LĐĐ), đăng ký thường trú tại vùng KT-XH khó khăn/ĐBKK (khoản 4 Điều 8)" : ""} — cán bộ xác nhận`;
-  const xn = r.canXacNhan.length && !k.lyDoVm39?.trim();
+  const lyDo39 = k.lyDoVm39?.trim() || macDinh(duAn.luaChonMacDinh?.vm39)?.lyDo || "";
+  const xn = r.canXacNhan.length && !lyDo39;
   if (r.conLaiLoai === "KHONG_BT" && r.datO.isZero()) {
     push("A.I", dong({ ma: "B04", noiDung: nd0, thamSo: thamSoChung, congThuc: r.moTa, thanhTien: D(0), canCu: r.canCu, canhBao: [dieuKien] }));
     return out;
@@ -1210,7 +1216,7 @@ function dongKhongGiayTo(cs: BoChinhSach, duAn: DuAn, t: Thua): { nhom: "A.I" | 
   dongDt(maO, `Bồi thường về đất ở – ${ten}`, r.datO, giaO, r.canCu, {
     thamSo: undefined,
     trangThai: xn ? "CAN_XAC_NHAN" : "TAM_TINH",
-    luaChon: r.canXacNhan.length && !xn ? [{ ma: "VM-39", giaTri: "Bồi thường đất ở toàn bộ DT thu hồi (như khoản 2, 3 Điều 8)", lyDo: k.lyDoVm39!.trim() }] : [],
+    luaChon: r.canXacNhan.length && !xn ? [{ ma: "VM-39", giaTri: "Bồi thường đất ở toàn bộ DT thu hồi (như khoản 2, 3 Điều 8)", lyDo: lyDo39 }] : [],
     canhBao: [...r.canhBao, ...r.canXacNhan, dieuKien, ...(giaO?.binhQuan ? ["Đơn giá đất ở bình quân theo phân lớp của thửa — cán bộ kiểm tra vị trí phần đất ở"] : [])],
   }, "Chưa chọn giá đất ở cho thửa");
   const dO = out.find((x) => x.kq.dong.ma === maO)?.kq.dong;
@@ -1225,7 +1231,7 @@ function dongKhongGiayTo(cs: BoChinhSach, duAn: DuAn, t: Thua): { nhom: "A.I" | 
   dongDt(`${maO}.KD`, `Bồi thường đất sản xuất, kinh doanh phi nông nghiệp, thương mại, dịch vụ – ${ten}`, r.sxkd, giaKd, [{ vanBan: vb, viTri: `điểm c ${r.khoan.replace(/^điểm \w /, "")}` }], { canhBao: ["Loại đất tính bồi thường như đất được Nhà nước giao có thu tiền sử dụng đất, thời hạn ổn định lâu dài — chọn giá đất SXKD/TMDV phù hợp"] }, "Chưa chọn giá đất sản xuất, kinh doanh / thương mại, dịch vụ");
   if (r.conLai.gt(0)) {
     if (r.conLaiLoai === "CHUA_QUY_DINH") {
-      const c = k.conLai?.lyDo.trim() ? k.conLai : undefined;
+      const c = k.conLai?.lyDo.trim() ? k.conLai : macDinh(duAn.luaChonMacDinh?.conLai);
       const ndC = `Phần DT còn lại của thửa (${dinhDang(r.conLai, 2)} m²) – ${ten}`;
       if (!c) push("A.I", dong({ ma: `${maO}.CL`, noiDung: ndC, congThuc: "—", thanhTien: null, canCu: r.canCu, trangThai: "CAN_XAC_NHAN", canhBao: ["Điều 9 NĐ 88 không quy định phần DT thu hồi còn lại sau phần được bồi thường — chọn tính theo loại đất nông nghiệp hoặc không bồi thường về đất, ghi lý do"] }));
       else if (c.cach === "KHONG") push("A.I", dong({ ma: `${maO}.CL`, noiDung: ndC, congThuc: "Không bồi thường về đất (người dùng chọn)", thanhTien: D(0), canCu: r.canCu, luaChon: [{ ma: "Đ9-CL", giaTri: "Không bồi thường về đất phần còn lại", lyDo: c.lyDo.trim() }] }));
