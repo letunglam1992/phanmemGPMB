@@ -11,6 +11,7 @@ import { homNayIso } from "../trang-thai";
 import { moTaQd } from "../phuong-an";
 import { CAN_CU_KINH_PHI, CAN_CU_KP_CUONG_CHE, TEN_LOAI_KHOAN_KP, giaiNganHieuLuc, kinhPhiRong, quyetToanChiTra, tinhKinhPhi, type KinhPhiTcth, type LoaiKhoanKp } from "../quyet-toan";
 import { xuatExcelQuyetToan } from "../xuat-excel";
+import { tinhKeHoachVon, type KeHoachVon } from "../ke-hoach-von";
 
 const tien = (d: Decimal | null | undefined) => (d ? dinhDang(d, 0) : "—");
 const LOP_MUC = { CAO: "thong-bao-do", TRUNG_BINH: "thong-bao-vang", THONG_TIN: "thong-bao-xanh" } as const;
@@ -40,6 +41,7 @@ export function TheChiTraKinhPhi({ duAn }: { duAn: DuAn }) {
 
   return (
     <div className="luoi" data-chi-tra-kinh-phi>
+      <TheKeHoachVon key={`von-${duAn.id}`} duAn={duAn} />
       <div className="the" data-quyet-toan>
         <div className="the-dau">
           <h3>Tổng hợp chi trả theo phương án đã phê duyệt</h3>
@@ -151,6 +153,66 @@ export function TheChiTraKinhPhi({ duAn }: { duAn: DuAn }) {
             <button className="nut nut-chinh" disabled={!daSua} onClick={() => void luu()}>Lưu kinh phí</button>
           </div>
         </fieldset>
+      </div>
+    </div>
+  );
+}
+
+/** M-1 (docs/23): kế hoạch vốn bồi thường, hỗ trợ, TĐC — số vốn, QĐ giao do đơn vị nhập; đối chiếu nhu cầu, giải ngân theo năm. */
+function TheKeHoachVon({ duAn }: { duAn: DuAn }) {
+  const { hoCua, tyLeCham, luuDuAn, quyen, nguoiDung, bao } = useUngDung();
+  const choSua = quyen("SUA_HO_SO");
+  const homNay = homNayIso();
+  const [ds, setDs] = useState<KeHoachVon[]>(() => duAn.keHoachVon ?? []);
+  const [moi, setMoi] = useState({ nam: String(Number(homNay.slice(0, 4))), soTien: "", soQd: "", ngayQd: "", nguonVon: "" });
+  const daSua = JSON.stringify(ds) !== JSON.stringify(duAn.keHoachVon ?? []);
+  const r = useMemo(() => tinhKeHoachVon({ ...duAn, keHoachVon: ds }, hoCua(duAn.id), tyLeCham, homNay), [duAn, ds, hoCua, tyLeCham, homNay]);
+  const hopLe = /^\d{4}$/.test(moi.nam) && /^-?\d+(\.\d+)?$/.test(moi.soTien.trim()) && Number(moi.soTien) !== 0 && !!moi.soQd.trim() && !!moi.ngayQd;
+  return (
+    <div className="the" data-ke-hoach-von>
+      <div className="the-dau">
+        <h3>Kế hoạch vốn bồi thường, hỗ trợ, tái định cư</h3>
+        <span className="mo chu-nho">số vốn, quyết định giao do đơn vị nhập — đối chiếu với phương án đã duyệt và giải ngân</span>
+      </div>
+      <div className="the-than">
+        <table className="bang">
+          <tbody>
+            <tr><td>Tổng vốn đã bố trí</td><td className="so"><b>{tien(r.tongVon)}</b></td><td>Nhu cầu (PA đã duyệt + dự toán tổ chức thực hiện)</td><td className="so">{tien(r.nhuCau)}</td></tr>
+            <tr><td>Đã giải ngân (chi trả {tien(r.daChiTra)} + kinh phí {tien(r.daGiaiNganKp)})</td><td className="so">{tien(r.daGiaiNgan)}</td><td>Vốn còn lại</td><td className={`so ${r.conLaiVon.isNeg() ? "chu-do" : ""}`}>{tien(r.conLaiVon)}</td></tr>
+            <tr><td>Tỷ lệ giải ngân / vốn</td><td className="so">{r.tyLeGiaiNgan === null ? "—" : `${r.tyLeGiaiNgan.toLocaleString("vi-VN")} %`}</td><td>Nhu cầu vượt vốn</td><td className={`so ${r.thieuVon.gt(0) ? "chu-do" : ""}`}>{tien(r.thieuVon)}</td></tr>
+          </tbody>
+        </table>
+        {r.canhBao.map((c, i) => <div key={i} className={`thong-bao chu-nho mt-6 ${LOP_MUC[c.muc]}`}>{c.noiDung}</div>)}
+        {r.theoNam.length > 0 && (
+          <table className="bang mt-8">
+            <thead><tr><th>Năm</th><th className="so">Vốn giao</th><th className="so">Giải ngân trong năm</th><th className="so">Còn lại</th></tr></thead>
+            <tbody>{r.theoNam.map((x) => <tr key={x.nam}><td>{x.nam}</td><td className="so">{tien(x.von)}</td><td className="so">{tien(x.giaiNgan)}</td><td className={`so ${x.conLai.isNeg() ? "chu-do" : ""}`}>{tien(x.conLai)}</td></tr>)}</tbody>
+          </table>
+        )}
+        <table className="bang mt-8">
+          <thead><tr><th>Năm</th><th className="so">Số vốn (đ)</th><th>Quyết định giao / điều chỉnh</th><th>Nguồn vốn</th><th /></tr></thead>
+          <tbody>
+            {ds.map((k) => (
+              <tr key={k.id}>
+                <td>{k.nam}</td><td className="so">{tien(D(k.soTien))}</td><td>{k.soQd} ngày {ngayVN(k.ngayQd)}</td><td>{k.nguonVon}</td>
+                <td>{choSua && <button className="nut nut-nho nut-nguy" onClick={() => setDs(ds.filter((x) => x.id !== k.id))}>Xóa</button>}</td>
+              </tr>
+            ))}
+            {!ds.length && <tr><td colSpan={5} className="mo chu-nho">Chưa nhập kế hoạch vốn.</td></tr>}
+          </tbody>
+        </table>
+        {choSua && (
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "flex-end", marginTop: 8 }}>
+            <O nhan="Năm"><input aria-label="Năm kế hoạch vốn" style={{ width: 70 }} value={moi.nam} onChange={(e) => setMoi({ ...moi, nam: e.target.value })} /></O>
+            <O nhan="Số vốn (đ; giảm thì ghi số âm)"><OSo aria-label="Số vốn" className="o-so" value={moi.soTien} onChange={(v) => setMoi({ ...moi, soTien: v })} /></O>
+            <O nhan="Số QĐ giao"><input aria-label="Số quyết định giao vốn" value={moi.soQd} onChange={(e) => setMoi({ ...moi, soQd: e.target.value })} /></O>
+            <O nhan="Ngày QĐ"><ONgay aria-label="Ngày quyết định giao vốn" value={moi.ngayQd} onChange={(e) => setMoi({ ...moi, ngayQd: e.target.value })} /></O>
+            <O nhan="Nguồn vốn"><input aria-label="Nguồn vốn" value={moi.nguonVon} onChange={(e) => setMoi({ ...moi, nguonVon: e.target.value })} /></O>
+            <button className="nut" disabled={!hopLe} onClick={() => { setDs([...ds, { id: taoId(), nam: Number(moi.nam), soTien: moi.soTien.trim(), soQd: moi.soQd.trim(), ngayQd: moi.ngayQd, nguonVon: moi.nguonVon.trim() || undefined, nguoiGhi: nguoiDung }]); setMoi({ ...moi, soTien: "", soQd: "", ngayQd: "" }); }}>Thêm</button>
+            <span style={{ flex: 1 }} />
+            <button className="nut nut-chinh" disabled={!daSua} onClick={async () => { if (await luuDuAn({ ...duAn, keHoachVon: ds })) bao("Đã lưu kế hoạch vốn"); }}>Lưu kế hoạch vốn</button>
+          </div>
+        )}
       </div>
     </div>
   );
