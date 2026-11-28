@@ -10,6 +10,8 @@ import { xuatExcelHo } from "../../xuat-excel";
 import { useMauExcel } from "../../thanh-phan/MauExcel";
 import { taiLieuBangTinh } from "../../van-ban/bang-tinh-ho";
 import { inTaiLieu, taoDocx } from "../../van-ban/tai-lieu-don-gian";
+import { taiLieuPhieuTraCuu } from "../../van-ban/phieu-tra-cuu";
+import { donViSuDung } from "../../don-vi";
 import { taoPdfTaiLieu } from "../../van-ban/pdf-tai-lieu";
 import { napPhong, taoPdfChu } from "../../van-ban/pdf-chu";
 import { taiXuong } from "../../tai-xuong";
@@ -20,7 +22,7 @@ const KHOA_MO_GT = "gpmb-mo-giai-trinh";
 
 export function TabTinhToan({ h, duAn, kq }: { h: Ho; duAn: DuAn; kq: KetQuaHo }) {
   const docMauExcel = useMauExcel();
-  const { bao } = useUngDung();
+  const { bao, dsDonVi } = useUngDung();
   // 1.0.3: khung giải trình thu gọn được — màn hẹp (laptop 1366) bảng tính dùng hết chiều ngang; bấm dòng thì mở
   const [moGt, setMoGt] = useState(() => {
     try {
@@ -97,6 +99,7 @@ export function TabTinhToan({ h, duAn, kq }: { h: Ho; duAn: DuAn; kq: KetQuaHo }
               if (await taiXuong(taoDocx(tl), tenTep(`Bang-tinh-giai-trinh_${h.ma} ${h.ten}.docx`), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")) bao("Đã xuất Word bảng tính, giải trình");
             }}>Xuất Word (kèm giải trình)</button>
             <button className="nut nut-nho" title="In bảng tính kèm giải trình; chọn máy in “Microsoft Print to PDF” để lưu PDF" onClick={() => inTaiLieu(taiLieuBangTinh(duAn, h, kq))}>In / PDF</button>
+            <button className="nut nut-nho" title="M-3: phiếu một trang cho hộ dân — thửa, các khoản tạm tính theo nhóm, căn cứ chính, tiến độ, nơi liên hệ (chỉ in, không gửi ra ngoài)" onClick={() => inTaiLieu(taiLieuPhieuTraCuu(duAn, h, kq, donViSuDung(dsDonVi)))}>Phiếu cho hộ dân</button>
             <button className="nut nut-nho" title="Tạo tệp PDF trực tiếp (không cần hộp in, máy in PDF) — chữ chọn, tìm được (phông Liberation Serif nhúng kèm)" onClick={async () => {
               try {
                 const tl = taiLieuBangTinh(duAn, h, kq);
