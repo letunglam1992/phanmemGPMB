@@ -138,6 +138,9 @@ export interface TuyChonPt {
   thanhPhan?: boolean;
   /** Tọa độ cục bộ của định nghĩa ô dùng chung (không cộng gốc toàn cục). */
   cucBo?: boolean;
+  /** BĐ-11: màu (offset 52), kiểu nét (offset 44) — như bộ đọc dgn-v8.ts `kyHieu` */
+  mau?: number;
+  kieuNet?: number;
 }
 
 /** Khung phần tử: `dai` byte (chẵn), vùng hình học kết thúc ở `cuoiHinh`; luôn dư ≥ 4 byte 0 ở cuối. */
@@ -149,6 +152,10 @@ function khung(kieu: number, dai: number, cuoiHinh: number, o: TuyChonPt) {
   dv.setUint32(4, (dai - 4) / 2, true);
   dv.setUint32(8, cuoiHinh / 2, true);
   dv.setUint32(12, o.lop, true);
+  if (dai >= 56) {
+    if (o.mau) dv.setUint32(52, o.mau, true);
+    if (o.kieuNet) dv.setUint32(44, o.kieuNet, true);
+  }
   return { b, dv };
 }
 const chan = (n: number) => n + (n % 2);

@@ -6,9 +6,11 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "e2e",
-  timeout: 90_000,
+  timeout: (Number(process.env.PW_WORKERS) || (process.env.CI ? 2 : 1)) > 1 ? 150_000 : 90_000,
   retries: 0,
-  workers: 1,
+  // K-8 (docs/23): song song theo tệp — mỗi kịch bản một ngữ cảnh trình duyệt riêng (IndexedDB riêng), dùng chung máy chủ xem trước.
+  // Trong CI: số luồng theo PW_WORKERS (mặc định 2 — 4 luồng làm kịch bản bản đồ nặng quá thời gian); trên máy: 1 trừ khi đặt PW_WORKERS.
+  workers: Number(process.env.PW_WORKERS) || (process.env.CI ? 2 : 1),
   reporter: [["list"]],
   use: {
     baseURL: "http://localhost:4173",

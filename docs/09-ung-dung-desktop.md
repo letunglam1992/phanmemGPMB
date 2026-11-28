@@ -19,6 +19,273 @@ Không có máy chủ, không gọi mạng. Vỏ Rust chỉ mở cửa sổ; CSP
 
 ## 2. Tình trạng chức năng
 
+<!-- muc-luc-09: bat dau -->
+### Tra nhanh theo nhóm (tự tạo bằng `node tools/muc-luc-09.mjs`; tìm dòng đầy đủ bằng Ctrl+F theo tiêu đề)
+
+<details><summary><b>Bản đồ, GIS</b> (58)</summary>
+
+- Dự án: dải bảng điều khiển, mốc tiến độ dự án (dòng thời gian), lập kế hoạch từng bước, bả — Đã chạy
+- Dự án — Đã chạy
+- Cài đặt chung → Giao diện — Đã chạy
+- Bản đồ: nạp DGN (V7, V8/V8i), cấu hình lớp (thống kê lớp, gợi ý nút gCadas, chốt theo dự á — Đã chạy
+- nạp tệp khác / Xóa bản đồ — Đã chạy
+- Máy đơn SQLite — Đã kiểm thử
+- §11.3 Đối chiếu diện tích ba nguồn — Đã kiểm thử
+- BĐ-12 Xuất thửa thu hồi GeoJSON / DXF — Đã kiểm thử
+- BĐ-13 Sơ đồ thửa từng hộ — Đã kiểm thử
+- M-5 Bảng điều khiển vướng mắc — Đã kiểm thử
+- Thanh bên: Bản đồ — Đã chạy
+- Bản đồ kiểu MicroStation — Đã kiểm thử
+- Loại đất ghi đủ tên — Đã chạy
+- DGN V8: ô dùng chung, kích thước, cung tròn — Đã kiểm thử
+- Chống vẽ sai đường kéo dài; thanh công cụ thu gọn — Đã kiểm thử
+- Nhận diện bản đồ, trình nhập từng bước (1.3.6, QD-50, docs/08 §10) — Đã chạy
+- Ranh GPMB → DT thu hồi từng thửa — Đã kiểm thử
+- Cảnh báo phần đất còn lại dưới diện tích tối thiểu tách thửa — Đã kiểm thử
+- Chọn nhiều thửa trên bản đồ (quét khung) — Đã chạy
+- Tìm thửa/chủ trên bản đồ — Đã chạy
+- Xuất PDF bản đồ tiến độ GPMB — Đã kiểm thử
+- Ghi chú hiện trường trên bản đồ — Đã chạy
+- Chồng điểm đo hiện trạng — Đã kiểm thử
+- So sánh hai bản đồ — Đã kiểm thử
+- Gửi tỉnh, tổng hợp tỉnh — mở rộng — Đã kiểm thử
+- Thời gian không tính vào thời hạn, trường hợp tách thửa đặc thù, ghi chú bản đồ trong hồ s — Đã kiểm thử
+- Lý trình trên bản đồ, dải Km — Đã chạy
+- Tim tuyến → lý trình gợi ý — Đã kiểm thử
+- Hạn phê duyệt 5 NLV theo bản; Excel tỉnh; bộ của hộ khi ghi tổ thôn, nhập Excel; hồ sơ lúc — Đã kiểm thử
+- Bản 1.2.0 — căn cứ NĐ 151/2025, QĐ 27/2026, Luật Tố tụng hành chính; mẫu 44, cưỡng chế; sổ — Đã kiểm thử
+- Bảng giá đất NQ 28/2026/NQ-HĐND (1.3.1) — Đã kiểm thử
+- Dự án tập huấn — Đã kiểm thử
+- Hướng dẫn sử dụng (Word, có ảnh); video thao tác — Đã kiểm thử
+- Lưu kết quả so sánh bản đồ — Đã kiểm thử
+- PDF bản đồ tiến độ có nền ảnh vệ tinh — Đã chạy
+- Ô thả xuống tự đóng, chuột phải kết thúc lệnh bản đồ — Đã chạy
+- Đối chiếu tổng diện tích thu hồi — Đã kiểm thử
+- Bắt đầu sử dụng — Đã chạy
+- Soát phương án — điều kiện chốt, đi tới đúng ô — Đã chạy
+- Rà soát giao diện (1.0.3) — Đã kiểm thử
+- Bản đồ DXF, DWG — Đã kiểm thử
+- Chọn lớp theo đối tượng, nhãn thửa nhiều nội dung, số tờ nhập tay — Đã kiểm thử
+- Số tờ nhập một lần, nhãn kép (1.3.5, QD-47) — Đã kiểm thử
+- So sánh bản đồ — đối chiếu hồ sơ, xuất Excel; ảnh ghi chú hiện trường — Đã kiểm thử
+- Gửi tỉnh, tổng hợp tỉnh — Đã kiểm thử
+- Tài liệu, văn bản của dự án — Đã kiểm thử
+- Bản đồ, văn bản, chốt phương án (0.9.17) — Đã kiểm thử
+- Xóa thửa khỏi bản đồ — Đã kiểm thử
+- Xem thửa của hồ sơ trên bản đồ GPMB — Đã kiểm thử
+- Nhiều tờ bản đồ trong một dự án — Đã kiểm thử
+- Ảnh vệ tinh — Đã kiểm thử
+- P0-6 Ghi lô nguyên tử — Đã kiểm thử
+- P0-3 Mã hồ sơ duy nhất, mẫu mã do đơn vị đặt — Đã kiểm thử
+- P1-9 Kiểm soát hồi quy trong CI — Đã kiểm thử
+- Menu chuột phải — Đã chạy
+- Tạo hồ sơ từ thửa trong ranh (nhóm theo chủ sử dụng) — Đã chạy
+- Kiểm tra bản đồ — Đã chạy
+- Chi trả, tiền chậm trả (k3, k4 Đ94 LĐĐ 2024): số phải trả lấy từ bản phương án đã phê duyệ — Đã kiểm thử
+
+</details>
+
+<details><summary><b>Văn bản, mẫu Word</b> (64)</summary>
+
+- Dự án: thông tin (xã, giá gạo, hạn mức, hệ số giá đất có văn bản), danh sách hộ — Đã chạy
+- Ngày làm việc (VM-25): danh mục ngày nghỉ lễ, Tết, nghỉ bù, làm bù theo năm (Cài đặt chung — Đã kiểm thử
+- Tra cứu đơn giá, giá đất — Đã chạy
+- Kiểm tra phương án từ Word (.docx)
+- Chọn nơi lưu khi xuất tệp — Đã chạy
+- P1-4 Bàn giao mặt bằng, thưởng bàn giao trước hạn — Đã kiểm thử
+- §11.4 Báo cáo định kỳ — Đã kiểm thử
+- P2-2 Tệp đính kèm — Đã kiểm thử
+- M-2 Bảng chênh lệch hai bản phương án (Excel) — Đã kiểm thử
+- M-3 Phiếu thông tin cho hộ dân — Đã kiểm thử
+- P3-1 Đợt thu hồi — Đã kiểm thử
+- P3-3 Quỹ tái định cư — Đã kiểm thử
+- P2-4 Tách màn lớn, lớp CSS — Đã kiểm thử
+- Điều 5 QĐ 14/2026 — sửa chữa phần còn lại — Đã kiểm thử
+- Khoản 3, 5, 7, 8, 10 Điều 6 QĐ 14/2026 tính tự động — Đã kiểm thử
+- Văn bản trong hồ sơ hộ; thanh thẻ gọn — Đã chạy
+- Lối vào riêng văn bản cấp dự án, theo đợt — Đã chạy
+- Biểu mẫu Excel của đơn vị — Đã kiểm thử
+- Luồng nhập nhiều hộ — Đã kiểm thử
+- Mẫu theo văn bản thực tế T1–T7 — Đã kiểm thử
+- Kiểm tra thống nhất khi soạn — Đã kiểm thử
+- Tài sản không bồi thường, hỗ trợ — Đã kiểm thử
+- 4 biểu Excel trong mẫu Excel mặc định — Đã kiểm thử
+- Tỉnh tự nhận gói, phụ lục Excel báo cáo tỉnh — Đã kiểm thử
+- Dự án liên xã — Đã kiểm thử
+- Báo cáo theo đoạn tuyến — Đã kiểm thử
+- Mẫu bố trí tái định cư theo Điều 111 LĐĐ 2024 — Đã kiểm thử
+- Căn cứ mặc định của văn bản — Đã kiểm thử
+- Chi trả chậm, tiền gửi ngân hàng — Đã kiểm thử
+- Hiệu lực văn bản căn cứ — Đã kiểm thử
+- Ý kiến về phương án, đối thoại — Đã kiểm thử
+- Biên bản bốc thăm lô TĐC — Đã kiểm thử
+- Tình trạng pháp lý nguồn gốc đất trong văn bản — Đã kiểm thử
+- Thẩm định phương án tách khỏi phê duyệt — Đã kiểm thử
+- Chuyển bộ chính sách theo hộ, đợt — Đã kiểm thử
+- Thẩm định: mẫu tự điền, hạn 30 NLV, báo cáo — Đã kiểm thử
+- Mẫu 14 tự điền; tiến độ thủ tục; hạn QĐ thu hồi theo đợt; tỉnh xem khâu quá hạn — Đã kiểm thử
+- Chi trả, bàn giao trong tiến độ thủ tục; hạn QĐ thu hồi cả dự án; khâu quá hạn trong báo c — Đã kiểm thử
+- Chỉnh lý HSĐC theo bản; chi trả, chỉnh lý quá hạn gửi tỉnh; kiểm tra trước thẩm định — Đã kiểm thử
+- Khiếu nại, kiến nghị; cưỡng chế — Đã kiểm thử
+- Mẫu văn bản khiếu nại, cưỡng chế T14–T17; ổn định đời sống theo trường hợp
+- Thủ tục khiếu nại theo Luật 136/2025, NĐ 155/2026; mẫu T18–T23; ghi ngược số văn bản; rà c — Đã kiểm thử
+- Bản 1.1.0 — thủ tục khiếu nại, báo cáo, văn bản, thẩm quyền — Đã kiểm thử
+- Bản 1.3.0 — phân cấp QĐ 27/2026, mẫu T29–T31, phiếu kiểm tra, tổng hợp tỉnh — Đã kiểm thử
+- Bản 1.3.1 — tệp cấu hình thẩm quyền, xác nhận ngoài hiệu lực, ghi tay phân cấp ở tỉnh — Đã kiểm thử
+- NQ 28/2026 trong văn bản, kiểm tra PA, biểu tính (1.3.2) — Đã kiểm thử
+- Công cụ cấp mã: phiếu, cấp lại — Đã chạy
+- Tính nền cho Văn bản của hộ — Đã chạy
+- Thưởng bàn giao sớm ra Mẫu 20, 21 — Đã kiểm thử
+- VM-16, VM-28 người dùng tự điền — Đã kiểm thử
+- Báo cáo Word cấp tỉnh: diễn biến theo tháng — Đã kiểm thử
+- Báo cáo Word cấp xã: bảng theo đợt thu hồi — Đã kiểm thử
+- Bảng tính, giải trình hộ ra Word / PDF — Đã kiểm thử
+- Excel tổng hợp toàn tỉnh — thể thức biểu báo cáo — Đã kiểm thử
+- Thao tác theo hồ sơ đã chọn, hoàn tác, văn bản theo đợt phương án (0.9.19) — Đã kiểm thử
+- Cập nhật phần mềm — Đã kiểm thử
+- Hỗ trợ khác, ghi nhận phê duyệt theo đợt (0.9.14) — Đã kiểm thử
+- Sửa theo báo cáo kiểm thử trên máy người dùng (0.9.13) — Đã kiểm thử
+- P0-1 Không trắng màn hình, giữ dữ liệu đang nhập
+- Sửa xuất tệp trong bản cài (0.3.1) — Đã chạy
+- Văn bản của hộ — Đã kiểm thử
+- Tải tệp (mẫu nhập, Excel, Word, .txt) trong bản cài Windows
+- tính đến ngày — Đã kiểm thử
+- tất cả dự án — Đã kiểm thử
+
+</details>
+
+<details><summary><b>Chi trả, kinh phí, quyết toán</b> (11)</summary>
+
+- Cảnh báo tự động: quá hạn kế hoạch; > 30 ngày từ duyệt PA chưa chi trả (k3 Đ94 LĐĐ); QĐ th — Đã kiểm thử
+- P1-3 Bước "Không áp dụng"; hoàn thành GPMB = bàn giao — Đã kiểm thử
+- P2-7 Tiến độ, chi trả là bản ghi con — Đã kiểm thử
+- §11.2 Dự báo tiến độ — Đã kiểm thử
+- M-1 Kế hoạch vốn bồi thường, hỗ trợ, TĐC — Đã kiểm thử
+- Chọn nhiều hộ, xóa nhiều hồ sơ — Đã kiểm thử
+- Chi trả, kinh phí, quyết toán — Đã kiểm thử
+- Khôi phục tiến độ, chi trả, thông tin dự án; lịch sử trong sao lưu — Đã kiểm thử
+- P0-4 Không mất phương án, chứng từ chi trả khi xóa — Đã kiểm thử
+- P0-2 Ô số theo quy ước Việt Nam — Đã kiểm thử
+- Lưu và tiếp — Đã chạy
+
+</details>
+
+<details><summary><b>Thời hạn, tiến độ, cảnh báo</b> (31)</summary>
+
+- Tổng quan (bảng điều khiển): chỉ số có thanh đo (hộ hoàn thành, đang xử lý, vướng mắc, thử — Đã chạy
+- Hiện trạng GPMB của hồ sơ: Hoàn thành / Đang xử lý / Đã kiểm đếm / Vướng mắc / Chưa kiểm đ — Đã kiểm thử
+- bước 1–4 chung cấp dự án — Đã chạy
+- Màn hồ sơ hộ theo mẫu người dùng gửi (28/9/2026): đường dẫn có biểu tượng, thanh 16 bước d — Đã chạy
+- Quay lại — Đã chạy
+- Dự án & hồ sơ — Đã chạy
+- P2-5 Pháp lý nguồn gốc đất có cấu trúc — Đã kiểm thử
+- Soát phương án trước khi chốt — Đã kiểm thử
+- P1-5 Lịch sử thay đổi, khôi phục hồ sơ — Đã kiểm thử
+- P1-1 Ghi nhớ kết quả, P2-3 ảo hóa bảng — Đã kiểm thử
+- P2-6 Khung chuyển đổi dữ liệu — Đã kiểm thử
+- §11.5 Lịch sử từng ô — Đã kiểm thử
+- P3-2 Người có đất dùng chung giữa dự án — Đã kiểm thử
+- P3-4 Phân công, Việc của tôi — Đã kiểm thử
+- Ngày dd/mm/yyyy — Đã kiểm thử
+- Phụ lục II QĐ 106/2025 — các điều còn hiệu lực — Đã kiểm thử
+- Lý trình theo thửa — Đã kiểm thử
+- Thông báo thu hồi theo nhóm — Đã kiểm thử
+- Lịch nghỉ đi kèm gói; hạn gửi QĐ theo bản — Đã kiểm thử
+- Lịch sử ô thẻ Hỗ trợ, TĐC — Đã kiểm thử
+- Tính nền lần mở đầu với dữ liệu lớn — Đã kiểm thử
+- Thống nhất lựa chọn linh động trong dự án — Đã kiểm thử
+- Lịch ngày nghỉ — đề xuất — Đã kiểm thử
+- Hoàn tác bước chung 1–4 và tiến độ hộ — Đã kiểm thử
+- Đợt thu hồi: nhập Excel, báo cáo, số đợt phê duyệt — Đã kiểm thử
+- Hỏi đáp AI — Đã kiểm thử
+- P0-5 Sao lưu mã hóa — Đã kiểm thử
+- Kiểm tra phương án (Excel)
+- Phiên bản phương án: chốt (đóng băng hồ sơ, tham số dự án, từng khoản, mã SHA-256) → ghi n — Đã kiểm thử
+- Ánh xạ cột — Đã kiểm thử
+- Trình tự tiến độ — Đã kiểm thử
+
+</details>
+
+<details><summary><b>Tính toán bồi thường, hỗ trợ</b> (25)</summary>
+
+- Tính đất theo phân lớp (QD-21): cán bộ thêm lớp, vị trí, DT; phần mềm điền giá VT × tỷ lệ  — Đã kiểm thử
+- Kiểm đếm theo thửa, theo đợt; chọn đơn giá QĐ 32 / PL VIII; ngoài danh mục có căn cứ — Đã chạy
+- Tính toán, giải trình từng khoản, trạng thái màu — Đã kiểm thử
+- Làm tròn lên nghìn đồng ở cấp hộ; khấu trừ; chỉ cộng khoản "Tạm tính" — Đã kiểm thử
+- Công cụ → Thiết lập đơn vị — Đã chạy
+- P2-1 Gói chính sách nạp được — Đã kiểm thử
+- K-9 Lựa chọn mặc định cho điểm linh động — Đã kiểm thử
+- K-1 Phân bổ hạn mức chuyển đổi nghề theo tỷ lệ diện tích — Đã kiểm thử
+- M-4 Kiểm đếm hiện trường bằng Excel, kèm ảnh — Đã kiểm thử
+- Thẻ Hỗ trợ khác — Điều 6 QĐ 14/2026 — Đã kiểm thử
+- Đối chiếu nguyên văn QĐ 14/2026 — Đã kiểm thử
+- Bồi thường về đất khi không có giấy tờ, vi phạm, giao không đúng thẩm quyền — B03, B04, B0 — Đã kiểm thử
+- Hạn mức theo Phụ lục I QĐ 106/2025 — Đã kiểm thử
+- Hạn mức ở Thông tin dự án theo Phụ lục I (1.3.5, QD-46) — Đã kiểm thử
+- VM-35 tự điền tỷ lệ — Đã kiểm thử
+- QĐ 64/2026/QĐ-UBND — Đã kiểm thử
+- Rà soát tác động QĐ 64/2026 — Đã kiểm thử
+- Tỉnh: bản cũ trên cổng, diễn biến theo tháng — Đã kiểm thử
+- Lưu PDF bảng tính, giải trình — Đã kiểm thử
+- Bản dùng thử, mã kích hoạt — Đã kiểm thử
+- Chữ ký gói chính sách — Đã kiểm thử
+- Chọn nơi lưu tệp xuất ngay ở ô Tệp đã xuất (1.3.5) — Đã kiểm thử
+- Nhập hồ sơ từ Excel theo tệp mẫu (Hộ, Nhân khẩu, Thửa, Kiểm đếm theo mã đơn giá QĐ 32 / PL — Đã kiểm thử
+- Hỗ trợ tái định cư — Đã kiểm thử
+- Tra cứu: QĐ 32, PL VIII, PL V, NQ 152, bộ chính sách — Đã chạy
+
+</details>
+
+<details><summary><b>Nhập, xuất Excel, báo cáo</b> (15)</summary>
+
+- Tài khoản, 4 vai trò (QD-22 — đã nhất trí): đăng nhập (màn theo mẫu người dùng gửi: ô nhập — Đã kiểm thử
+- Nhật ký hệ thống (đăng nhập, đăng nhập sai, tài khoản, chốt / phê duyệt / hủy phương án, s — Đã kiểm thử
+- P1-7 Giao diện laptop 1366×768 — Đã kiểm thử
+- Chọn căn cứ theo dự án — Đã kiểm thử
+- Mẫu Excel riêng theo xã, phường (1.3.5, QD-48) — Đã kiểm thử
+- Bắt điểm nâng cao, lưu kết quả đo — Đã kiểm thử
+- Kiểm tra phương án Excel dạng bảng ngang — Đã kiểm thử
+- Biểu ghi kết quả thử trên máy thật — Đã kiểm thử
+- Nhật ký sự cố — Đã kiểm thử
+- Chặn mã kích hoạt cũ — Đã kiểm thử
+- Tệp đã xuất — Đã kiểm thử
+- Trợ lý AI nổi — Đã chạy
+- Thao tác bằng bàn phím — Đã chạy
+- Giới thiệu, bản quyền — Đã chạy
+- Xuất Excel: TH ĐẤT, TH GIÁ TRỊ TRÌNH DUYỆT, trang từng hộ — Đã kiểm thử
+
+</details>
+
+<details><summary><b>Tổng hợp tỉnh, mạng, dữ liệu</b> (6)</summary>
+
+- P1-8 Kiểm tra cấu trúc ở máy chủ/máy đơn — Đã kiểm thử
+- P1-2 Cập nhật tại chỗ — Đã kiểm thử
+- Mã hóa CSDL; nhắc cất bản sao lưu ra thiết bị khác — Đã kiểm thử
+- Nhắc xã chậm trong dự án liên xã — Đã kiểm thử
+- Sửa lỗi trắng màn hình / "e is not a function" — Đã chạy
+- Gửi tỉnh, tổng hợp tỉnh — bổ sung — Đã chạy
+
+</details>
+
+<details><summary><b>Khác</b> (12)</summary>
+
+- Hồ sơ hộ: thông tin, nhân khẩu, thửa đất, chọn giá NQ 152 — Đã chạy
+- Đợt giao diện 28/9/2026 (ảnh mẫu người dùng): Tổng quan (Tình trạng chung; Việc cần theo d — Đã chạy
+- Tìm kiếm chung — Đã chạy
+- Bấm vào chỉ số → danh sách chi tiết: thẻ chỉ số, chặng quy trình, hiện trạng, số dự án/hồ  — Đã chạy
+- Hướng dẫn sử dụng — Đã chạy
+- P1-6 Phương án là bản ghi riêng — Đã kiểm thử
+- Luật Đất đai hợp nhất trong Trợ lý AI — Đã kiểm thử
+- Những thay đổi, ghi chú phát hành — Đã kiểm thử
+- Người có đất trùng qua nhân khẩu — Đã kiểm thử
+- Tìm chung Ctrl+K theo tờ/thửa, số định danh, lý trình — Đã kiểm thử
+- Hộp hỏi xác nhận trên bản cài Windows
+- tìm nhanh — Đã kiểm thử
+
+</details>
+
+<!-- muc-luc-09: ket thuc -->
+
 Ký hiệu: **Đã kiểm thử** = có kiểm thử tự động đạt · **Đã chạy** = chạy thử giao diện (Chromium) đạt, chưa có kiểm thử tự động · **Hạn chế** = còn thiếu, nêu rõ.
 
 | Chức năng | Tình trạng | Ghi chú |

@@ -1,5 +1,7 @@
 # 17. Đánh giá toàn diện hệ thống (28/9/2026, phiên bản 0.3.0)
 
+> **TÀI LIỆU LỊCH SỬ.** Các mục P0–P3 đã triển khai đến 0.9.x. Lộ trình hiện hành: `docs/23-danh-gia-1-3-6.md`; bàn giao phiên: `docs/22-ban-giao-phien.md`.
+
 Phạm vi: toàn bộ mã nguồn trong kho (`apps/desktop`, `packages/core`, `packages/gis`, `apps/desktop/src-tauri`), tài liệu `docs/00–16`, bộ chính sách `policy/goi/sonla-2026-03-31.json`. Mọi kết luận dưới đây có dẫn chứng đã kiểm tra (tệp:dòng, phép thử chạy thật). Số liệu hiệu suất đo bằng Node trên máy chủ CI-tương đương; máy văn phòng chạy WebView2 thường chậm hơn 2–3 lần.
 
 **Chưa kiểm tra được (thiếu điều kiện):** bộ cài `.exe` chạy trên Windows thật (chỉ kiểm qua CI build); hiệu năng WebView2 trên máy cấu hình thấp; mạng nội bộ nhiều máy thật (chỉ có kiểm thử tự động `mang-that.test.ts` trên một máy); các mẫu văn bản .docx mở bằng Word (chỉ kiểm bằng đọc lại XML); dữ liệu thật của nhiều dự án.

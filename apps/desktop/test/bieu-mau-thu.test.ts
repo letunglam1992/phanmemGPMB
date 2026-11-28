@@ -11,7 +11,7 @@ describe("Biểu ghi kết quả thử trên máy thật (1.0.5)", () => {
     expect(VIEC_THU.some((x) => x.ten.startsWith("A5."))).toBe(true);
     expect(VIEC_THU.every((x) => !x.ten.startsWith("B"))).toBe(true);
     // viec-thu.json khớp docs/22 — lệch thì chạy: node tools/tao-viec-thu.mjs
-    expect(VIEC_THU).toEqual(docViecThu(readFileSync(new URL("../../../docs/22-ghi-chu-tien-do.md", import.meta.url), "utf8")));
+    expect(VIEC_THU).toEqual(docViecThu(readFileSync(new URL("../../../docs/24-ghi-chu-tien-do.md", import.meta.url), "utf8")));
   });
   it("tệp Excel có đủ mọi việc, cột Đạt / Không đạt / Ghi chú", async () => {
     const wb = new ExcelJS.Workbook();

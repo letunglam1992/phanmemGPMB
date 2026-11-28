@@ -52,6 +52,24 @@ export interface CauHinhLop {
    * không bắt điểm). 0 / bỏ trống = không nối (mặc định). Là tham số kỹ thuật vẽ do cán bộ chọn, không phải quy định.
    */
   dungSaiNoi?: number;
+  /**
+   * BĐ-11 (1.3.7): lọc thêm theo màu / kiểu nét trong lớp ranh thửa, lớp ranh GPMB — cho bản đồ dồn nhiều loại đường vào một
+   * lớp. Danh sách trống / bỏ trống = không lọc.
+   */
+  locRanhThua?: LocNet | null;
+  locRanhGpmb?: LocNet | null;
+}
+
+/** BĐ-11: điều kiện màu (chỉ số màu của tệp), kiểu nét (line style) của phần tử. */
+export interface LocNet {
+  mau?: number[];
+  kieuNet?: number[];
+}
+
+/** Phần tử thỏa điều kiện lọc màu / kiểu nét (không có điều kiện = thỏa). */
+export function hopLocNet(l: LocNet | null | undefined, pt: { mau: number; kieuNet: number }): boolean {
+  if (!l) return true;
+  return (!l.mau?.length || l.mau.includes(pt.mau)) && (!l.kieuNet?.length || l.kieuNet.includes(pt.kieuNet));
 }
 
 /**
@@ -336,7 +354,7 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
   const neo = new Map<number, Diem>(); // stt nút -> vị trí dòng đầu
   const nhanHt: NhanDoc[] = []; // chữ hiện trạng GPMB trên bản đồ
   for (const pt of phanTuGoc(ban)) {
-    if (thuoc(ch.ranhThua, pt.lop) && laHinhTuyen(pt)) duongRanhDiem.push(pt.diem);
+    if (thuoc(ch.ranhThua, pt.lop) && laHinhTuyen(pt) && hopLocNet(ch.locRanhThua, pt)) duongRanhDiem.push(pt.diem);
     if (pt.loai === "CHU") {
       if (nutCh && pt.nut !== undefined && thuoc(nutCh.lop, pt.lop)) {
         const i = dongTrongNut.get(pt.nut) ?? 0;
@@ -530,7 +548,7 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
   const diemGpmb: Diem[][] = [];
   const sttGpmb: number[] = [];
   for (const pt of phanTuGoc(ban)) {
-    if (!thuoc(ch.ranhGpmb, pt.lop) || !laHinhTuyen(pt)) continue;
+    if (!thuoc(ch.ranhGpmb, pt.lop) || !laHinhTuyen(pt) || !hopLocNet(ch.locRanhGpmb, pt)) continue;
     sttGpmb.push(pt.stt);
     const khepKin = pt.loai === "VUNG" || pt.loai === "VUNG_PHUC" || pt.loai === "ELIP";
     if (khepKin && pt.diem.length >= 4) {

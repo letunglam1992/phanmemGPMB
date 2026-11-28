@@ -81,6 +81,11 @@ export function HopCauHinhLop(p: { dl: DuLieuBanDo; sua: boolean; soTo: string; 
     lopNut: c0.nutThuocTinh?.lop.join(", ") ?? "",
     dong: Object.fromEntries((Object.keys(TEN_TRUONG_NUT) as TruongNut[]).map((k) => [k, c0.nutThuocTinh?.dong[k] !== undefined ? String(c0.nutThuocTinh.dong[k]! + 1) : ""])) as Record<TruongNut, string>,
     dungSaiNoi: c0.dungSaiNoi ? String(c0.dungSaiNoi).replace(".", ",") : "",
+    // BĐ-11: lọc màu / kiểu nét trong lớp ranh thửa, ranh GPMB
+    mauRanhThua: (c0.locRanhThua?.mau ?? []).join(", "),
+    netRanhThua: (c0.locRanhThua?.kieuNet ?? []).join(", "),
+    mauRanhGpmb: (c0.locRanhGpmb?.mau ?? []).join(", "),
+    netRanhGpmb: (c0.locRanhGpmb?.kieuNet ?? []).join(", "),
   }));
   const dat = (k: keyof typeof f, v: string) => setF({ ...f, [k]: v });
   const dtMin = Number(f.dienTichToiThieu.replace(",", "."));
@@ -116,6 +121,8 @@ export function HopCauHinhLop(p: { dl: DuLieuBanDo; sua: boolean; soTo: string; 
     lechDienTichChoPhep: lech / 100,
     nutThuocTinh: lopNut.length ? { lop: lopNut, dong: dongNut } : null,
     ...(dungSai > 0 ? { dungSaiNoi: dungSai } : {}),
+    ...(dsLop(f.mauRanhThua).length || dsLop(f.netRanhThua).length ? { locRanhThua: { mau: dsLop(f.mauRanhThua), kieuNet: dsLop(f.netRanhThua) } } : {}),
+    ...(dsLop(f.mauRanhGpmb).length || dsLop(f.netRanhGpmb).length ? { locRanhGpmb: { mau: dsLop(f.mauRanhGpmb), kieuNet: dsLop(f.netRanhGpmb) } } : {}),
   });
   /** 0.9.27: tích chọn lớp cho từng đối tượng ngay trên bảng thống kê lớp (đồng bộ với ô nhập). */
   const coLop = (k: KhoaDoiTuong, lop: number) => dsLop(f[k]).includes(lop);
@@ -172,6 +179,12 @@ export function HopCauHinhLop(p: { dl: DuLieuBanDo; sua: boolean; soTo: string; 
             <O nhan="Bỏ vùng nhỏ hơn (m²)" goiY="mảnh vụn do vẽ chồng nét"><input value={f.dienTichToiThieu} onChange={(e) => dat("dienTichToiThieu", e.target.value)} disabled={!p.sua} /></O>
             <O nhan="Cờ lệch DT ghi/hình học (%)"><input value={f.lechPhanTram} onChange={(e) => dat("lechPhanTram", e.target.value)} disabled={!p.sua} /></O>
             <O nhan="Nối đầu mút hở (m)" goiY={`bản vẽ không bắt điểm: đầu mút cách đường khác không quá giá trị này thì nối vào (vd. 0,05); trống = không nối. Hiện có ${p.dl.kq.dauTreo?.length ?? 0} đầu mút treo (vòng đỏ trên bản đồ)`}><input value={f.dungSaiNoi} aria-label="Dung sai nối đầu mút" inputMode="decimal" placeholder="trống = không nối" onChange={(e) => dat("dungSaiNoi", e.target.value)} disabled={!p.sua} /></O>
+          </div>
+          <div className="luoi" style={{ gap: 8, gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }} title="BĐ-11: bản đồ dồn nhiều loại đường vào một lớp — chỉ lấy đường có màu / kiểu nét này (số, cách dấu phẩy); trống = lấy tất cả">
+            <O nhan="Ranh thửa: chỉ màu"><input aria-label="Ranh thửa chỉ màu" value={f.mauRanhThua} onChange={(e) => dat("mauRanhThua", e.target.value)} disabled={!p.sua} placeholder="vd. 3, 7" /></O>
+            <O nhan="Ranh thửa: chỉ kiểu nét"><input aria-label="Ranh thửa chỉ kiểu nét" value={f.netRanhThua} onChange={(e) => dat("netRanhThua", e.target.value)} disabled={!p.sua} /></O>
+            <O nhan="Ranh GPMB: chỉ màu"><input aria-label="Ranh GPMB chỉ màu" value={f.mauRanhGpmb} onChange={(e) => dat("mauRanhGpmb", e.target.value)} disabled={!p.sua} /></O>
+            <O nhan="Ranh GPMB: chỉ kiểu nét"><input aria-label="Ranh GPMB chỉ kiểu nét" value={f.netRanhGpmb} onChange={(e) => dat("netRanhGpmb", e.target.value)} disabled={!p.sua} /></O>
           </div>
           {loi.length > 0 && <div className="thong-bao thong-bao-do chu-nho">{loi.join(" ")}</div>}
           {p.dl.ghiChuGoiY.length > 0 && <div className="mo chu-nho">Gợi ý: {p.dl.ghiChuGoiY.join(" ")}</div>}

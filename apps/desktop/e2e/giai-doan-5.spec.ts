@@ -68,8 +68,8 @@ test("P3-1: khai báo đợt, xếp hộ vào đợt, tổng hợp theo đợt; 
   await expect(th.locator("tbody tr", { hasText: "Đợt 2" }).locator("[data-han-thu-hoi]")).toHaveText("—");
   await han1.getByRole("button", { name: "Ngày đủ điều kiện…" }).click();
   const ndk = p.locator("[role=dialog]", { hasText: "Ngày đủ điều kiện ban hành QĐ thu hồi đất – Đợt 1" });
-  // 1.0.18 (A4): mốc thông báo thu hồi của đợt (10/01/2026) — ngày sớm nhất (k1 Đ85), hiệu lực 12 tháng (k5 Đ85)
-  await expect(ndk.locator("[data-kiem-tb]")).toContainText(/QĐ thu hồi ban hành sớm nhất ngày (10\/04|09\/07)\/2026/);
+  // 1.0.18 (A4): mốc thông báo thu hồi của đợt (10/01/2026) — ngày sớm nhất 60/120 ngày (điểm a k9 Đ3 NQ 254, thông báo từ 01/01/2026), hiệu lực 12 tháng (k5 Đ85)
+  await expect(ndk.locator("[data-kiem-tb]")).toContainText(/QĐ thu hồi ban hành sớm nhất ngày (11\/03|10\/05)\/2026/);
   await expect(ndk.locator("[data-kiem-tb]")).toContainText("hiệu lực đến 10/01/2027");
   await ndk.locator("input").first().fill("01/09/2026");
   await ndk.locator("input").first().press("Tab");
