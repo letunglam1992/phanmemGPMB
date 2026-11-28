@@ -43,3 +43,27 @@ export function chenAnhDocx(docx: Uint8Array, marker: string, png: Uint8Array | 
   zip.file("word/document.xml", xmlDoc.replace(re, anh));
   return zip.generate({ type: "uint8array", compression: "DEFLATE" });
 }
+
+/**
+ * BĐ-13: nối các ảnh (sơ đồ thửa) vào cuối văn bản, sang trang mới, mỗi ảnh một đoạn (dùng lại chenAnhDocx qua dấu tạm).
+ */
+export function noiAnhCuoiDocx(docx: Uint8Array, anh: { png: Uint8Array; rongCm: number; caoCm: number; ten: string }[], tieuDe = ""): Uint8Array {
+  if (!anh.length) return docx;
+  const zip = new PizZip(docx);
+  const duong = "word/document.xml";
+  let x = zip.file(duong)!.asText();
+  const i = x.lastIndexOf("<w:sectPr");
+  const j = i >= 0 ? i : x.lastIndexOf("</w:body>");
+  if (j < 0) return docx;
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const doan = [
+    '<w:p><w:r><w:br w:type="page"/></w:r></w:p>',
+    ...(tieuDe ? [`<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">${esc(tieuDe)}</w:t></w:r></w:p>`] : []),
+    ...anh.map((_, k) => `<w:p><w:r><w:t>[[SO_DO_THUA_${k + 1}]]</w:t></w:r></w:p>`),
+  ].join("");
+  x = x.slice(0, j) + doan + x.slice(j);
+  zip.file(duong, x);
+  let out: Uint8Array = zip.generate({ type: "uint8array", compression: "DEFLATE" });
+  anh.forEach((a, k) => { out = chenAnhDocx(out, `[[SO_DO_THUA_${k + 1}]]`, a.png, a.rongCm, a.caoCm, a.ten); });
+  return out;
+}

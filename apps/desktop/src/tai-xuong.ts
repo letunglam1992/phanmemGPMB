@@ -77,6 +77,7 @@ const LOAI_TEP: Record<string, string> = {
   docx: "Văn bản Word",
   zip: "Tệp nén",
   geojson: "Bản đồ GeoJSON",
+  png: "Ảnh PNG",
   dxf: "Bản vẽ DXF",
   gpmb: "Bản sao lưu GPMB",
   txt: "Văn bản thuần",

@@ -10,6 +10,8 @@ import type { DuAn, Ho, Thua } from "../../mo-hinh";
 import { HopThoai } from "../../thanh-phan/chung";
 import { choPhongThua, napBanDoDuAn, type DuLieuBanDo } from "../BanDo";
 import { KhungVe } from "../ban-do/KhungVe";
+import { soDoThuaSvg, svgSangPng, thuHoiCuaThua } from "../ban-do/so-do-thua";
+import { taiXuong } from "../../tai-xuong";
 
 const chuan = (s: string | null | undefined) => (s ?? "").trim().replace(/^0+(?=\d)/, "").toUpperCase();
 
@@ -23,7 +25,7 @@ export function timThuaBanDo(ds: ThuaBanDo[], t: Pick<Thua, "maBanDo" | "soTo" |
 }
 
 export function HopXemThuaBanDo(p: { duAn: DuAn; h: Ho; thua: Thua; doi: (h: Ho) => void; dong: () => void }) {
-  const { kho, di, quyen, nguoiDung } = useUngDung();
+  const { kho, di, quyen, nguoiDung, bao } = useUngDung();
   const [dl, setDl] = useState<DuLieuBanDo | null>(null);
   const [loi, setLoi] = useState<string | null>(null);
   const [chon, setChon] = useState<ThuaBanDo | null>(null);
@@ -59,6 +61,14 @@ export function HopXemThuaBanDo(p: { duAn: DuAn; h: Ho; thua: Thua; doi: (h: Ho)
       rong={1100}
       chan={
         <>
+          {kq && dl && (
+            <button className="nut" title="BĐ-13: sơ đồ minh họa (hình thửa, phần thu hồi, cạnh, diện tích) để in kèm biên bản kiểm đếm, phương án của hộ — không phải trích lục" onClick={async () => {
+              try {
+                const svg = soDoThuaSvg(kq.tb, thuHoiCuaThua(dl, p.duAn, kq.tb), { tieuDe: `Sơ đồ ${ten} — hồ sơ ${p.h.ma}` });
+                await taiXuong(await svgSangPng(svg), `So-do-thua_${p.h.ma}_to${p.thua.soTo || "x"}-thua${p.thua.soThua || "x"}.png`, "image/png");
+              } catch (e) { bao((e as Error).message, "loi"); }
+            }}>Tải sơ đồ thửa (PNG)</button>
+          )}
           {kq && <button className="nut" onClick={() => { choPhongThua.set(p.duAn.id, kq.tb.ma); di({ ten: "du-an", duAnId: p.duAn.id, tab: "ban-do" }); }}>Mở màn Bản đồ tại thửa này</button>}
           <button className="nut" onClick={p.dong}>Đóng</button>
         </>

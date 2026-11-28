@@ -66,7 +66,7 @@ liệu mà không chỉ ra chỗ sai.
 | BĐ-10 | **Dựng thửa ở luồng nền**, chỉ dựng lại phần đổi | Dùng cơ chế tính nền đã có (`tinh-nen.ts`); chỉ mục không gian cho nhãn | Bản đồ 5.000–10.000 thửa không đứng màn hình (B8) | Vừa |
 | BĐ-11 | Lọc theo **màu / kiểu nét** trong một lớp | Thêm điều kiện tùy chọn vào cấu hình | Bản đồ dồn nhiều loại vào một lớp (B9) | Nhỏ |
 | BĐ-12 | **Xuất thửa thu hồi ra DXF / GeoJSON** kèm thuộc tính (mã hồ sơ, DT thu hồi, hiện trạng) qua `taiXuong` | Trả lại đơn vị đo đạc, chồng lên QGIS / MicroStation — hiện chỉ xuất PDF | Nhỏ **1.3.7: đã làm** (docs/09) |
-| BĐ-13 | **Sơ đồ thửa từng hộ** (hình thửa, phần thu hồi, cạnh, diện tích) chèn vào biên bản kiểm đếm, phương án của hộ — ghi rõ "sơ đồ minh họa, không phải trích lục" | Hộ dân dễ đối chiếu khi niêm yết | Vừa |
+| BĐ-13 | **Sơ đồ thửa từng hộ** (hình thửa, phần thu hồi, cạnh, diện tích) chèn vào biên bản kiểm đếm, phương án của hộ — ghi rõ "sơ đồ minh họa, không phải trích lục" | Hộ dân dễ đối chiếu khi niêm yết | Vừa **1.3.7: đã làm** (docs/09) |
 | BĐ-14 | **Bộ tệp kiểm thử bản đồ khó** | Đưa các ca B1–B6 thành kiểm thử cố định trong `packages/gis/test` (tệp giả) | Không tái phát khi sửa | Nhỏ |
 
 Cần người dùng cung cấp để làm tốt: 2–3 tệp bản đồ thật đang gặp khó (đặt ngoài kho, kiểm qua `GPMB_DGN_MAU`), nói rõ thửa

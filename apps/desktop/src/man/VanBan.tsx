@@ -24,6 +24,10 @@ import { kiemTraThongNhat } from "../van-ban/thuc-te";
 import { goiYCanCuBangGia } from "../van-ban-can-cu";
 import { CAN_CU_DA_THAY, CAN_CU_MAC_DINH, capNhatCanCu } from "../van-ban/du-lieu";
 import { Chon } from "../thanh-phan/Chon";
+import { noiAnhCuoiDocx } from "../van-ban/chen-anh";
+import { soDoThuaSvg, svgSangPng, thuHoiCuaThua } from "./ban-do/so-do-thua";
+import { napBanDoDuAn } from "./BanDo";
+import { timThuaBanDo } from "./ho/XemThuaBanDo";
 import { chungTheoDot, coDot, dotCuaHo, dsDot, duAnTheoDot, khopDot, tenDot, timDot } from "../dot-thu-hoi";
 
 /** Thông tin chung của dự án dùng khi soạn văn bản (lưu vào DuAn.vanBan). */
@@ -84,6 +88,8 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
   // chiDuAn: lối vào riêng từ Hồ sơ dự án — chỉ các mẫu cấp dự án, theo đợt (văn bản từng hộ soạn trong hồ sơ hộ)
   const [ma, setMa] = useState(maDau ?? (chiDuAn ? (DANH_MUC_MAU.find((m) => m.phamVi !== "HO")?.ma ?? "01") : "01"));
   const [tim, setTim] = useState("");
+  // BĐ-13: kèm sơ đồ thửa (minh họa, từ bản đồ GPMB) ở cuối văn bản của hộ
+  const [kemSoDo, setKemSoDo] = useState(false);
   const hoDau = hoIdDau ?? nhung?.ho.id;
   const [chonHo, setChonHo] = useState<Set<string>>(new Set(hoDau ? [hoDau] : []));
   const [locHo, setLocHo] = useState("");
@@ -266,9 +272,23 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
         if (!dsHoChon.length) throw new Error("Chọn ít nhất một hộ, tổ chức.");
         const tep: { ten: string; noiDung: Uint8Array }[] = [];
         const ghiHo: Ho[] = [];
+        const dlSoDo = kemSoDo && duAn.banDo ? await napBanDoDuAn(kho, duAn) : null;
+        const soDoCuaHo = async (h: Ho) => {
+          if (!dlSoDo) return [];
+          const anh: { png: Uint8Array; rongCm: number; caoCm: number; ten: string }[] = [];
+          for (const t of h.thua) {
+            if (!(Number(t.dienTichThuHoi || 0) > 0)) continue;
+            const k = timThuaBanDo(dlSoDo.kq.thua, t);
+            if (!k) continue;
+            const svg = soDoThuaSvg(k.tb, thuHoiCuaThua(dlSoDo, duAn, k.tb), { tieuDe: `Sơ đồ thửa ${t.soThua || "?"} tờ ${t.soTo || "?"} — hồ sơ ${h.ma}` });
+            anh.push({ png: await svgSangPng(svg), rongCm: 16, caoCm: 12.4, ten: `Sơ đồ thửa ${t.soThua}` });
+          }
+          return anh;
+        };
         for (const [i, x] of dsHoChon.entries()) {
           const soHo = soSo !== null ? String(soSo + i) : so;
-          const noiDung = dienMau(mauBytes, ghepDuLieu({ mau, ...choHo(x.h), ds, ho: x, rieng, so: soHo, ngayKy, tyLeCham }));
+          const dienXong = dienMau(mauBytes, ghepDuLieu({ mau, ...choHo(x.h), ds, ho: x, rieng, so: soHo, ngayKy, tyLeCham }));
+          const noiDung = kemSoDo ? noiAnhCuoiDocx(dienXong, await soDoCuaHo(x.h), "SƠ ĐỒ THỬA ĐẤT (minh họa, không phải trích lục)") : dienXong;
           tep.push({ ten: `Mau-${ma}_${tenAnToan(x.h.ma + " " + x.h.ten)}.docx`, noiDung });
           const ghi: Partial<Ho> = { nhatKy: [...x.h.nhatKy, { luc: new Date().toISOString(), nguoi: nguoiDung, noiDung: `Tạo văn bản Mẫu ${ma} – ${mau.ten}${soHo.trim() ? ` số ${soHo}` : ""}` }] };
           if (mau.ghiLai && soHo.trim()) ghi.vanBan = { ...(x.h.vanBan ?? {}), [`${mau.ghiLai.khoa}_so`]: `${soHo.trim()}/${kyHieu}`, [`${mau.ghiLai.khoa}_ngay`]: ngayChu(ngayKy) };
@@ -470,6 +490,11 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
                   <b>Kiểm tra thống nhất trước khi tạo</b> (không chặn — văn bản là dự thảo):
                   <ul style={{ margin: "4px 0 0 18px" }}>{canhBaoTN.map((c) => <li key={c}>{c}</li>)}</ul>
                 </div>
+              )}
+              {mau.phamVi === "HO" && duAn.banDo && (
+                <label className="chu-nho" title="BĐ-13: thêm trang sơ đồ các thửa có diện tích thu hồi của hộ (dựng từ bản đồ GPMB của dự án) vào cuối văn bản — sơ đồ minh họa, không phải trích lục">
+                  <input type="checkbox" checked={kemSoDo} onChange={(e) => setKemSoDo(e.target.checked)} /> Kèm sơ đồ thửa vào cuối văn bản
+                </label>
               )}
               <div className="nhom-nut">
                 <button className="nut" data-phieu-kiem-tra title="Phiếu liệt kê điểm cần xem, căn cứ, thẩm quyền — in kèm phiếu trình" onClick={() => void taiPhieuKiemTra()}>Phiếu kiểm tra (Word)</button>
