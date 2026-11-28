@@ -2,6 +2,7 @@ import { useUngDung } from "../../ung-dung";
 import { TEN_DOI_TUONG, type DuAn, type Ho, type LoaiDoiTuong } from "../../mo-hinh";
 import { O } from "../../thanh-phan/chung";
 import { Chon } from "../../thanh-phan/Chon";
+import { TEN_NHOM_VUONG_MAC, type NhomVuongMac } from "../../vuong-mac";
 import { hoTrungMa } from "../../ma-ho";
 import { HO_TRO_THEO_DOI, canhBaoHoTroTrung, hoSoKhac, hoTroDaGhi, lienQuanNhanKhau } from "../../nguoi-co-dat";
 import { coDot, dsDot, lyDoKhongDoiDot, tenDot, timDot } from "../../dot-thu-hoi";
@@ -59,7 +60,13 @@ export function TabThongTin({ h, doi, duAn, goc }: Tab & { duAn: DuAn; goc?: Ho 
         <O nhan="Địa chỉ thường trú / trụ sở" lichSu="diaChi"><input value={h.diaChi} onChange={s("diaChi")} /></O>
         <O nhan="Vướng mắc cần ưu tiên xử lý" lichSu="vuongMac" className="ca-hang" goiY="Khiếu nại, chưa nhận tiền, tranh chấp, chưa bàn giao… Hồ sơ có vướng mắc được tô đỏ trên bản đồ và đưa vào cảnh báo.">
           <div className="nhom-nut">
-            <input className="gian" value={h.vuongMac?.noiDung ?? ""} placeholder="Để trống nếu không có" onChange={(e) => doi({ ...h, vuongMac: e.target.value ? { noiDung: e.target.value, ngay: h.vuongMac?.ngay ?? new Date().toISOString().slice(0, 10) } : null })} />
+            <input className="gian" value={h.vuongMac?.noiDung ?? ""} placeholder="Để trống nếu không có" onChange={(e) => doi({ ...h, vuongMac: e.target.value ? { ...h.vuongMac, noiDung: e.target.value, ngay: h.vuongMac?.ngay ?? new Date().toISOString().slice(0, 10) } : null })} />
+            {h.vuongMac && (
+              <Chon aria-label="Nhóm nguyên nhân vướng mắc" value={h.vuongMac.nhom ?? ""} onChange={(e) => doi({ ...h, vuongMac: { ...h.vuongMac!, nhom: (e.target.value || undefined) as NhomVuongMac | undefined } })}>
+                <option value="">Nhóm nguyên nhân…</option>
+                {(Object.keys(TEN_NHOM_VUONG_MAC) as NhomVuongMac[]).map((k) => <option key={k} value={k}>{TEN_NHOM_VUONG_MAC[k]}</option>)}
+              </Chon>
+            )}
             {h.vuongMac && <button className="nut" onClick={() => doi({ ...h, vuongMac: null })}>Đã giải quyết</button>}
           </div>
         </O>

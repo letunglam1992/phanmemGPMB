@@ -9,6 +9,7 @@ import { daQuaBuoc, BUOC_CHUNG, CAC_BUOC, TEN_TRANG_THAI_BUOC, hoHieuLuc, laBuoc
 import { O, ngayVN } from "../../thanh-phan/chung";
 import { DANH_MUC_MAU } from "../../van-ban/danh-muc";
 import { Chon } from "../../thanh-phan/Chon";
+import { TEN_NHOM_VUONG_MAC, type NhomVuongMac } from "../../vuong-mac";
 import type { Tab } from "./kieu";
 import { KhungYKienPA } from "../../thanh-phan/DoiThoai";
 
@@ -59,7 +60,8 @@ export function TabTienDo({ h, duAn, doi, luuNgay: luuGoc, soanMau, moDuAn }: Ta
     return luuNgay({ ...h, tienDo: { ...h.tienDo, [chon]: { ...bh, ...ghi, trangThai: tt, ngay: bh.ngay || new Date().toISOString().slice(0, 10) } } }, nk);
   };
   const giaiQuyet = () => {
-    const { vuongMac, vuongMacNgay: _n, ...con } = bh;
+    const { vuongMac, vuongMacNgay: _n, vuongMacNhom: _m, ...con } = bh;
+    void _m;
     void luuNgay({ ...h, tienDo: { ...h.tienDo, [chon]: con } }, `Đã giải quyết vướng mắc bước ${b.ma}. ${b.ten}: ${vuongMac ?? ""}`);
   };
   /** Bỏ tiến độ bước chung nhập riêng ở hộ (phiên bản trước) — theo bước chung của dự án. */
@@ -183,11 +185,15 @@ export function TabTienDo({ h, duAn, doi, luuNgay: luuGoc, soanMau, moDuAn }: Ta
             <O nhan="Nội dung thực hiện, ghi chú, số văn bản"><textarea rows={3} value={bh.ghiChu ?? ""} onChange={(e) => datBuoc({ ghiChu: e.target.value })} /></O>
             {b.ma === "7" && <KhungYKienPA h={h} duAn={duAn} doi={doi} soanMau={soanMau} />}
             <O nhan="Khó khăn, vướng mắc ở bước này" goiY="vd. Không nhất trí đơn giá, đề nghị xem xét lại; chưa nhận tiền; tranh chấp ranh giới… Có nội dung → hộ ở trạng thái Vướng mắc, hiện trong cảnh báo và báo cáo.">
-              <textarea rows={3} className={bh.vuongMac ? "o-vuong-mac" : ""} value={bh.vuongMac ?? ""} placeholder="Để trống nếu không có" onChange={(e) => datBuoc({ vuongMac: e.target.value || undefined, vuongMacNgay: e.target.value ? bh.vuongMacNgay ?? homNayIso() : undefined })} />
+              <textarea rows={3} className={bh.vuongMac ? "o-vuong-mac" : ""} value={bh.vuongMac ?? ""} placeholder="Để trống nếu không có" onChange={(e) => datBuoc({ vuongMac: e.target.value || undefined, vuongMacNgay: e.target.value ? bh.vuongMacNgay ?? homNayIso() : undefined, vuongMacNhom: e.target.value ? bh.vuongMacNhom : undefined })} />
             </O>
             {bh.vuongMac && (
               <div className="nhom-nut">
                 <span className="chu-nho mo">Ghi từ {ngayVN(bh.vuongMacNgay)}</span>
+                <Chon aria-label="Nhóm nguyên nhân vướng mắc của bước" value={bh.vuongMacNhom ?? ""} onChange={(e) => datBuoc({ vuongMacNhom: (e.target.value || undefined) as NhomVuongMac | undefined })}>
+                  <option value="">Nhóm nguyên nhân…</option>
+                  {(Object.keys(TEN_NHOM_VUONG_MAC) as NhomVuongMac[]).map((k) => <option key={k} value={k}>{TEN_NHOM_VUONG_MAC[k]}</option>)}
+                </Chon>
                 <button className="nut nut-nho" disabled={!quyen("SUA_HO_SO")} onClick={giaiQuyet}>Đã giải quyết (ghi nhật ký)</button>
               </div>
             )}

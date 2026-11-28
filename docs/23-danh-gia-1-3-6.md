@@ -94,7 +94,7 @@ nào nhận sai — vì các ca trên là suy từ lỗi vẽ phổ biến, chư
 | M-2 | **So sánh hai phương án / hai bộ chính sách cho cả dự án** dạng bảng chênh lệch từng hộ, từng khoản | Đã có chuyển bộ theo hộ; thêm bản tổng hợp cho tờ trình điều chỉnh | Dùng lại `chuyen-bo.ts` **1.3.7: đã làm** phần còn thiếu — xuất Excel so sánh hai bản (docs/09) |
 | M-3 | **Phiếu tra cứu cho hộ dân** (1 trang: thửa, khoản được nhận, căn cứ, tiến độ, nơi liên hệ) | Phục vụ niêm yết, tiếp dân, giảm khiếu nại | Dữ liệu cá nhân chỉ in ra, không gửi ra ngoài **1.3.7: đã làm** (docs/09) |
 | M-4 | **Nhập kết quả kiểm đếm từ Excel hiện trường theo mẫu của phần mềm** kèm ảnh | Giảm gõ lại sau khi đi thực địa | Đã có nhập hồ sơ từ Excel (`nhap-excel.ts`); cần rà phần kiểm đếm tài sản còn thiếu gì trước khi làm |
-| M-5 | **Bảng điều khiển vướng mắc**: gom hộ chưa bàn giao theo nguyên nhân (giá, nguồn gốc đất, TĐC, khiếu nại), số ngày tồn | Báo cáo lãnh đạo nhanh | Phân loại nguyên nhân do cán bộ chọn |
+| M-5 | **Bảng điều khiển vướng mắc**: gom hộ chưa bàn giao theo nguyên nhân (giá, nguồn gốc đất, TĐC, khiếu nại), số ngày tồn | Báo cáo lãnh đạo nhanh | Phân loại nguyên nhân do cán bộ chọn **1.3.7: đã làm** (docs/09) |
 | M-6 | BĐ-12, BĐ-13 ở mục 2 | | |
 
 ## 5. Lộ trình đề xuất

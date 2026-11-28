@@ -5,6 +5,7 @@ import { GOI_MOI_NHAT } from "../goi-chinh-sach";
 import { TheBatDau } from "../thanh-phan/BatDau";
 import { useEffect, useRef, useState } from "react";
 import { BangLuaChonMacDinh, docLuaChonDonVi } from "../thanh-phan/LuaChonMacDinh";
+import { TheVuongMac } from "../thanh-phan/BangVuongMac";
 import { TienDoTinhNen } from "../thanh-phan/CongTinhNen";
 import { homNayIso } from "../trang-thai";
 import { NhacGiayPhep } from "../thanh-phan/GiayPhep";
@@ -183,6 +184,7 @@ export function TongQuan() {
             <div className="the-dau"><h3>Tiến độ chung</h3></div>
             <div className="the-than"><VongTienDo tyLe={tienDo} nhan="Số bước đã xong / tổng số bước của mọi hộ" /></div>
           </div>
+          <TheVuongMac />
         </div>
 
         <div className="the" style={{ alignSelf: "start" }}>

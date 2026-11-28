@@ -400,6 +400,8 @@ export interface BuocHo {
    */
   vuongMac?: string;
   vuongMacNgay?: string;
+  /** M-5: nhóm nguyên nhân do cán bộ chọn (vuong-mac.ts). */
+  vuongMacNhom?: import("./vuong-mac").NhomVuongMac;
   /**
    * Chỉ dùng cho bước chung (1–4) lưu trong hồ sơ hộ: true = hộ này theo dõi riêng, không theo bước chung
    * của dự án (vd. hộ không hợp tác phải kiểm đếm bắt buộc).
@@ -437,7 +439,7 @@ export interface Ho {
   /** Số, ngày các văn bản đã tạo cho hộ (tb_thu_hoi_so, qd_thu_hoi_ngay…) — làm căn cứ cho mẫu sau. */
   vanBan?: Record<string, string>;
   /** Vướng mắc cần ưu tiên xử lý (khiếu nại, chưa nhận tiền, tranh chấp…), do cán bộ ghi. */
-  vuongMac?: { noiDung: string; ngay: string } | null;
+  vuongMac?: { noiDung: string; ngay: string; /** M-5: nhóm nguyên nhân do cán bộ chọn */ nhom?: import("./vuong-mac").NhomVuongMac } | null;
   /** Chi trả theo phương án đã phê duyệt (src/chi-tra.ts). */
   chiTra?: import("./chi-tra").ChiTraHo;
   /** Xóa mềm (P0-4): hồ sơ nằm trong thùng rác, không tính vào danh sách, tổng hợp, báo cáo. */
