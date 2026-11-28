@@ -52,8 +52,8 @@ Cập nhật: đợt 2 (27/9/2026).
 
 | Mã | Tài liệu | Dùng cho | Ưu tiên |
 |---|---|---|---|
-| TL-11 | **Nghị quyết 254/2025/QH15** | Giá đất bồi thường; tạm cư; các cơ chế tháo gỡ | **Rất cao** |
-| TL-13 | **NĐ 49/2026/NĐ-CP** | Hướng dẫn NQ 254; chuyển tiếp (Điều 19) | **Rất cao** |
+| TL-11 | **Nghị quyết 254/2025/QH15** | Giá đất bồi thường; tạm cư; các cơ chế tháo gỡ | **Đã có (28/11/2026)** — trích phần BT-HT-TĐC: `policy/nguon/nq254-2025-thao-go-luat-dat-dai.md` (chép từ bản quét) |
+| TL-13 | **NĐ 49/2026/NĐ-CP** | Hướng dẫn NQ 254; chuyển tiếp (Điều 19) | **Đã có (28/11/2026)** — trích phần BT-HT-TĐC, sửa NĐ 88, phân cấp, chuyển tiếp: `policy/nguon/nd49-2026-huong-dan-nq254.md` (chép từ bản quét) |
 | TL-12b | **NĐ 226/2025/NĐ-CP** (hoặc NĐ 88 hợp nhất) | Sửa đổi Đ19 NĐ 88 và các điều khác | **Đã có (29/9/2026)** — phần sửa NĐ 88: `policy/nguon/nd226-2025-sua-nd88.md` |
 | TL-12c | NĐ 88/2024 **bản PDF** | Khôi phục công thức dạng ảnh (VM-22) | Cao |
 | TL-09b | NQ 152/2025 – **bản PDF/Word gốc phần thân Quy định** | Quy tắc vị trí, tăng/giảm %, phân lớp chiều sâu | Cao |

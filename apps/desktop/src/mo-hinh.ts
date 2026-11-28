@@ -688,10 +688,10 @@ export interface DuAn {
 export const CAC_BUOC: { ma: string; ten: string; thoiHan?: string; mau?: string; canCu: string; tuyChon?: boolean }[] = [
   { ma: "1", ten: "Kế hoạch, điều tra, khảo sát", canCu: "k1 Đ86 LĐĐ" },
   { ma: "2", ten: "Họp với người có đất", canCu: "k1 Đ87 LĐĐ" },
-  { ma: "3", ten: "Thông báo thu hồi đất", thoiHan: "≥ 90 N (NN) / 180 N (PNN) trước QĐ thu hồi", mau: "01", canCu: "Đ85, k2 Đ87 LĐĐ" },
+  { ma: "3", ten: "Thông báo thu hồi đất", thoiHan: "≥ 60 N (NN) / 120 N (PNN) trước QĐ thu hồi (thông báo trước 01/01/2026: 90/180 N)", mau: "01", canCu: "Đ85, k2 Đ87 LĐĐ; điểm a k9 Đ3 NQ 254/2025/QH15" },
   { ma: "4", ten: "Điều tra, đo đạc, kiểm đếm", mau: "02, 03, 04", canCu: "k2 c, d Đ87 LĐĐ" },
   { ma: "5", ten: "Lập phương án", canCu: "k3 a Đ87 LĐĐ; Đ3 NĐ88" },
-  { ma: "6", ten: "Niêm yết công khai", thoiHan: "30 N", mau: "09, 10", canCu: "k3 a Đ87 LĐĐ" },
+  { ma: "6", ten: "Niêm yết công khai", thoiHan: "10 N (niêm yết trước 01/01/2026: 30 N)", mau: "09, 10", canCu: "k3 a Đ87 LĐĐ; điểm b k9 Đ3 NQ 254/2025/QH15" },
   { ma: "7", ten: "Lấy ý kiến, đối thoại", thoiHan: "đối thoại ≤ 60 N", mau: "08", canCu: "k3 a Đ87 LĐĐ" },
   { ma: "8", ten: "Thẩm định phương án", thoiHan: "≤ 30 N", mau: "11, 12, 13", canCu: "k3 Đ3 NĐ88; mục 8 Phần II PL I NĐ 151" },
   { ma: "9", ten: "Phê duyệt phương án", thoiHan: "≤ 5 NLV", mau: "14", canCu: "điểm c k3 Đ87 LĐĐ; điểm d k1 Đ5 NĐ 151; điểm d k2 Mục XII Sổ tay QĐ 1966" },

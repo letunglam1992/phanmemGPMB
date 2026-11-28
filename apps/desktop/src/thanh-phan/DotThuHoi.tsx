@@ -249,10 +249,10 @@ function HopNgayDuDieuKien({ nhom, tb, kq, dong }: { nhom: { id: string; ten: st
       <O nhan="Ngày đủ điều kiện ban hành QĐ thu hồi"><ONgay value={ngay} onChange={(e) => setNgay(e.target.value)} /></O>
       {tb ? (
         <div className={`thong-bao chu-nho mt-8 ${ngay && ngay < tb.somNhat ? "thong-bao-vang" : ""}`} data-kiem-tb>
-          Thông báo thu hồi ngày {ngayVN(tb.ngayTb)}: QĐ thu hồi ban hành sớm nhất ngày {ngayVN(tb.somNhat)} (đủ {tb.soNgay} ngày — {tb.soNgay === 180 ? "có đất phi nông nghiệp" : "đất nông nghiệp"}; khoản 1 Điều 85 Luật Đất đai 2024), thông báo có hiệu lực đến {ngayVN(tb.hieuLucDen)} (khoản 5).
+          Thông báo thu hồi ngày {ngayVN(tb.ngayTb)}: QĐ thu hồi ban hành sớm nhất ngày {ngayVN(tb.somNhat)} (đủ {tb.soNgay} ngày — {tb.coPnn ? "có đất phi nông nghiệp" : "đất nông nghiệp"}; {tb.canCu}), thông báo có hiệu lực đến {ngayVN(tb.hieuLucDen)} (khoản 5).
           {ngay && ngay < tb.somNhat && <div><b>Ngày đã chọn trước ngày sớm nhất</b> — chỉ ban hành trước hạn khi người có đất đồng ý (khoản 2 Điều 85).</div>}
         </div>
-      ) : <div className="mo chu-nho mt-8">Chưa ghi ngày thông báo thu hồi (Thông tin dự án / đợt) — chưa kiểm tra được thời hạn 90/180 ngày (khoản 1 Điều 85).</div>}
+      ) : <div className="mo chu-nho mt-8">Chưa ghi ngày thông báo thu hồi (Thông tin dự án / đợt) — chưa kiểm tra được thời hạn thông báo (60/120 ngày — điểm a khoản 9 Điều 3 NQ 254/2025/QH15; 90/180 ngày nếu thông báo trước 01/01/2026).</div>}
     </HopThoai>
   );
 }

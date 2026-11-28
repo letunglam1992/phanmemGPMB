@@ -11,7 +11,7 @@ Ký hiệu thời hạn: **N** = ngày; **NLV** = ngày làm việc. Chỉ các 
 | 1 | Kế hoạch thu hồi đất, điều tra, khảo sát, đo đạc, kiểm đếm; thành lập Hội đồng BT (nếu có) | Đơn vị BT + UBND xã | — | — | k1 Đ86 LĐĐ; k1 Đ28 NĐ102 |
 | 1a | Họp phổ biến kế hoạch | UBND xã | ≤ 3 N sau khi kế hoạch được duyệt | — | Mục V.4 Sổ tay |
 | 2 | Họp với người có đất (trước TB) | UBND xã + MTTQ | Trước khi ban hành TB | — | k1 Đ87 LĐĐ |
-| 3 | Thông báo thu hồi đất | Phòng KT trình ≤ 3 N; Chủ tịch xã ký ≤ 2 N | Gửi TB **≥ 90 N (đất NN) / 180 N (đất PNN)** trước QĐ thu hồi | 01 | Đ85, k2 Đ87 LĐĐ |
+| 3 | Thông báo thu hồi đất | Phòng KT trình ≤ 3 N; Chủ tịch xã ký ≤ 2 N | Gửi TB **≥ 60 N (đất NN) / 120 N (đất PNN)** trước QĐ thu hồi (TB trước 01/01/2026: 90/180 N) | 01 | Đ85, k2 Đ87 LĐĐ; điểm a k9 Đ3 NQ 254/2025/QH15 (QD-51) |
 | 3a | Không liên lạc được người có đất | UBND xã | Báo 3 số liên tiếp; phát thanh 3 lần/3 N; niêm yết suốt quá trình | — | k2 b Đ87 LĐĐ |
 | 4 | Điều tra, đo đạc, kiểm đếm | Đơn vị BT + UBND xã | Người vắng: loa 2 lần/ngày × 3 N | 02, 03, 04 | k2 c, d Đ87 LĐĐ |
 | 4a | Niêm yết kết quả kiểm đếm (khi người có đất không ký biên bản) | Đơn vị BT + UBND xã | 10 N | — | Mục XXI.3 Sổ tay |
@@ -19,8 +19,8 @@ Ký hiệu thời hạn: **N** = ngày; **NLV** = ngày làm việc. Chỉ các 
 | 4c | Kiểm đếm bắt buộc | Đề nghị sau 10 N kết thúc vận động; trình ≤ 3 NLV; ký ≤ 2 NLV; giao QĐ ≤ 3 NLV; niêm yết 5 N | 06 | Đ88 LĐĐ; Đ36 NĐ102 |
 | 4d | Cưỡng chế kiểm đếm bắt buộc | Trình ≤ 3 NLV; ký ≤ 2 NLV; giao ≤ 2 NLV (Sổ tay); vận động 5 NLV (k2 Đ36 NĐ102); báo Công an trước 5 NLV (Đ37 NĐ102) | 07 | Đ88 LĐĐ; Đ36, 37 NĐ102 |
 | 5 | Lập phương án BT-HT-TĐC | Đơn vị BT | — | — | k3 a Đ87 LĐĐ; Đ3 NĐ88 |
-| 6 | Niêm yết công khai PA | Đơn vị BT + UBND xã | **30 N** | 09, 10 | k3 a Đ87 LĐĐ |
-| 7 | Lấy ý kiến (họp trực tiếp); đối thoại | Đơn vị BT + UBND xã + MTTQ | Ngay sau niêm yết; đối thoại **≤ 60 N** | 08 | k3 a Đ87 LĐĐ |
+| 6 | Niêm yết công khai PA | Đơn vị BT + UBND xã | **10 N** (niêm yết trước 01/01/2026: 30 N) | 09, 10 | k3 a Đ87 LĐĐ; điểm b k9 Đ3 NQ 254 (QD-51) |
+| 7 | Lấy ý kiến (họp trực tiếp); đối thoại | Đơn vị BT + UBND xã + MTTQ | Ngay sau niêm yết; đối thoại **≤ 30 N** từ ngày lấy ý kiến (lấy ý kiến trước 01/01/2026: 60 N) | 08 | k3 a Đ87 LĐĐ; điểm b k9 Đ3 NQ 254 (QD-51) |
 | 7a | Hỗ trợ khác (nếu còn kiến nghị) | Phòng KT → UBND xã | — | — | k2 Đ108 LĐĐ; Mục XI.2 Sổ tay |
 | 8 | Thẩm định PA + dự thảo QĐ thu hồi | Phòng KT/KT-HT-ĐT/KT-VH-XH | **≤ 30 N** từ đủ hồ sơ (thời gian bổ sung không tính) — 1.0.21 theo nguyên văn "không quá 30 ngày" | 11, 12, 13 | k3 Đ3 NĐ88; Mục XII Sổ tay |
 | 9 | Phê duyệt PA | Chủ tịch UBND xã | **≤ 5 NLV** | 14 | Sổ tay QĐ 1966 (điểm c k3 Đ87 LĐĐ không quy định số ngày) |
@@ -35,8 +35,8 @@ Ký hiệu thời hạn: **N** = ngày; **NLV** = ngày làm việc. Chỉ các 
 
 ## 2. Cảnh báo tự động đề xuất
 
-- TB gửi chưa đủ 90/180 ngày mà đã lập dự thảo QĐ thu hồi.
-- Niêm yết PA chưa đủ 30 ngày mà đã chuyển bước lấy ý kiến.
+- TB gửi chưa đủ 60/120 ngày (TB trước 01/01/2026: 90/180) mà đã lập dự thảo QĐ thu hồi.
+- Niêm yết PA chưa đủ 10 ngày (niêm yết trước 01/01/2026: 30) mà đã chuyển bước lấy ý kiến.
 - Quá 30 ngày thẩm định; quá 30 ngày chi trả kể từ QĐ duyệt PA (kèm tính **tiền chậm trả** theo k3 b Đ94 LĐĐ).
 - Quá 10 ngày chưa ban hành QĐ thu hồi khi đã đủ điều kiện k5 Đ87.
 - Hộ vắng mặt, chưa xác định người thừa kế (Mục XXI.1, 9, 10 Sổ tay: niêm yết 15 ngày).

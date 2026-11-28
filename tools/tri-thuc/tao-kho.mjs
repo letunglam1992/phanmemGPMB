@@ -16,6 +16,8 @@ export const NGUON = [
   ["policy/nguon/luat-dat-dai-vbhn-44-2026.md", "Luật Đất đai (VBHN 44/VBHN-VPQH ngày 16/3/2026)", "VAN_BAN"],
   ["policy/nguon/nd88-2024-toan-van.md", "Nghị định 88/2024/NĐ-CP (toàn văn, bản gốc)", "VAN_BAN", "PHỤ LỤC"],
   ["policy/nguon/nd226-2025-sua-nd88.md", "Nghị định 226/2025/NĐ-CP (sửa đổi NĐ 88/2024)", "VAN_BAN"],
+  ["policy/nguon/nq254-2025-thao-go-luat-dat-dai.md", "Nghị quyết 254/2025/QH15 (tháo gỡ thi hành Luật Đất đai; hiệu lực 01/01/2026) — trích phần BT-HT-TĐC", "VAN_BAN"],
+  ["policy/nguon/nd49-2026-huong-dan-nq254.md", "Nghị định 49/2026/NĐ-CP (hướng dẫn NQ 254; hiệu lực 31/01/2026) — trích phần BT-HT-TĐC", "VAN_BAN"],
   ["policy/nguon/qd106-2025-phu-luc-1.md", "QĐ 106/2025/QĐ-UBND – Phụ lục I", "VAN_BAN"],
   ["policy/nguon/qd106-2025-phu-luc-2.md", "QĐ 106/2025/QĐ-UBND – Phụ lục II", "VAN_BAN"],
   ["policy/nguon/qd14-2026-dieu-3-7.md", "QĐ 14/2026/QĐ-UBND (Điều 3–7)", "VAN_BAN"],

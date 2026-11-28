@@ -56,12 +56,12 @@ describe("Thống kê, mốc tiến độ, cảnh báo", () => {
     expect(m.find((x) => x.ma === "6")!.trangThai).toBe("QUA_HAN");
     expect(m.find((x) => x.ma === "9")!.trangThai).toBe("CHUA_DEN_HAN");
   });
-  it("cảnh báo 30 ngày chi trả (k3 Đ94) và 90/180 ngày thông báo (k2 Đ85)", () => {
+  it("cảnh báo 30 ngày chi trả (k3 Đ94) và 60/120 ngày thông báo (điểm a k9 Đ3 NQ 254)", () => {
     const h = voiBuoc(ho[0]!, { "9": { trangThai: "XONG", ngay: "2026-08-01" }, "13": { trangThai: "XONG", ngay: "2026-06-01" } });
     const cb = canhBaoDuAn(duAn, [{ h, k: k(h) }], "2026-09-27");
     expect(cb.some((c) => c.canCu?.includes("Điều 94"))).toBe(true);
-    // TB 15/4/2026 → QĐ 01/6/2026 = 47 ngày < 90 (đất NN)
-    expect(cb.some((c) => c.canCu?.includes("Điều 85") && c.noiDung.includes("< 90"))).toBe(true);
+    // TB 15/4/2026 → QĐ 01/6/2026 = 47 ngày < 60 (đất NN, thông báo từ 01/01/2026)
+    expect(cb.some((c) => c.canCu?.includes("khoản 9 Điều 3 NQ 254") && c.noiDung.includes("< 60"))).toBe(true);
   });
   it("QĐ 27/2026 hết hiệu lực: báo trước 60 ngày", () => {
     expect(canhBaoChung("2026-09-27")).toHaveLength(0);

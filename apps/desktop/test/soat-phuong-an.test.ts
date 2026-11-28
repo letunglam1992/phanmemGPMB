@@ -80,16 +80,16 @@ describe("Lựa chọn linh động không thống nhất giữa các hộ (1.0.
 });
 
 describe("Đối thoại khi còn ý kiến không đồng ý — điểm a k3 Đ87 (1.0.6)", () => {
-  it("chưa đối thoại = cần kiểm tra; quá 60 ngày = lỗi; đã đối thoại còn ý kiến = lưu ý; đồng ý = không nhắc", async () => {
+  it("chưa đối thoại = cần kiểm tra; quá hạn (30 ngày — NQ 254) = lỗi; đã đối thoại còn ý kiến = lưu ý; đồng ý = không nhắc", async () => {
     const { LICH_TRONG } = await import("../src/lich-lam-viec");
     const r = (y: Ho["yKienPA"], homNay: string) => soatPhuongAn(duAn, [{ h: { ...ho[0]!, yKienPA: y }, k: tinhHo(cs, duAn, ho[0]!) }], null, undefined, LICH_TRONG, homNay).filter((x) => x.quyTac === "DOI_THOAI");
     const kd = { loai: "KHONG_DONG_Y" as const, ngayLay: "2026-09-01", noiDung: "Không nhất trí đơn giá" };
-    expect(r(kd, "2026-10-01").map((x) => x.muc)).toEqual(["CANH_BAO"]);
-    expect(r(kd, "2026-10-01")[0]!.noiDung).toContain("hạn 02/11/2026");
-    expect(r(kd, "2026-11-03").map((x) => x.muc)).toEqual(["LOI"]);
+    expect(r(kd, "2026-09-20").map((x) => x.muc)).toEqual(["CANH_BAO"]);
+    expect(r(kd, "2026-09-20")[0]!.noiDung).toContain("hạn 01/10/2026");
+    expect(r(kd, "2026-10-02").map((x) => x.muc)).toEqual(["LOI"]);
     expect(r({ ...kd, doiThoai: [{ ngay: "2026-10-10", ketQua: "CON_Y_KIEN" }] }, "2026-11-03").map((x) => x.muc)).toEqual(["THONG_TIN"]);
     expect(r({ loai: "DONG_Y" }, "2026-11-03")).toEqual([]);
-    expect(r(kd, "2026-10-01")[0]!.tab).toBe("tien-do");
+    expect(r(kd, "2026-09-20")[0]!.tab).toBe("tien-do");
   });
 });
 

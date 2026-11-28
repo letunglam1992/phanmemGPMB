@@ -11,14 +11,19 @@ import type { DuAn, Ho } from "../src/mo-hinh";
 const cs = cs0 as unknown as BoChinhSach;
 const moc13 = (h: Ho, ngay: string): Ho => ({ ...h, tienDo: { ...h.tienDo, "13": { trangThai: "CHUA", mocHan: ngay } } });
 
-describe("1.0.18 (A4) — thông báo thu hồi theo nhóm: 90/180 ngày (k1 Đ85), hiệu lực 12 tháng (k5 Đ85)", () => {
+describe("1.0.18 (A4) — thông báo thu hồi theo nhóm: 60/120 ngày (NQ 254; trước 01/01/2026: 90/180 — k1 Đ85), hiệu lực 12 tháng (k5 Đ85)", () => {
   it("ngày sớm nhất theo loại đất của nhóm; đợt có ngày thông báo riêng; hiệu lực 12 tháng", () => {
     const { duAn, ho } = taoDuAnMau();
     const nn = ho.map((h) => ({ ...h, thua: h.thua.map((t) => ({ ...t, loaiDat: "LUC" })) }));
     const pnn = nn.map((h, i) => (i === 0 ? { ...h, thua: [...h.thua, { ...h.thua[0]!, id: "x", loaiDat: "ONT" }] } : h));
     const da: DuAn = { ...duAn, ngayThongBao: "2026-01-31", dotThuHoi: [] };
-    expect(thongBaoNhom(da, "__chua__", nn)).toMatchObject({ ngayTb: "2026-01-31", soNgay: 90, somNhat: "2026-05-01", hieuLucDen: "2027-01-31", conLai: nn.length });
-    expect(thongBaoNhom(da, "__chua__", pnn)).toMatchObject({ soNgay: 180, somNhat: "2026-07-30" });
+    expect(thongBaoNhom(da, "__chua__", nn)).toMatchObject({ ngayTb: "2026-01-31", soNgay: 60, coPnn: false, somNhat: "2026-04-01", hieuLucDen: "2027-01-31", conLai: nn.length, canCu: "điểm a khoản 9 Điều 3 NQ 254/2025/QH15" });
+    expect(thongBaoNhom(da, "__chua__", pnn)).toMatchObject({ soNgay: 120, coPnn: true, somNhat: "2026-05-31" });
+    // thông báo trước 01/01/2026 vẫn theo khoản 1 Điều 85 Luật Đất đai (khoản 3 Điều 19 NĐ 49/2026)
+    const cu: DuAn = { ...da, ngayThongBao: "2025-12-31" };
+    expect(thongBaoNhom(cu, "__chua__", nn)).toMatchObject({ soNgay: 90, somNhat: "2026-03-31" });
+    expect(thongBaoNhom(cu, "__chua__", pnn)).toMatchObject({ soNgay: 180, somNhat: "2026-06-29" });
+    expect(thongBaoNhom(cu, "__chua__", nn)!.canCu).toContain("khoản 1 Điều 85");
     // 31/01 + 1 tháng không có ngày 31 → ngày cuối tháng (kiểm qua 12 tháng từ 29/02)
     expect(thongBaoNhom({ ngayThongBao: "2028-02-29" }, "x", nn)!.hieuLucDen).toBe("2029-02-28");
     const daDot: DuAn = { ...da, dotThuHoi: [{ id: "d1", so: 1, ten: "Đợt 1", ngayThongBao: "2026-03-01" }] };
@@ -31,9 +36,9 @@ describe("1.0.18 (A4) — thông báo thu hồi theo nhóm: 90/180 ngày (k1 Đ8
     const nn = ho.map((h) => ({ ...h, thua: h.thua.map((t) => ({ ...t, loaiDat: "LUC" })) }));
     const da: DuAn = { ...duAn, ngayThongBao: "2026-01-31", dotThuHoi: [] };
     const cb = (hos: Ho[], homNay: string) => canhBaoDuAn(da, hos.map((h) => ({ h, k: tinhHo(cs, da, h) })), homNay).map((c) => c.noiDung);
-    const som = cb(nn.map((h) => moc13(h, "2026-04-01")), "2026-04-02");
-    expect(som.filter((c) => /trước ngày đủ 90 ngày kể từ thông báo \(01\/05\/2026\)/.test(c))).toHaveLength(1);
-    expect(cb(nn.map((h) => moc13(h, "2026-05-02")), "2026-05-03").some((c) => /trước ngày đủ/.test(c))).toBe(false);
+    const som = cb(nn.map((h) => moc13(h, "2026-03-31")), "2026-04-01");
+    expect(som.filter((c) => /trước ngày đủ 60 ngày kể từ thông báo \(01\/04\/2026\)/.test(c))).toHaveLength(1);
+    expect(cb(nn.map((h) => moc13(h, "2026-04-01")), "2026-04-02").some((c) => /trước ngày đủ/.test(c))).toBe(false);
     const het = cb(nn, "2027-02-01");
     expect(het.filter((c) => /Cả dự án: thông báo thu hồi ngày 31\/01\/2026 đã hết hiệu lực 12 tháng \(đến 31\/01\/2027\)/.test(c))).toHaveLength(1);
     expect(cb(nn, "2027-01-31").some((c) => /hết hiệu lực/.test(c))).toBe(false);

@@ -211,7 +211,7 @@ DANH_MUC_MAU.push(
     ghiLai: { khoa: "ke_hoach", capDo: "DU_AN", kyHieu: "KH-UBND" },
     nhapThem: [
       { truong: "tien_do_du_an", nhan: "Tiến độ thực hiện dự án", goiY: "vd. 2026-2027" },
-      { truong: "thoi_han_tb", nhan: "Thời hạn gửi thông báo thu hồi đất trước khi ban hành QĐ thu hồi đất", goiY: "Khoản 2 Điều 85 Luật Đất đai 2024: chậm nhất 90 ngày (đất nông nghiệp), 180 ngày (đất phi nông nghiệp). Văn bản thực tế năm 2026 ghi 60/120 ngày theo văn bản mới (NQ 254/2025/QH15 — phần mềm chưa có nguyên văn): cán bộ ghi theo căn cứ áp dụng." },
+      { truong: "thoi_han_tb", nhan: "Thời hạn gửi thông báo thu hồi đất trước khi ban hành QĐ thu hồi đất", goiY: "Điểm a khoản 9 Điều 3 NQ 254/2025/QH15 (từ 01/01/2026): chậm nhất 60 ngày (đất nông nghiệp), 120 ngày (đất phi nông nghiệp); không áp dụng trường hợp khoản 2 Điều 85 Luật Đất đai. Thông báo trước 01/01/2026: 90/180 ngày (khoản 1 Điều 85)." },
       { truong: "kh_xac_minh", nhan: "Xác minh nguồn gốc, loại đất; xét tái định cư — dự kiến hoàn thành trước ngày" },
       NOI_NHAN("Thường trực Đảng ủy (b/c)\nThường trực HĐND (b/c)\nChủ tịch, các PCT UBND\nBan điều hành tổ dân phố/bản\nCác phòng, đơn vị chuyên môn\nLưu: VT"),
     ],
@@ -318,7 +318,7 @@ DANH_MUC_MAU.push(
   },
   {
     ma: "T12", ten: "Biên bản đối thoại về phương án bồi thường, hỗ trợ, tái định cư", buoc: "7", phamVi: "HO", coQuan: "BIEN_BAN", nguon: "THUC_TE", tep: "tt-bb-doi-thoai.docx",
-    moTa: "Điểm a khoản 3 Điều 87 Luật Đất đai 2024: trong 60 ngày kể từ ngày tổ chức lấy ý kiến, đơn vị thực hiện bồi thường phối hợp UBND cấp xã tổ chức đối thoại khi còn ý kiến không đồng ý. Luật không ban hành mẫu — bố cục theo biên bản của Sổ tay. Ý kiến, ngày lấy ý kiến, lần đối thoại gần nhất lấy từ bước 7 (Tiến độ) của hộ.",
+    moTa: "Điểm a khoản 3 Điều 87 Luật Đất đai 2024; điểm b khoản 9 Điều 3 NQ 254/2025/QH15: không quá 30 ngày kể từ ngày tổ chức lấy ý kiến (60 ngày nếu lấy ý kiến trước 01/01/2026), đơn vị thực hiện bồi thường phối hợp UBND cấp xã tổ chức đối thoại khi còn ý kiến không đồng ý. Luật không ban hành mẫu — bố cục theo biên bản của Sổ tay. Ý kiến, ngày lấy ý kiến, lần đối thoại gần nhất lấy từ bước 7 (Tiến độ) của hộ.",
     nhapThem: [
       THOI_DIEM, DIA_DIEM,
       { truong: "tp_don_vi_bt", nhan: "Đại diện đơn vị thực hiện bồi thường", nhieuDong: true },

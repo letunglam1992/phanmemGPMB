@@ -4,7 +4,7 @@ import { Chon } from "./Chon";
 import { useUngDung } from "../ung-dung";
 import { homNayIso } from "../trang-thai";
 import type { DuAn, Ho } from "../mo-hinh";
-import { CAN_CU_DOI_THOAI, SO_NGAY_DOI_THOAI, TEN_TT_DOI_THOAI, TEN_Y_KIEN, trangThaiDoiThoai, type LanDoiThoai, type LoaiYKien, type YKienPA } from "../doi-thoai";
+import { CAN_CU_DOI_THOAI, TEN_TT_DOI_THOAI, TEN_Y_KIEN, trangThaiDoiThoai, type LanDoiThoai, type LoaiYKien, type YKienPA } from "../doi-thoai";
 
 /**
  * 1.0.6 — Bước 7 của hộ: ý kiến về dự thảo phương án (đồng ý / không đồng ý / ý kiến khác) và các lần đối thoại khi
@@ -30,7 +30,7 @@ export function KhungYKienPA({ h, duAn, doi, soanMau }: { h: Ho; duAn: DuAn; doi
   const chuaGhi = !y?.loai;
   return (
     <div className="luoi" style={{ gap: 8, borderTop: "1px solid var(--vien)", paddingTop: 10 }} aria-label="Ý kiến về phương án, đối thoại">
-      <div className="chu-nho"><b>Ý kiến về dự thảo phương án, đối thoại</b> — {CAN_CU_DOI_THOAI}: lấy ý kiến bằng họp trực tiếp ngay sau 30 ngày niêm yết; còn ý kiến không đồng ý thì tổ chức đối thoại trong {SO_NGAY_DOI_THOAI} ngày kể từ ngày lấy ý kiến.</div>
+      <div className="chu-nho"><b>Ý kiến về dự thảo phương án, đối thoại</b> — {CAN_CU_DOI_THOAI}: lấy ý kiến bằng họp trực tiếp ngay sau khi hết thời hạn niêm yết (10 ngày; 30 ngày nếu niêm yết trước 01/01/2026); còn ý kiến không đồng ý thì tổ chức đối thoại không quá 30 ngày kể từ ngày lấy ý kiến (60 ngày nếu lấy ý kiến trước 01/01/2026).</div>
       <div className="luoi luoi-2" style={{ gap: 8 }}>
         <O nhan="Ý kiến của hộ">
           <Chon aria-label="Ý kiến của hộ về phương án" value={y?.loai ?? ""} onChange={(e) => dat({ loai: (e.target.value || undefined) as LoaiYKien | undefined })}>
@@ -56,7 +56,7 @@ export function KhungYKienPA({ h, duAn, doi, soanMau }: { h: Ho; duAn: DuAn; doi
       {y?.loai === "KHONG_DONG_Y" && (
         <div className={`thong-bao ${tt.tt === "QUA_HAN" ? "thong-bao-do" : tt.tt === "CAN_DOI_THOAI" || tt.tt === "CON_Y_KIEN" ? "thong-bao-vang" : "thong-bao-xanh"}`} style={{ marginBottom: 0 }}>
           <b>{TEN_TT_DOI_THOAI[tt.tt]}</b>
-          {tt.han ? <> · hạn tổ chức đối thoại: <b>{ngayVN(tt.han)}</b></> : <> · ghi ngày lấy ý kiến để tính hạn {SO_NGAY_DOI_THOAI} ngày</>}
+          {tt.han ? <> · hạn tổ chức đối thoại: <b>{ngayVN(tt.han)}</b></> : <> · ghi ngày lấy ý kiến để tính hạn đối thoại</>}
           {tt.tt === "CON_Y_KIEN" && <div className="chu-nho">Tiếp thu, giải trình trong hồ sơ trình thẩm định, phê duyệt. Sau khi phê duyệt mà người có đất vẫn không đồng ý thì vận động, thuyết phục theo khoản 6 Điều 87.</div>}
           {lan.map((d, i) => (
             <div key={i} className="nhom-nut mt-6" style={{ alignItems: "center", flexWrap: "wrap" }}>

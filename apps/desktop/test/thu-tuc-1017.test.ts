@@ -52,18 +52,22 @@ describe("1.0.17 — chỉnh lý hồ sơ địa chính theo bản; chi trả, c
     expect(tt!.quaHan!.find((q) => q.khau.startsWith("Chi trả"))!.canCu).toBe("điểm a khoản 3 Điều 94 Luật Đất đai 2024");
   });
 
-  it("kiểm tra trước thẩm định: niêm yết 30 ngày, bước 6, ý kiến, đối thoại", async () => {
+  it("kiểm tra trước thẩm định: niêm yết 10 ngày (NQ 254; trước 01/01/2026: 30 ngày), bước 6, ý kiến, đối thoại", async () => {
     const { duAn, ho, p0 } = await banDaDuyet();
     const da: DuAn = { ...duAn, phuongAn: [p0] };
     expect(kiemTraTruocThamDinh(da, p0, ho, null, "2026-10-01", LICH_TRONG)).toEqual([
-      "Chưa ghi thời gian niêm yết công khai phương án (ô \"Niêm yết từ … đến …\" của mẫu 09/10) — chưa kiểm tra được đủ 30 ngày.",
+      "Chưa ghi thời gian niêm yết công khai phương án (ô \"Niêm yết từ … đến …\" của mẫu 09/10) — chưa kiểm tra được đủ thời hạn niêm yết (10 ngày theo điểm b khoản 9 Điều 3 NQ 254/2025/QH15; 30 ngày nếu niêm yết trước 01/01/2026).",
       "2/2 hộ chưa xác nhận xong bước 6 (niêm yết công khai).",
       "2/2 hộ chưa ghi ý kiến về phương án.",
     ]);
     const vb = (tu: string, den: string): DuAn => ({ ...da, vanBan: { ...(da.vanBan ?? {}), tg_niem_yet_tu: tu, tg_niem_yet_den: den } });
     const ok = ho.map((h) => ({ ...xong(h, "6", "2026-10-01"), yKienPA: { loai: "DONG_Y" as const } }));
-    expect(kiemTraTruocThamDinh(vb("01/09/2026", "20/09/2026"), p0, ok, null, "2026-10-05", LICH_TRONG)).toEqual(["Thời gian niêm yết ghi 01/09/2026 – 20/09/2026 chưa đủ 30 ngày (đủ vào ngày 01/10/2026)."]);
-    expect(kiemTraTruocThamDinh(vb("01/09/2026", ""), p0, ok, "2026-09-25", "2026-10-05", LICH_TRONG)).toEqual(["Ngày nhận hồ sơ 25/09/2026 trước khi hết 30 ngày niêm yết (niêm yết từ 01/09/2026, đủ 30 ngày vào 01/10/2026)."]);
+    const nq = "điểm b khoản 9 Điều 3 NQ 254/2025/QH15";
+    expect(kiemTraTruocThamDinh(vb("01/09/2026", "08/09/2026"), p0, ok, null, "2026-10-05", LICH_TRONG)).toEqual([`Thời gian niêm yết ghi 01/09/2026 – 08/09/2026 chưa đủ 10 ngày (đủ vào ngày 11/09/2026; ${nq}).`]);
+    expect(kiemTraTruocThamDinh(vb("01/09/2026", ""), p0, ok, "2026-09-10", "2026-10-05", LICH_TRONG)).toEqual([`Ngày nhận hồ sơ 10/09/2026 trước khi hết 10 ngày niêm yết (niêm yết từ 01/09/2026, đủ 10 ngày vào 11/09/2026; ${nq}).`]);
+    expect(kiemTraTruocThamDinh(vb("01/09/2026", "11/09/2026"), p0, ok, "2026-09-11", "2026-10-05", LICH_TRONG)).toEqual([]);
+    // niêm yết bắt đầu trước 01/01/2026: vẫn 30 ngày (điểm a khoản 3 Điều 87 Luật Đất đai)
+    expect(kiemTraTruocThamDinh(vb("20/12/2025", "10/01/2026"), p0, ok, null, "2026-10-05", LICH_TRONG)).toEqual(["Thời gian niêm yết ghi 20/12/2025 – 10/01/2026 chưa đủ 30 ngày (đủ vào ngày 19/01/2026; điểm a khoản 3 Điều 87 Luật Đất đai 2024 (niêm yết trước 01/01/2026))."]);
     expect(kiemTraTruocThamDinh(vb("01/09/2026", "01/10/2026"), p0, ok, "2026-10-05", "2026-10-05", LICH_TRONG)).toEqual([]);
     const kdy = [{ ...ok[0]!, yKienPA: { loai: "KHONG_DONG_Y" as const, ngayLay: "2026-10-02" } }, ok[1]!];
     expect(kiemTraTruocThamDinh(vb("01/09/2026", "01/10/2026"), p0, kdy, "2026-10-05", "2026-10-05", LICH_TRONG)).toEqual(["1 hộ không đồng ý chưa được đối thoại."]);
