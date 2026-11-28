@@ -9,7 +9,7 @@ mới hơn bản đang dùng khi có bản cập nhật.
 - **Thời hạn theo Nghị quyết 254/2025/QH15** (hiệu lực 01/01/2026): thông báo thu hồi đất chậm nhất **60 ngày** (đất nông nghiệp) /
   **120 ngày** (đất phi nông nghiệp) trước quyết định thu hồi; niêm yết phương án **10 ngày**; đối thoại **không quá 30 ngày** kể từ
   ngày lấy ý kiến. Việc có ngày trước 01/01/2026 vẫn theo Luật Đất đai (90/180, 30, 60 ngày). Có trích nguyên văn NQ 254, NĐ 49/2026
-  để tra cứu.
+  để tra cứu. Thông báo **ban hành lại** (thông báo cũ hết hiệu lực) đánh dấu ở Thông tin dự án / Đợt thu hồi thì không áp thời gian chờ.
 - **Kế hoạch vốn** (Dự án → Chi trả, kinh phí): nhập vốn giao theo năm kèm số, ngày quyết định; so với phương án đã duyệt, kinh phí tổ
   chức thực hiện và số đã giải ngân; cảnh báo vượt vốn.
 - **Lựa chọn mặc định** cho các điểm văn bản chưa rõ (VM-17, VM-39, VM-40): đặt một lần ở Cài đặt chung, áp cho dự án mới, hộ vẫn

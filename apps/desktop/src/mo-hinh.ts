@@ -481,6 +481,8 @@ export interface DotThuHoi {
   canCuThuHoi?: string;
   /** Ngày thông báo thu hồi đất của đợt — thay DuAn.ngayThongBao cho hộ thuộc đợt. */
   ngayThongBao?: string;
+  /** Thông báo của đợt là thông báo ban hành lại (thông báo cũ hết hiệu lực) — khoản 3 Điều 28 NĐ 102/2024 do NĐ 49/2026 bổ sung. */
+  thongBaoBanHanhLai?: boolean;
   /** 1.0.6: tổng DT thu hồi của đợt theo văn bản (doi-chieu-dt.ts). */
   dtThuHoiVb?: DtThuHoiVb;
   /** Phạm vi đợt (lý trình, bản, tờ bản đồ…) — điền trường pham_vi_dot của văn bản. */
@@ -638,6 +640,8 @@ export interface DuAn {
   chuDauTu: string;
   canCuThuHoi: string;
   ngayThongBao: string;
+  /** Thông báo thu hồi là thông báo ban hành lại (thông báo cũ hết hiệu lực) — không áp thời gian điểm a k9 Đ3 NQ 254 (k3 Đ28 NĐ 102/2024, NĐ 49/2026 bổ sung). */
+  thongBaoBanHanhLai?: boolean;
   boChinhSach: string;
   giaGao: { dongKg: string; nguon: string } | null;
   /** Hạn mức đất nông nghiệp chung — dùng cho loại đất chưa có ô riêng ở `hanMucNNLoai` (dữ liệu trước 1.3.5: dùng cho mọi loại). */

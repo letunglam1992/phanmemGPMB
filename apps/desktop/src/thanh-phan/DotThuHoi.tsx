@@ -64,7 +64,8 @@ export function TheDotThuHoi({ d, setD, hos }: { d: DuAn; setD: (d: DuAn) => voi
                     <td><input type="number" min={1} aria-label={`Số thứ tự ${tenDot(x)}`} value={x.so} onChange={(e) => sua(x.id, { so: Number(e.target.value) })} /></td>
                     <td><input className={l ? "loi-nhap" : ""} title={l ?? undefined} aria-label="Tên đợt" value={x.ten} onChange={(e) => sua(x.id, { ten: e.target.value })} /></td>
                     <td><input aria-label={`Căn cứ thu hồi ${tenDot(x)}`} value={x.canCuThuHoi ?? ""} placeholder={d.canCuThuHoi ? `Trống = theo dự án: ${d.canCuThuHoi}` : "vd. Thông báo thu hồi đất số …/TB-UBND"} onChange={(e) => sua(x.id, { canCuThuHoi: e.target.value || undefined })} /></td>
-                    <td><ONgay aria-label={`Ngày thông báo ${tenDot(x)}`} value={x.ngayThongBao ?? ""} onChange={(e) => sua(x.id, { ngayThongBao: e.target.value || undefined })} /></td>
+                    <td><ONgay aria-label={`Ngày thông báo ${tenDot(x)}`} value={x.ngayThongBao ?? ""} onChange={(e) => sua(x.id, { ngayThongBao: e.target.value || undefined })} />
+                      {x.ngayThongBao && <label className="chu-nho" title="Khoản 3 Điều 28 NĐ 102/2024 (NĐ 49/2026 bổ sung)"><input type="checkbox" aria-label={`Thông báo ban hành lại ${tenDot(x)}`} checked={!!x.thongBaoBanHanhLai} onChange={(e) => sua(x.id, { thongBaoBanHanhLai: e.target.checked || undefined })} /> ban hành lại</label>}</td>
                     <td><input aria-label={`Phạm vi ${tenDot(x)}`} value={x.phamVi ?? ""} placeholder="vd. Km0+000 – Km2+500; bản Mé" onChange={(e) => sua(x.id, { phamVi: e.target.value || undefined })} /></td>
                     <td className="so">{hos.filter((h) => h.dotId === x.id && !h.daXoa).length}</td>
                     <td><button className="nut nut-chu nut-nguy nut-nho" aria-label={`Xóa ${tenDot(x)}`} onClick={() => xoa(x)}><BieuTuong ten="thungRac" co={15} /></button></td>
@@ -191,7 +192,7 @@ function OHanThuHoi({ t, tb, ghi }: { t: TinhHan | null; tb?: ThongBaoNhom | nul
   const homNay = homNayIso();
   const dongTb = tb && tb.conLai > 0 && (
     <div className="mo" data-thong-bao-th title="Khoản 1, 5 Điều 85 Luật Đất đai 2024">
-      QĐ thu hồi sớm nhất {ngayVN(tb.somNhat)} ({tb.soNgay} ngày từ thông báo {ngayVN(tb.ngayTb)}) · thông báo hiệu lực đến{" "}
+      {tb.soNgay > 0 ? <>QĐ thu hồi sớm nhất {ngayVN(tb.somNhat)} ({tb.soNgay} ngày từ thông báo {ngayVN(tb.ngayTb)})</> : <>Thông báo ban hành lại {ngayVN(tb.ngayTb)} — không áp thời gian chờ</>} · thông báo hiệu lực đến{" "}
       <span className={homNay > tb.hieuLucDen ? "chu-do" : ""}>{ngayVN(tb.hieuLucDen)}{homNay > tb.hieuLucDen ? " — đã hết" : ""}</span>
     </div>
   );
@@ -249,7 +250,9 @@ function HopNgayDuDieuKien({ nhom, tb, kq, dong }: { nhom: { id: string; ten: st
       <O nhan="Ngày đủ điều kiện ban hành QĐ thu hồi"><ONgay value={ngay} onChange={(e) => setNgay(e.target.value)} /></O>
       {tb ? (
         <div className={`thong-bao chu-nho mt-8 ${ngay && ngay < tb.somNhat ? "thong-bao-vang" : ""}`} data-kiem-tb>
-          Thông báo thu hồi ngày {ngayVN(tb.ngayTb)}: QĐ thu hồi ban hành sớm nhất ngày {ngayVN(tb.somNhat)} (đủ {tb.soNgay} ngày — {tb.coPnn ? "có đất phi nông nghiệp" : "đất nông nghiệp"}; {tb.canCu}), thông báo có hiệu lực đến {ngayVN(tb.hieuLucDen)} (khoản 5).
+          {tb.soNgay > 0
+            ? <>Thông báo thu hồi ngày {ngayVN(tb.ngayTb)}: QĐ thu hồi ban hành sớm nhất ngày {ngayVN(tb.somNhat)} (đủ {tb.soNgay} ngày — {tb.coPnn ? "có đất phi nông nghiệp" : "đất nông nghiệp"}; {tb.canCu})</>
+            : <>Thông báo thu hồi ban hành lại ngày {ngayVN(tb.ngayTb)}: không áp thời gian chờ ({tb.canCu})</>}, thông báo có hiệu lực đến {ngayVN(tb.hieuLucDen)} (khoản 5).
           {ngay && ngay < tb.somNhat && <div><b>Ngày đã chọn trước ngày sớm nhất</b> — chỉ ban hành trước hạn khi người có đất đồng ý (khoản 2 Điều 85).</div>}
         </div>
       ) : <div className="mo chu-nho mt-8">Chưa ghi ngày thông báo thu hồi (Thông tin dự án / đợt) — chưa kiểm tra được thời hạn thông báo (60/120 ngày — điểm a khoản 9 Điều 3 NQ 254/2025/QH15; 90/180 ngày nếu thông báo trước 01/01/2026).</div>}

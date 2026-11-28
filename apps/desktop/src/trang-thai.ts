@@ -253,7 +253,7 @@ export function canhBaoDuAn(duAn: DuAn, ds: { h: Ho; k: KetQuaHo }[], homNay: st
     const vn = (iso: string) => iso.split("-").reverse().join("/");
     if (tb && tb.conLai && homNay > tb.hieuLucDen)
       out.push({ muc: "CAO", duAnId: duAn.id, noiDung: `${n.ten}: thông báo thu hồi ngày ${vn(tb.ngayTb)} đã hết hiệu lực 12 tháng (đến ${vn(tb.hieuLucDen)}) — còn ${tb.conLai} hộ chưa có quyết định thu hồi`, canCu: "khoản 5 Điều 85 Luật Đất đai 2024" });
-    if (tb && tb.conLai && t?.moc && t.moc < tb.somNhat)
+    if (tb && tb.soNgay > 0 && tb.conLai && t?.moc && t.moc < tb.somNhat)
       out.push({ muc: "TRUNG_BINH", duAnId: duAn.id, noiDung: `${n.ten}: ngày đủ điều kiện ban hành QĐ thu hồi (${vn(t.moc)}) trước ngày đủ ${tb.soNgay} ngày kể từ thông báo (${vn(tb.somNhat)}) — trừ trường hợp người có đất đồng ý thu hồi trước hạn (khoản 2 Điều 85)`, canCu: tb.canCu });
     if (!t?.hanChot) continue;
     const hc = t.hanChot.split("-").reverse().join("/");
@@ -292,11 +292,13 @@ export function canhBaoDuAn(duAn: DuAn, ds: { h: Ho; k: KetQuaHo }[], homNay: st
       out.push({ muc: "CAO", duAnId: duAn.id, hoId: h.id, noiDung: `${h.ma} · ${h.ten}: quá 30 ngày kể từ phê duyệt phương án chưa chi trả (${soNgay(b9.ngay, homNay)} ngày)`, canCu: "khoản 3 Điều 94 Luật Đất đai 2024" });
     const b13 = h.tienDo["13"];
     // P3-1: hộ thuộc đợt → tính từ ngày thông báo thu hồi của đợt (trống thì theo dự án)
-    const ngayTb = (h.dotId && duAn.dotThuHoi?.find((d) => d.id === h.dotId)?.ngayThongBao) || duAn.ngayThongBao;
+    const dotTb = h.dotId ? duAn.dotThuHoi?.find((d) => d.id === h.dotId) : undefined;
+    const ngayTb = dotTb?.ngayThongBao || duAn.ngayThongBao;
+    const banHanhLai = dotTb?.ngayThongBao ? !!dotTb.thongBaoBanHanhLai : !!duAn.thongBaoBanHanhLai;
     if (b13?.ngay && ngayTb) {
       const kc = soNgay(ngayTb, b13.ngay);
       const coPnn = h.thua.some((t) => !laDatNongNghiep(t.loaiDat));
-      const { soNgay: toiThieu, canCu } = thoiHanThongBao(ngayTb, coPnn);
+      const { soNgay: toiThieu, canCu } = thoiHanThongBao(ngayTb, coPnn, banHanhLai);
       if (kc < toiThieu)
         out.push({ muc: "CAO", duAnId: duAn.id, hoId: h.id, noiDung: `${h.ma} · ${h.ten}: QĐ thu hồi cách thông báo ${kc} ngày (< ${toiThieu} ngày; trừ trường hợp người có đất đồng ý thu hồi trước hạn — khoản 2 Điều 85)`, canCu });
     }

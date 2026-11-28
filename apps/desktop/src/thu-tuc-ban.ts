@@ -156,12 +156,13 @@ export interface ThongBaoNhom {
  * của dự án); thời hạn 90/180 ngày trước khi ban hành QĐ thu hồi (khoản 1 Điều 85 LĐĐ 2024 — người có đất đồng ý thu hồi
  * trước hạn thì không phải chờ, khoản 2); thông báo có hiệu lực 12 tháng (khoản 5). Không có ngày thông báo → null.
  */
-export function thongBaoNhom(duAn: { ngayThongBao?: string; dotThuHoi?: { id: string; ngayThongBao?: string }[] }, nhomId: string, hos: Ho[]): ThongBaoNhom | null {
+export function thongBaoNhom(duAn: { ngayThongBao?: string; thongBaoBanHanhLai?: boolean; dotThuHoi?: { id: string; ngayThongBao?: string; thongBaoBanHanhLai?: boolean }[] }, nhomId: string, hos: Ho[]): ThongBaoNhom | null {
   const dot = duAn.dotThuHoi?.find((d) => d.id === nhomId);
   const ngayTb = dot?.ngayThongBao || duAn.ngayThongBao;
+  const banHanhLai = dot?.ngayThongBao ? !!dot.thongBaoBanHanhLai : !!duAn.thongBaoBanHanhLai;
   if (!ngayTb || !/^\d{4}-\d{2}-\d{2}$/.test(ngayTb) || !hos.length) return null;
   const coPnn = hos.some((h) => h.thua.some((t) => !laDatNongNghiep(t.loaiDat)));
-  const { soNgay, canCu } = thoiHanThongBao(ngayTb, coPnn);
+  const { soNgay, canCu } = thoiHanThongBao(ngayTb, coPnn, banHanhLai);
   return {
     ngayTb,
     soNgay,

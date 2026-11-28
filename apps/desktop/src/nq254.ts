@@ -13,8 +13,11 @@ export interface ThoiHan {
   canCu: string;
 }
 
-/** Thông báo thu hồi gửi chậm nhất trước khi ban hành QĐ thu hồi: đất nông nghiệp / có đất phi nông nghiệp. */
-export function thoiHanThongBao(ngayTb: string, coPnn: boolean): ThoiHan {
+export const CAN_CU_BAN_HANH_LAI = "khoản 3 Điều 28 NĐ 102/2024/NĐ-CP (bổ sung bởi điểm c khoản 2 Điều 13 NĐ 49/2026/NĐ-CP): thông báo ban hành lại không áp thời gian điểm a khoản 9 Điều 3 NQ 254/2025/QH15";
+
+/** Thông báo thu hồi gửi chậm nhất trước khi ban hành QĐ thu hồi: đất nông nghiệp / có đất phi nông nghiệp; ban hành lại → 0. */
+export function thoiHanThongBao(ngayTb: string, coPnn: boolean, banHanhLai = false): ThoiHan {
+  if (banHanhLai && apDung(ngayTb)) return { soNgay: 0, canCu: CAN_CU_BAN_HANH_LAI };
   return apDung(ngayTb)
     ? { soNgay: coPnn ? 120 : 60, canCu: "điểm a khoản 9 Điều 3 NQ 254/2025/QH15" }
     : { soNgay: coPnn ? 180 : 90, canCu: "khoản 1 Điều 85 Luật Đất đai 2024 (thông báo trước 01/01/2026)" };
