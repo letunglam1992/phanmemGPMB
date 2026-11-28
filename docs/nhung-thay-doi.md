@@ -19,6 +19,11 @@ mới hơn bản đang dùng khi có bản cập nhật.
 - **Phiếu thông tin cho hộ dân** (một trang) ở màn Tính toán của hộ; **Xuất Excel** bảng chênh lệch hai bản phương án.
 - **Tổng quan**: bảng vướng mắc của các hộ chưa bàn giao theo nhóm nguyên nhân, số ngày tồn; khi ghi vướng mắc chọn nhóm nguyên nhân.
 - Mở phần mềm nhanh hơn: các màn ít dùng chỉ nạp khi mở lần đầu.
+- **Kiểm đếm hiện trường bằng Excel**: Nhập hồ sơ từ Excel → **Mẫu kiểm đếm hiện trường** (điền sẵn hộ, thửa thu hồi); ghi tên ảnh
+  chụp ở cột “Ảnh”, khi nhập chọn kèm các tệp ảnh để gắn vào hồ sơ.
+- Xuất Excel kế hoạch vốn và bảng vướng mắc; phiếu cho hộ dân có bản Word; cảnh báo vượt vốn hiện trên chuông thông báo.
+- Thông tin dự án: nút **Áp bộ lựa chọn của đơn vị** cho dự án tạo trước bản này.
+- Bản đồ: cấu hình lớp lọc thêm theo **màu / kiểu nét** cho bản đồ vẽ nhiều loại đường chung một lớp.
 - **Hỗ trợ đào tạo, chuyển đổi nghề** (QD-52): khi tổng diện tích các thửa cùng nhóm đất của hộ vượt hạn mức, hạn mức được chia cho
   các thửa **theo tỷ lệ diện tích** (trước đây dùng dần theo thứ tự thửa) — đổi thứ tự thửa không còn làm đổi số tiền.
 

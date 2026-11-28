@@ -1,19 +1,30 @@
-# Bàn giao phiên làm việc (cập nhật 11/11/2026) — để mở phiên mới
+# Bàn giao phiên làm việc (cập nhật 28/11/2026) — để mở phiên mới
 
-Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi làm tiếp trên nhánh claude/great-rubin-4x4alw."*
+Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi làm tiếp trên nhánh claude/token-saving-rules-summary-g9xh6e."*
 
 ## 1. Trạng thái
 
-- **Nhánh làm việc**: `claude/great-rubin-4x4alw` (dòng 1.3.x đang dùng thật). Không dùng nhánh 0.9.x cũ.
-- **Phiên bản trong kho**: 1.3.6 (đã đổi số ở đủ 5 tệp, có mục `## 1.3.6` trong `docs/nhung-thay-doi.md`) — **CHƯA phát hành**.
-  Bản đã phát hành gần nhất: 1.3.5 (08/11/2026). Muốn phát hành 1.3.6: chạy workflow `build-windows.yml` với `phat_hanh=true`.
-  - Kiểm tra: `curl -sL https://github.com/letunglam1992/phanmemGPMB/releases/latest/download/latest.json` → `"version": "1.3.5"`.
-- **Kiểm thử lúc bàn giao 11/11/2026 (đã chạy, đạt hết)**:
-  - `npm run typecheck`;
-  - `npm test`: core 89, gis 78, desktop 763 (1.3.5: gis 64, desktop 752);
-  - eslint `--max-warnings=0`;
-  - Playwright 119 kịch bản, toàn bộ, sau phần bản đồ (12/11).
-  - `cargo test` chạy ở commit a731921; Rust không đổi sau đó (phiên 11/11 chỉ đổi số phiên bản trong Cargo.toml/lock, không chạy lại cargo test).
+- **Nhánh làm việc**: `claude/token-saving-rules-summary-g9xh6e` = `claude/great-rubin-4x4alw` (1.3.6) + các commit 1.3.7 của phiên
+  28/11/2026. **Nhánh mặc định trên GitHub (`claude/gallant-shannon-g30812`) vẫn là 0.9.0** — phiên mới mở từ nhánh mặc định sẽ thấy
+  bản cũ: đổi nhánh mặc định trong GitHub → Settings (K-7, người dùng làm) hoặc chuyển nhánh ngay đầu phiên.
+- **Phiên bản trong kho**: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
+  nội dung 1.3.6 nằm trong 1.3.7. Bản đã phát hành gần nhất trước phiên: 1.3.5 (08/11/2026); phát hành 1.3.7: xem mục 1b.
+- **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
+  eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
+  (chỉ số phiên bản trong Cargo.toml/lock).
+
+## 1b. Phiên 28/11/2026 — đã làm (1.3.7)
+
+- **Văn bản mới** (chép từ bản quét, cần đối chiếu bản gốc): `policy/nguon/nq254-2025-thao-go-luat-dat-dai.md`,
+  `nd49-2026-huong-dan-nq254.md`; đưa vào kho tra cứu (`tools/tri-thuc/tao-kho.mjs`). QĐ 32/2025: 786 đơn giá khớp bản PDF.
+- **QD-51 (người dùng đồng ý)**: thời hạn NQ 254 — thông báo 60/120 ngày, niêm yết 10 ngày, đối thoại 30 ngày, theo ngày của việc
+  (≥ 01/01/2026); thông báo **ban hành lại** không áp thời gian (`src/nq254.ts`). VM-43.
+- **QD-52 (người dùng quyết định)**: hạn mức chuyển đổi nghề vượt → phân bổ theo tỷ lệ diện tích (`phanBoHanMucCdn`).
+- docs/23: K-1, K-2, K-3 (một phần), K-6, K-8, K-9, M-1…M-5, BĐ-11…BĐ-14 — trạng thái ghi ở từng dòng docs/23 và docs/09.
+- Lịch nghỉ TB 338/TB-UBND (24/11/2026; Tết 04–10/02/2027; Quốc khánh 02–05/9/2027): chỉ có kiểm thử
+  (`test/lich-tb338.test.ts`) — danh mục ngày nghỉ do cán bộ nhập ở Cài đặt.
+- Playwright: `PW_CHROMIUM=/opt/pw-browsers/chromium` trên máy phiên (bản Chromium kèm Playwright không có sẵn);
+  CI chạy 2 luồng (`playwright.config.ts`).
 
 ## 1a. Phiên 11/11/2026 — đã làm (1.3.6)
 
@@ -43,16 +54,14 @@ Kết quả kiểm thử cuối phiên: xem mục 1 (đã cập nhật số li�
 
 ## 3. Việc còn mở
 
-1. ~~VM-42~~ — đã quyết (QD-49). Còn một điểm phụ chưa hỏi người dùng: khi hộ vượt hạn mức, phần hạn mức đang dùng **theo thứ tự thửa trong hồ sơ** (không ưu tiên thửa giá cao/thấp). Nếu đơn vị muốn cách khác (vd. ưu tiên thửa có lợi cho hộ) thì sửa `tinhHoGoc` trong `tinh-ho.ts`.
-2. **Mẫu Excel theo xã**: ba bố cục khó đã có ca kiểm thử bằng tệp **giả** (1.3.6) nhưng vẫn **chưa thử với tệp phương án thật** của các xã.
-   - Bảng thứ hai trên cùng trang mới chỉ được báo, chưa tách/điền — cần tệp thật để biết nên làm gì (tách trang? coi là bảng tài sản?).
-   - Khi có tệp mẫu (ẩn danh), thêm ca kiểm thử vào `test/mau-excel-bo-cuc-kho.test.ts`.
-3. ~~Tên xã của mẫu~~ — đã làm ở 1.3.6.
-3b. **Bản đồ còn mở** (docs/23, docs/08 §10): BĐ-11 lọc theo màu / kiểu nét; BĐ-12 xuất DXF/GeoJSON; BĐ-13 sơ đồ thửa từng hộ;
-   BĐ-9 "tim tuyến + bề rộng"; BĐ-5 bảng quy đổi mã loại đất cũ (cần người dùng cung cấp kèm căn cứ); TĐ48 thật còn 6 vùng chứa
-   2 nút + 18 mảnh — xem cạnh thửa ở lớp nào (gửi kèm ghi chú thửa nào sai nếu cần sửa tiếp). Muốn kiểm lại trên tệp thật: đặt
-   tệp ngoài kho, chạy script trong thư mục tạm gọi `docDgn` + `goiYCauHinh` + `dungThua` (xem docs/08 §10.2 để so số liệu).
-4. Lộ trình tiếp theo lấy từ **`docs/23-danh-gia-1-3-6.md`** (đánh giá 12/11/2026, trọng tâm bản đồ: BĐ-1…BĐ-14, K-1…K-9, M-1…M-5); `docs/17` đã lỗi thời.
+1. **Phát hành 1.3.7** nếu job phát hành chưa chạy xong (mục 1b, docs/20) — kiểm `latest.json` có `"version": "1.3.7"`.
+2. **K-7**: đổi nhánh mặc định GitHub sang nhánh làm việc (người dùng làm trong Settings).
+3. **K-4**: tách `tinh-ho.ts`, `xuat-excel.ts` theo nhóm — đợt riêng, chưa làm. **K-3 còn**: docxtemplater/xmldom (gọi đồng bộ
+   `dienMau` ở 7 nơi) và jsts chưa tách khỏi khối chính.
+4. **Cần người dùng cung cấp**: tệp Excel phương án thật của xã (K-5); tệp bản đồ để thử mở GeoJSON/DXF xuất ra bằng QGIS/MicroStation
+   (chỉ đọc ở thư mục tạm); danh mục ngày nghỉ 2027 còn lại (Tết Dương lịch, 30/4, 1/5, Giỗ Tổ); bảng quy đổi mã loại đất cũ (BĐ-5).
+5. Bản đồ còn: BĐ-9 "tim tuyến + bề rộng"; tên tổ chức xuống hai dòng (B4); TĐ48 thật còn 6 vùng chứa 2 nút + 18 mảnh (docs/08 §10).
+6. Mẫu Excel theo xã: bảng thứ hai trên cùng trang chỉ báo, chưa điền — chờ tệp thật.
 
 ## 4. Quy ước cần nhớ (bổ sung cho CLAUDE.md)
 
