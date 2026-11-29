@@ -405,7 +405,7 @@ async fn may_chu_lich_su_luoc_do() {
     }
     let (ld, cb) = (m.dang_nhap("lanhdao", "Matkhau2026").await, m.dang_nhap("canbo1", "Matkhau2026").await);
     let xem = m.dang_nhap("xem1", "Matkhau2026").await;
-    assert_eq!(m.goi("PUT", "/api/du-an/da1", Some(&cb), json!({ "duLieu": { "id": "da1", "ten": "Dự án", "giaGao": { "dongKg": "15000" } } })).await.0, 200);
+    assert_eq!(m.goi("PUT", "/api/du-an/da1", Some(&cb), json!({ "duLieu": { "id": "da1", "ten": "Dự án", "mau": true, "giaGao": { "dongKg": "15000" } } })).await.0, 200);
 
     // P1-8: sai cấu trúc, ô số sai định dạng → 400; dự án giá gạo "15.000,5" → 400
     let mut h = ho_mau("h1", "H001");
@@ -419,9 +419,9 @@ async fn may_chu_lich_su_luoc_do() {
     let mut sai_loai = ho_mau("h1", "H001");
     sai_loai["loai"] = json!("KHAC");
     assert_eq!(m.goi("PUT", "/api/ho/h1", Some(&cb), json!({ "duLieu": sai_loai })).await.0, 400);
-    assert_eq!(m.goi("PUT", "/api/du-an/da1", Some(&cb), json!({ "duLieu": { "id": "da1", "ten": "Dự án", "giaGao": { "dongKg": "15.000,5" } }, "phienBanTruoc": 1 })).await.0, 400);
+    assert_eq!(m.goi("PUT", "/api/du-an/da1", Some(&cb), json!({ "duLieu": { "id": "da1", "ten": "Dự án", "mau": true, "giaGao": { "dongKg": "15.000,5" } }, "phienBanTruoc": 1 })).await.0, 400);
     // 1.3.5: hạn mức đất NN theo loại đất (Điều 7 Phụ lục I) cũng là ô số chuẩn máy
-    let (ma, v) = m.goi("PUT", "/api/du-an/da1", Some(&cb), json!({ "duLieu": { "id": "da1", "ten": "Dự án", "giaGao": { "dongKg": "15000" }, "hanMucNNLoai": { "lauNam": "300.000,5", "canCu": "x" } }, "phienBanTruoc": 1 })).await;
+    let (ma, v) = m.goi("PUT", "/api/du-an/da1", Some(&cb), json!({ "duLieu": { "id": "da1", "ten": "Dự án", "mau": true, "giaGao": { "dongKg": "15000" }, "hanMucNNLoai": { "lauNam": "300.000,5", "canCu": "x" } }, "phienBanTruoc": 1 })).await;
     assert_eq!(ma, 400, "{v}");
     assert!(v["loi"].as_str().unwrap().contains("hanMucNNLoai.lauNam"), "{v}");
     // giá trị sai có sẵn (dữ liệu cũ, quản trị đưa lên) không chặn việc sửa trường khác; giá trị sai MỚI thì chặn
@@ -466,7 +466,7 @@ async fn may_chu_lich_su_luoc_do() {
     // đúng cấu trúc thì ghi được
     let (ma, v) = m.goi("POST", "/api/lo", Some(&qt), json!({ "ghiDe": true, "ghi": [{ "loai": "td", "duLieu": { "id": "h1", "duAnId": "da1", "tienDo": { "8": { "trangThai": "DANG", "ngay": "2026-09-01", "khongTinh": [{ "tu": "2026-09-01", "lyDo": "Bổ sung hồ sơ" }] } }, "nhatKy": [] } }] })).await;
     assert_eq!(ma, 200, "{v}");
-    assert_eq!(m.goi("PUT", "/api/du-an/da1", Some(&cb), json!({ "duLieu": { "id": "da1", "ten": "Dự án", "giaGao": { "dongKg": "15000" }, "tienDoChung": { "1": { "trangThai": "XONG_ROI" } } }, "phienBanTruoc": 1 })).await.0, 400);
+    assert_eq!(m.goi("PUT", "/api/du-an/da1", Some(&cb), json!({ "duLieu": { "id": "da1", "ten": "Dự án", "mau": true, "giaGao": { "dongKg": "15000" }, "tienDoChung": { "1": { "trangThai": "XONG_ROI" } } }, "phienBanTruoc": 1 })).await.0, 400);
     let mut h4 = h2.clone();
     h4["thua"][0]["dienTich"] = json!("1000.5");
     assert_eq!(m.goi("PUT", "/api/ho/h1", Some(&cb), json!({ "duLieu": h4, "phienBanTruoc": 2 })).await.0, 200);
@@ -723,7 +723,7 @@ async fn may_chu_dinh_kem() {
         let meta = json!({ "id": id, "hoId": ho, "duAnId": "da1", "buoc": "4", "ten": format!("{id}.pdf"), "loai": "application/pdf", "kichThuoc": n, "luc": "x", "nguoi": "qt" }).to_string();
         json!({ "loai": "dinhKem", "id": id, "meta": meta, "noiDung": base64::engine::general_purpose::STANDARD.encode(vec![7u8; n]) })
     };
-    assert_eq!(m.goi("POST", "/api/lo", Some(&qt), json!({ "ghi": [{ "loai": "duAn", "duLieu": { "id": "da1", "ten": "D" } }, { "loai": "ho", "duLieu": ho_mau("h1", "H1") }, { "loai": "ho", "duLieu": ho_mau("h2", "H2") }] })).await.0, 200);
+    assert_eq!(m.goi("POST", "/api/lo", Some(&qt), json!({ "ghi": [{ "loai": "duAn", "duLieu": { "id": "da1", "ten": "D", "mau": true } }, { "loai": "ho", "duLieu": ho_mau("h1", "H1") }, { "loai": "ho", "duLieu": ho_mau("h2", "H2") }] })).await.0, 200);
     let (ma, v) = m.goi("POST", "/api/lo", Some(&qt), json!({ "tep": [tep("a", "h1", 10), tep("b", "h2", 10)] })).await;
     assert_eq!(ma, 200, "{v}");
     // chỉ xem: không đính kèm được; thiếu hồ sơ → 400; quá 20 MB → 413
