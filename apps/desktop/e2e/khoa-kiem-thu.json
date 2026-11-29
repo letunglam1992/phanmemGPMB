@@ -1,0 +1,8 @@
+{
+ "ghiChu": "Khóa riêng CHỈ cho kiểm thử giao diện (bản build VITE_GPMB_E2E=1 trong trình duyệt) — không ký được mã cho bản cài thật.",
+ "kty": "EC",
+ "crv": "P-256",
+ "x": "njNnfakw4IbYWRTmXmbKqGAbQbn7beWBHaFoPRBZXcU",
+ "y": "oxbloz05FDGx94hPxjErvQpsDm7LqXvdnB0aTuEqtCU",
+ "d": "lpxPM9ahA9_yseqE5BH0vkB-Dm9BWZZzBS3yq-Ir9ms"
+}

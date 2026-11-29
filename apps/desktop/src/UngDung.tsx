@@ -1,5 +1,6 @@
 import { NutTepDaXuat } from "./thanh-phan/TepDaXuat";
-import { HopGioiHanDuAn } from "./thanh-phan/GiayPhep";
+import { HopGioiHanDuAn, ManKhoa } from "./thanh-phan/GiayPhep";
+import { biKhoa } from "./giay-phep";
 import { CongTinhNen } from "./thanh-phan/CongTinhNen";
 import { ViecCuaToi } from "./man/ViecCuaToi";
 import { TroLyAi, moTroLy } from "./man/HoiDap";
@@ -49,7 +50,7 @@ const HuongDan = lazy(() => import("./man/HuongDan").then((m) => ({ default: m.H
 type MucBen = { ten: string; bt: string; chon?: boolean; bam: () => void; tat?: boolean; an?: boolean };
 
 export function UngDung() {
-  const { chiXem, man, di, dsDuAn, hopSaoLuu, moSaoLuu, taiKhoan, quyen, dangXuat, hopCaiDat, moCaiDat, quayLai, coTheQuayLai, dsDonVi, anhNen, taiLai, bao, ghiNhatKy, thungRac, hoCua } = useUngDung();
+  const { giayPhep, dangTai, chiXem, man, di, dsDuAn, hopSaoLuu, moSaoLuu, taiKhoan, quyen, dangXuat, hopCaiDat, moCaiDat, quayLai, coTheQuayLai, dsDonVi, anhNen, taiLai, bao, ghiNhatKy, thungRac, hoCua } = useUngDung();
   const [menu, setMenu] = useState(false);
   const [chuong, setChuong] = useState(false);
   // 1.0.9: bấm ra ngoài, nhấn Esc thì đóng ô Thông báo, menu tài khoản
@@ -104,6 +105,8 @@ export function UngDung() {
     daBaoViec.current = viecMoi.length;
   }, [viecMoi, bao]);
   if (!taiKhoan) return (<><ManDangNhap /><ThongBaoNhanh /></>);
+  // 1.3.8: không có mã kích hoạt hợp lệ → khóa hoàn toàn (chỉ nhập mã, liên hệ tác giả, sao lưu dữ liệu)
+  if (!dangTai && biKhoa(giayPhep)) return (<><ManKhoa />{hopSaoLuu && <HopSaoLuu />}<ThongBaoNhanh /></>);
 
   const duAnId = ("duAnId" in man && man.duAnId) || (duAnGanNhat && dsDuAn.some((d) => d.id === duAnGanNhat) ? duAnGanNhat : dsDuAn[0]?.id);
   const dvSuDung = donViSuDung(dsDonVi);

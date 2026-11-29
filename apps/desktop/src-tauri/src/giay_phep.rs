@@ -1,5 +1,6 @@
 //! 1.0.10 — Máy chủ (và lõi dữ liệu máy đơn trong bản cài) tự kiểm giới hạn dự án của bản dùng thử / mã kích hoạt,
-//! cùng quy tắc với giao diện (`src/giay-phep.ts`): dùng thử 1 dự án; mã kích hoạt `GPMB1.<JSON>.<chữ ký>` ký
+//! cùng quy tắc với giao diện (`src/giay-phep.ts`): 1.3.8 bỏ mức dùng thử — chưa có mã hợp lệ thì không ghi được dự án nào;
+//! mã kích hoạt `GPMB1.<JSON>.<chữ ký>` ký
 //! ECDSA P-256 SHA-256 (chữ ký dạng r‖s như WebCrypto) — chỉ có khóa công khai ở đây.
 use base64::Engine;
 use rusqlite::{Connection, OptionalExtension};
@@ -8,7 +9,8 @@ use serde_json::Value;
 /// Khóa công khai — phải trùng `apps/desktop/src/giay-phep-khoa.ts` (kiểm thử `khoa_trung_giao_dien`).
 pub const KHOA_X: &str = "FdLZDi-hfgiJTLgAgbhE6RpyztdU9zyVmR7zct0oBc0";
 pub const KHOA_Y: &str = "8ZO0hia4iwN2O2vz8OAVSNlWH4GF4BPMW_h6pjzoDe8";
-pub const SO_DU_AN_DUNG_THU: usize = 1;
+/// 1.3.8: không còn mức dùng thử (tác giả quyết định 29/11/2026) — chưa kích hoạt thì 0 dự án.
+pub const SO_DU_AN_DUNG_THU: usize = 0;
 
 fn b64(s: &str) -> Option<Vec<u8>> {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(s.trim_end_matches('=')).ok()
@@ -94,7 +96,7 @@ pub fn kiem_ghi_du_an(c: &Connection, cu: Option<&Value>, moi: &Value, hom_nay: 
         .count();
     if co + 1 > han {
         return Err(if han == SO_DU_AN_DUNG_THU {
-            format!("Bản dùng thử dùng được {SO_DU_AN_DUNG_THU} dự án; đang có {co} dự án — liên hệ tác giả để được cấp mã kích hoạt")
+            format!("Phần mềm chưa được kích hoạt; đang có {co} dự án — liên hệ tác giả để được cấp mã kích hoạt")
         } else {
             format!("Mã kích hoạt cho phép {han} dự án; đang có {co} dự án")
         });
@@ -193,11 +195,12 @@ mod tests {
         let b = serde_json::json!({ "id": "b", "ten": "B" });
         assert!(!du_an_tinh(&mau));
         c.execute("INSERT INTO ban_ghi VALUES ('duAn', 'm', ?1)", [mau.to_string()]).unwrap();
-        assert!(kiem_ghi_du_an(&c, None, &a, "2026-10-13").is_ok());
+        // 1.3.8: chưa kích hoạt → không thêm được dự án nào (dự án mẫu không tính)
+        assert!(kiem_ghi_du_an(&c, None, &a, "2026-10-13").unwrap_err().contains("chưa được kích hoạt"));
         c.execute("INSERT INTO ban_ghi VALUES ('duAn', 'a', ?1)", [a.to_string()]).unwrap();
-        // sửa dự án đã có: không chặn; thêm dự án thứ 2: chặn
+        // sửa dự án đã có: không chặn (giao diện khóa riêng); thêm dự án: chặn
         assert!(kiem_ghi_du_an(&c, Some(&a), &a, "2026-10-13").is_ok());
-        assert!(kiem_ghi_du_an(&c, None, &b, "2026-10-13").unwrap_err().contains("Bản dùng thử"));
+        assert!(kiem_ghi_du_an(&c, None, &b, "2026-10-13").unwrap_err().contains("chưa được kích hoạt"));
         // khôi phục từ thùng rác cũng tính
         let b_xoa = serde_json::json!({ "id": "b", "ten": "B", "daXoa": { "lyDo": "x" } });
         assert!(kiem_ghi_du_an(&c, Some(&b_xoa), &b, "2026-10-13").is_err());
@@ -213,11 +216,11 @@ mod tests {
         let ky = cap.sign(&rng, than.as_bytes()).unwrap();
         let ma = format!("GPMB1.{}.{}", e.encode(than.as_bytes()), e.encode(ky.as_ref()));
         assert_eq!(gioi_han(Some(&ma), Some("abcd efgh jklm npqr"), "2026-10-13", &x, &y), 3);
-        assert_eq!(gioi_han(Some(&ma), Some("ZZZZ-ZZZZ-ZZZZ-ZZZZ"), "2026-10-13", &x, &y), 1);
-        assert_eq!(gioi_han(Some(&ma), Some("ABCD-EFGH-JKLM-NPQR"), "2028-01-01", &x, &y), 1);
-        assert_eq!(gioi_han(Some(&ma), Some("ABCD-EFGH-JKLM-NPQR"), "2026-10-13", KHOA_X, KHOA_Y), 1);
-        // mã sai chữ ký → dùng thử
-        assert_eq!(gioi_han(Some("GPMB1.eyJ2IjoxfQ.AAAA"), Some("ABCD"), "2026-10-13", KHOA_X, KHOA_Y), 1);
+        assert_eq!(gioi_han(Some(&ma), Some("ZZZZ-ZZZZ-ZZZZ-ZZZZ"), "2026-10-13", &x, &y), 0);
+        assert_eq!(gioi_han(Some(&ma), Some("ABCD-EFGH-JKLM-NPQR"), "2028-01-01", &x, &y), 0);
+        assert_eq!(gioi_han(Some(&ma), Some("ABCD-EFGH-JKLM-NPQR"), "2026-10-13", KHOA_X, KHOA_Y), 0);
+        // mã sai chữ ký → khóa (0 dự án)
+        assert_eq!(gioi_han(Some("GPMB1.eyJ2IjoxfQ.AAAA"), Some("ABCD"), "2026-10-13", KHOA_X, KHOA_Y), 0);
     }
 
     #[test]

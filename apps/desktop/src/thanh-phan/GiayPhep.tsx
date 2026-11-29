@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useUngDung } from "../ung-dung";
 import { BAN_QUYEN } from "../phien-ban";
-import { SO_DU_AN_DUNG_THU, SU_KIEN_GIOI_HAN, demDuAnTinh, moTaGiayPhep } from "../giay-phep";
+import { SU_KIEN_GIOI_HAN, demDuAnTinh, moTaGiayPhep } from "../giay-phep";
 import { HopThoai } from "./chung";
 
 /** 1.0.10 — Trạng thái bản quyền sử dụng: dùng thử / đã kích hoạt; mã cài đặt; nhập mã kích hoạt; liên hệ tác giả. */
@@ -13,12 +13,12 @@ export function TheGiayPhep() {
   const hopLe = giayPhep.loai === "HOP_LE";
   return (
     <div className="the" data-giay-phep={giayPhep.loai}>
-      <div className="the-dau"><h3>Bản quyền sử dụng</h3><span className={`nhan ${hopLe ? "nhan-xanh" : "nhan-vang"}`}>{hopLe ? "Đã kích hoạt" : "Dùng thử"}</span></div>
+      <div className="the-dau"><h3>Bản quyền sử dụng</h3><span className={`nhan ${hopLe ? "nhan-xanh" : "nhan-vang"}`}>{hopLe ? "Đã kích hoạt" : "Chưa kích hoạt"}</span></div>
       <div className="the-than" style={{ display: "grid", gap: 8 }}>
         <div aria-label="Trạng thái bản quyền">{moTaGiayPhep(giayPhep)}. Đang dùng <b>{co}</b>{Number.isFinite(giayPhep.gioiHan) ? `/${giayPhep.gioiHan}` : ""} dự án <span className="mo chu-nho">(không tính dự án mẫu, dự án trong thùng rác)</span>.</div>
         {!hopLe && (
           <div className="chu-nho">
-            Bản dùng thử dùng đủ chức năng với {SO_DU_AN_DUNG_THU} dự án. Muốn dùng thêm dự án, liên hệ tác giả <b>{BAN_QUYEN.tacGia}</b> – {BAN_QUYEN.donVi}, điện thoại <b>{BAN_QUYEN.dienThoai}</b>, gửi <b>tên đơn vị</b> và <b>Mã cài đặt</b> dưới đây để được cấp mã kích hoạt.
+            Phần mềm chỉ dùng được khi có mã kích hoạt hợp lệ cho máy này. Gửi <b>mã cài đặt</b> dưới đây cho tác giả <b>{BAN_QUYEN.tacGia}</b> – {BAN_QUYEN.donVi}, điện thoại <b>{BAN_QUYEN.dienThoai}</b> để được cấp mã kích hoạt.
           </div>
         )}
         <div className="nhom-nut" style={{ alignItems: "center" }}>
@@ -41,7 +41,7 @@ export function TheGiayPhep() {
             }}>Kích hoạt</button>
           </div>
         ) : <div className="mo chu-nho">Tài khoản Quản trị (hoặc có quyền cài đặt) nhập mã kích hoạt.</div>}
-        <div className="mo chu-nho">Mã cài đặt gắn với máy này (hoặc máy chủ mạng nội bộ); không đi theo bản sao lưu. Dự án đã có vẫn xem, sửa, xuất được khi mã hết hạn — chỉ không thêm dự án vượt mức.</div>
+        <div className="mo chu-nho">Mã cài đặt gắn với máy này (hoặc máy chủ mạng nội bộ); không đi theo bản sao lưu. Không có mã kích hoạt hợp lệ (chưa kích hoạt, hết hạn, cấp cho máy khác) thì phần mềm bị khóa — dữ liệu vẫn giữ nguyên trên máy, sao lưu được.</div>
       </div>
     </div>
   );
@@ -73,7 +73,7 @@ export function NhacGiayPhep({ homNay }: { homNay: string }) {
   if (giayPhep.loai === "HET_HAN")
     return (
       <div className="thong-bao thong-bao-do" data-nhac-giay-phep="het">
-        {moTaGiayPhep(giayPhep)}. Dự án đã có vẫn dùng bình thường; liên hệ tác giả {BAN_QUYEN.tacGia} ({BAN_QUYEN.dienThoai}) để gia hạn.{" "}
+        {moTaGiayPhep(giayPhep)}. Liên hệ tác giả {BAN_QUYEN.tacGia} ({BAN_QUYEN.dienThoai}) để gia hạn.{" "}
         <button className="nut nut-chu nut-nho" onClick={() => baoGioiHanThongTin()}>Nhập mã gia hạn…</button>
       </div>
     );
@@ -89,3 +89,26 @@ export function NhacGiayPhep({ homNay }: { homNay: string }) {
 }
 
 const baoGioiHanThongTin = () => window.dispatchEvent(new CustomEvent(SU_KIEN_GIOI_HAN, { detail: "Gia hạn: dán mã kích hoạt mới (cùng mã cài đặt) rồi bấm Kích hoạt." }));
+
+/**
+ * 1.3.8 — Màn khóa: máy không có mã kích hoạt hợp lệ thì không vào được phần mềm (không mở, không tạo dự án nào).
+ * Chỉ còn: mã cài đặt + nhập mã kích hoạt (tài khoản có quyền cài đặt), liên hệ tác giả, sao lưu dữ liệu đã có, đăng xuất.
+ */
+export function ManKhoa() {
+  const { quyen, moSaoLuu, dangXuat, dsDuAn } = useUngDung();
+  return (
+    <div className="trang" data-man-khoa style={{ maxWidth: 760, margin: "40px auto", display: "grid", gap: 12 }}>
+      <h1 style={{ margin: 0 }}>Phần mềm chưa được kích hoạt</h1>
+      <div className="thong-bao thong-bao-vang" role="alert">
+        Bản này chỉ dùng được khi máy (hoặc máy chủ mạng nội bộ) có mã kích hoạt hợp lệ. Liên hệ tác giả <b>{BAN_QUYEN.tacGia}</b> – {BAN_QUYEN.donVi},
+        điện thoại <b>{BAN_QUYEN.dienThoai}</b>, gửi <b>mã cài đặt</b> dưới đây để được cấp mã kích hoạt.
+        {dsDuAn.length > 0 && <> Dữ liệu đã có trên máy vẫn được giữ nguyên; sau khi kích hoạt sẽ dùng tiếp bình thường.</>}
+      </div>
+      <TheGiayPhep />
+      <div className="nhom-nut">
+        {(quyen("SAO_LUU") || quyen("KHOI_PHUC")) && <button className="nut" onClick={() => moSaoLuu(true)}>Sao lưu dữ liệu…</button>}
+        <button className="nut" onClick={() => dangXuat()}>Đăng xuất</button>
+      </div>
+    </div>
+  );
+}

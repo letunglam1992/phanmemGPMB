@@ -97,7 +97,8 @@ async fn may_chu_dau_cuoi() {
     assert_eq!(m.goi("GET", "/api/nguoi-dung", Some(&cb), Value::Null).await.1.as_array().unwrap().len(), 1);
 
     // dự án, hồ sơ; chỉ xem không ghi được
-    let du_an = json!({ "id": "da1", "ten": "Dự án thử" });
+    // 1.3.8: máy chủ chưa kích hoạt không ghi được dự án tính giới hạn — kiểm thử đồng bộ dùng dự án mẫu (không tính)
+    let du_an = json!({ "id": "da1", "ten": "Dự án thử", "mau": true });
     assert_eq!(m.goi("PUT", "/api/du-an/da1", Some(&xem), json!({ "duLieu": du_an })).await.0, 403);
     let (ma, v) = m.goi("PUT", "/api/du-an/da1", Some(&cb), json!({ "duLieu": du_an })).await;
     assert_eq!((ma, v["phienBan"].as_i64()), (200, Some(1)));
@@ -274,7 +275,7 @@ async fn may_chu_ghi_lo_nguyen_tu() {
     let so_ho = || async { m.goi("GET", "/api/ho?duAn=da1", Some(&cb), Value::Null).await.1.as_array().map(|a| a.len()).unwrap_or(0) };
 
     // lô hợp lệ: dự án + 3 hồ sơ + bản đồ
-    let da = json!({ "id": "da1", "ten": "Dự án lô" });
+    let da = json!({ "id": "da1", "ten": "Dự án lô", "mau": true });
     let ho = ho_mau;
     let (ma, v) = m
         .goi("POST", "/api/lo", Some(&cb), json!({

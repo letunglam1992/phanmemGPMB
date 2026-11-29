@@ -4,6 +4,14 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.3.8
+
+- **Bắt buộc mã kích hoạt**: từ bản này không còn chế độ dùng thử. Máy chưa có mã kích hoạt hợp lệ (chưa kích hoạt, mã hết hạn,
+  mã cấp cho máy khác) sẽ **không vào được phần mềm** — chỉ hiện màn nhập mã kích hoạt, **mã cài đặt** của máy, số điện thoại liên
+  hệ tác giả và nút **sao lưu dữ liệu**. Liên hệ tác giả Lê Tùng Lâm (0987559092), gửi mã cài đặt để được cấp mã. Dữ liệu đã có
+  trên máy giữ nguyên; nhập mã xong dùng tiếp bình thường.
+- Máy đã kích hoạt bằng mã hợp lệ: không ảnh hưởng, dùng tiếp như trước.
+
 ## 1.3.7
 
 - **Thời hạn theo Nghị quyết 254/2025/QH15** (hiệu lực 01/01/2026): thông báo thu hồi đất chậm nhất **60 ngày** (đất nông nghiệp) /

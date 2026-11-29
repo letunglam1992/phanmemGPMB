@@ -30,22 +30,23 @@ describe("Mã cài đặt, mã kích hoạt", () => {
     await expect(docGiayPhep("abc", cong)).rejects.toThrow(/không đúng dạng/);
   });
   it("trạng thái: dùng thử, hợp lệ, sai máy, hết hạn; mã cài đặt so không phân biệt gạch nối, hoa thường", async () => {
-    expect(await trangThaiGiayPhep(null, "X", "2026-10-13", cong)).toEqual({ loai: "DUNG_THU", gioiHan: 1 });
+    expect(await trangThaiGiayPhep(null, "X", "2026-10-13", cong)).toEqual({ loai: "DUNG_THU", gioiHan: 0 });
     const ma = await kyGiayPhep(nd(), rieng);
     expect(await trangThaiGiayPhep(ma, "abcdefghjklmnpqr", "2026-10-13", cong)).toMatchObject({ loai: "HOP_LE", gioiHan: 5 });
-    expect(await trangThaiGiayPhep(ma, "ZZZZ-ZZZZ-ZZZZ-ZZZZ", "2026-10-13", cong)).toMatchObject({ loai: "SAI_MAY", gioiHan: 1 });
-    expect(await trangThaiGiayPhep(ma, "ABCD-EFGH-JKLM-NPQR", "2028-01-01", cong)).toMatchObject({ loai: "HET_HAN", gioiHan: 1 });
+    expect(await trangThaiGiayPhep(ma, "ZZZZ-ZZZZ-ZZZZ-ZZZZ", "2026-10-13", cong)).toMatchObject({ loai: "SAI_MAY", gioiHan: 0 });
+    expect(await trangThaiGiayPhep(ma, "ABCD-EFGH-JKLM-NPQR", "2028-01-01", cong)).toMatchObject({ loai: "HET_HAN", gioiHan: 0 });
     const kgh = await kyGiayPhep(nd({ soDuAn: null, hetHan: null }), rieng);
     expect((await trangThaiGiayPhep(kgh, "ABCD-EFGH-JKLM-NPQR", "2099-01-01", cong)).gioiHan).toBe(Infinity);
-    expect(await trangThaiGiayPhep("GPMB1.xx.yy", "X", "2026-10-13", cong)).toMatchObject({ loai: "SAI", gioiHan: 1 });
+    expect(await trangThaiGiayPhep("GPMB1.xx.yy", "X", "2026-10-13", cong)).toMatchObject({ loai: "SAI", gioiHan: 0 });
   });
   it("đếm dự án: bỏ dự án mẫu, dự án trong thùng rác; kiểm thêm dự án theo mức", async () => {
     const ds = [da("a"), da("m", { mau: true }), da("c", { ten: "Dự án mẫu – Khu công nghiệp (dữ liệu ẩn danh)" }), da("x", { daXoa: { luc: "", nguoi: "", lyDo: "" } } as Partial<DuAn>)];
     expect(laDuAnMau(ds[2]!)).toBe(true);
     expect(demDuAnTinh(ds)).toBe(1);
-    const thu = { loai: "DUNG_THU", gioiHan: 1 } as const;
-    expect(kiemThemDuAn([], 1, thu)).toBeNull();
-    expect(kiemThemDuAn(ds, 1, thu)).toMatch(/Bản dùng thử dùng được 1 dự án; đang có 1 dự án/);
+    // 1.3.8: không còn mức dùng thử — chưa kích hoạt thì không thêm được dự án nào
+    const thu = { loai: "DUNG_THU", gioiHan: 0 } as const;
+    expect(kiemThemDuAn([], 1, thu)).toMatch(/Phần mềm chưa được kích hoạt; đang có 0 dự án/);
+    expect(kiemThemDuAn(ds, 1, thu)).toMatch(/đang có 1 dự án/);
     const ma = await kyGiayPhep(nd({ soDuAn: 2 }), rieng);
     const hl = await trangThaiGiayPhep(ma, "ABCD-EFGH-JKLM-NPQR", "2026-10-13", cong);
     expect(kiemThemDuAn(ds, 1, hl)).toBeNull();
@@ -60,8 +61,18 @@ describe("1.0.12 — Chặn mã cũ khi cấp lại cho máy mới", () => {
     expect(MA_BI_CHAN.size).toBeGreaterThanOrEqual(0);
     const ma = await kyGiayPhep(nd(), rieng);
     const tt = await trangThaiGiayPhep(ma, "ABCD-EFGH-JKLM-NPQR", "2026-10-15", cong, new Set([await bamMa(ma)]));
-    expect(tt).toMatchObject({ loai: "BI_CHAN", gioiHan: 1 });
+    expect(tt).toMatchObject({ loai: "BI_CHAN", gioiHan: 0 });
     expect(moTaGiayPhep(tt)).toMatch(/đã được thay bằng mã cấp lại/);
     expect((await trangThaiGiayPhep(ma, "ABCD-EFGH-JKLM-NPQR", "2026-10-15", cong, new Set(["0".repeat(64)]))).loai).toBe("HOP_LE");
+  });
+});
+
+describe("1.3.8 — khóa hoàn toàn khi không có mã hợp lệ", () => {
+  it("biKhoa: chỉ HOP_LE mới dùng được; mô tả trạng thái hướng dẫn liên hệ tác giả", async () => {
+    const { biKhoa, moTaGiayPhep } = await import("../src/giay-phep");
+    expect(biKhoa({ loai: "DUNG_THU", gioiHan: 0 })).toBe(true);
+    expect(biKhoa({ loai: "SAI", gioiHan: 0, loi: "x" })).toBe(true);
+    expect(biKhoa({ loai: "HOP_LE", gioiHan: Infinity, gp: { v: 1, donVi: "A", maCaiDat: "X", soDuAn: null, hetHan: null, cap: "2026-11-29" } })).toBe(false);
+    expect(moTaGiayPhep({ loai: "DUNG_THU", gioiHan: 0 })).toContain("liên hệ tác giả");
   });
 });

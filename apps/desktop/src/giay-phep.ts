@@ -6,14 +6,22 @@
  * - Mã kích hoạt do tác giả cấp: nội dung JSON (tên đơn vị, mã cài đặt, số dự án tối đa hoặc không giới hạn, hạn dùng tùy
  *   chọn) ký ECDSA P-256 / SHA-256 bằng khóa riêng của tác giả (không có trong kho mã); phần mềm chỉ có khóa công khai để kiểm.
  * - Hết hạn hoặc mã sai: trở về mức dùng thử — dự án đã có vẫn xem, sửa, xuất được; chỉ chặn thêm dự án vượt mức.
+ * - 1.3.8 (tác giả quyết định 29/11/2026): **bỏ mức dùng thử**. Máy không có mã kích hoạt hợp lệ (chưa kích hoạt, hết hạn,
+ *   sai máy, bị chặn, mã sai) bị **khóa hoàn toàn**: chỉ còn màn nhập mã (mã cài đặt, liên hệ tác giả) và sao lưu dữ liệu
+ *   (`biKhoa`, thanh-phan/ManKhoa.tsx). Máy đã kích hoạt bằng mã hợp lệ cập nhật lên vẫn dùng bình thường.
  */
 import type { DuAn } from "./mo-hinh";
 import { KHOA_CONG_GIAY_PHEP } from "./giay-phep-khoa";
+import { KHOA_CONG_KIEM_THU, laBanKiemThuGiaoDien } from "./giay-phep-kiem-thu";
+
+/** Khóa công khai kiểm mã: khóa thật; riêng bản kiểm thử giao diện trong trình duyệt dùng khóa kiểm thử (giay-phep-kiem-thu.ts). */
+export const khoaCongHienHanh = (): JsonWebKey => (laBanKiemThuGiaoDien() ? KHOA_CONG_KIEM_THU : KHOA_CONG_GIAY_PHEP);
 import { MA_CHAN } from "./giay-phep-chan";
 
 export const KHOA_MA_CAI_DAT = "maCaiDat";
 export const KHOA_GIAY_PHEP = "giayPhep";
-export const SO_DU_AN_DUNG_THU = 1;
+/** 1.3.8: không còn mức dùng thử — chưa có mã hợp lệ thì không dùng được dự án nào (khóa hoàn toàn). */
+export const SO_DU_AN_DUNG_THU = 0;
 export const SU_KIEN_GIOI_HAN = "gpmb-gioi-han-du-an";
 
 export interface NoiDungGiayPhep {
@@ -66,7 +74,7 @@ export async function kyGiayPhep(nd: NoiDungGiayPhep, khoaRieng: JsonWebKey): Pr
 }
 
 /** Kiểm chữ ký, đọc nội dung mã kích hoạt; ném lỗi tiếng Việt nếu sai. */
-export async function docGiayPhep(ma: string, khoaCong: JsonWebKey = KHOA_CONG_GIAY_PHEP): Promise<NoiDungGiayPhep> {
+export async function docGiayPhep(ma: string, khoaCong: JsonWebKey = khoaCongHienHanh()): Promise<NoiDungGiayPhep> {
   const [dau, than, ky] = ma.trim().replace(/\s+/g, "").split(".");
   if (dau !== "GPMB1" || !than || !ky) throw new Error("Mã kích hoạt không đúng dạng (bắt đầu bằng GPMB1.)");
   let byteThan: Uint8Array<ArrayBuffer>, byteKy: Uint8Array<ArrayBuffer>;
@@ -93,7 +101,7 @@ export async function bamMa(ma: string): Promise<string> {
 export const MA_BI_CHAN: ReadonlySet<string> = new Set(MA_CHAN.map((x) => x.toLowerCase()));
 
 /** Trạng thái theo mã kích hoạt đã lưu, mã cài đặt của máy và ngày hôm nay (YYYY-MM-DD). */
-export async function trangThaiGiayPhep(ma: string | null | undefined, maCaiDat: string | null | undefined, homNay: string, khoaCong: JsonWebKey = KHOA_CONG_GIAY_PHEP, chan: ReadonlySet<string> = MA_BI_CHAN): Promise<TrangThaiGiayPhep> {
+export async function trangThaiGiayPhep(ma: string | null | undefined, maCaiDat: string | null | undefined, homNay: string, khoaCong: JsonWebKey = khoaCongHienHanh(), chan: ReadonlySet<string> = MA_BI_CHAN): Promise<TrangThaiGiayPhep> {
   if (!ma) return { loai: "DUNG_THU", gioiHan: SO_DU_AN_DUNG_THU };
   let gp: NoiDungGiayPhep;
   try {
@@ -106,6 +114,9 @@ export async function trangThaiGiayPhep(ma: string | null | undefined, maCaiDat:
   if (gp.hetHan && homNay > gp.hetHan) return { loai: "HET_HAN", gioiHan: SO_DU_AN_DUNG_THU, gp };
   return { loai: "HOP_LE", gioiHan: gp.soDuAn ?? Infinity, gp };
 }
+
+/** 1.3.8: phần mềm bị khóa hoàn toàn khi không có mã kích hoạt hợp lệ. */
+export const biKhoa = (tt: TrangThaiGiayPhep) => tt.loai !== "HOP_LE";
 
 /** Dự án mẫu ẩn danh (nút "Nạp dữ liệu mẫu") — không tính vào giới hạn. */
 export const laDuAnMau = (d: DuAn) => d.mau === true || /\(dữ liệu ẩn danh\)\s*$/.test(d.ten);
@@ -124,8 +135,8 @@ export function kiemThemDuAn(ds: DuAn[], them: number, tt: TrangThaiGiayPhep): s
     tt.loai === "HOP_LE"
       ? `Mã kích hoạt cho phép ${tt.gioiHan} dự án`
       : tt.loai === "HET_HAN"
-        ? `Mã kích hoạt đã hết hạn ngày ${tt.gp.hetHan!.split("-").reverse().join("/")} — trở về mức dùng thử ${SO_DU_AN_DUNG_THU} dự án`
-        : `Bản dùng thử dùng được ${SO_DU_AN_DUNG_THU} dự án`;
+        ? `Mã kích hoạt đã hết hạn ngày ${tt.gp.hetHan!.split("-").reverse().join("/")}`
+        : "Phần mềm chưa được kích hoạt";
   return `${muc}; đang có ${co} dự án (không tính dự án mẫu, dự án trong thùng rác).`;
 }
 
@@ -138,15 +149,15 @@ export const moTaGiayPhep = (tt: TrangThaiGiayPhep): string => {
   const ngay = (s: string) => s.split("-").reverse().join("/");
   switch (tt.loai) {
     case "DUNG_THU":
-      return `Bản dùng thử — ${SO_DU_AN_DUNG_THU} dự án`;
+      return "Chưa kích hoạt — liên hệ tác giả để được cấp mã kích hoạt";
     case "HOP_LE":
       return `Đã kích hoạt cho ${tt.gp.donVi} — ${tt.gp.soDuAn === null ? "không giới hạn dự án" : `${tt.gp.soDuAn} dự án`}${tt.gp.hetHan ? `, đến ${ngay(tt.gp.hetHan)}` : ", không thời hạn"}`;
     case "HET_HAN":
-      return `Mã kích hoạt của ${tt.gp.donVi} đã hết hạn ngày ${ngay(tt.gp.hetHan!)} — đang ở mức dùng thử`;
+      return `Mã kích hoạt của ${tt.gp.donVi} đã hết hạn ngày ${ngay(tt.gp.hetHan!)} — liên hệ tác giả để được cấp mã mới`;
     case "BI_CHAN":
-      return `Mã kích hoạt của ${tt.gp.donVi} đã được thay bằng mã cấp lại cho máy khác — đang ở mức dùng thử; liên hệ tác giả nếu cần`;
+      return `Mã kích hoạt của ${tt.gp.donVi} đã được thay bằng mã cấp lại cho máy khác — liên hệ tác giả để được cấp mã mới`;
     case "SAI_MAY":
-      return `Mã kích hoạt cấp cho máy khác (mã cài đặt ${tt.gp.maCaiDat}) — đang ở mức dùng thử`;
+      return `Mã kích hoạt cấp cho máy khác (mã cài đặt ${tt.gp.maCaiDat}) — liên hệ tác giả để được cấp mã cho máy này`;
     case "SAI":
       return `Mã kích hoạt không dùng được: ${tt.loi}`;
   }

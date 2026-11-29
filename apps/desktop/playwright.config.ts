@@ -19,6 +19,8 @@ export default defineConfig({
   },
   webServer: {
     command: "npx vite build && npx vite preview --port 4173 --strictPort",
+    // 1.3.8: bản kiểm thử giao diện — khóa giấy phép kiểm thử, bỏ qua màn khóa trừ kịch bản khoa-giay-phep (giay-phep-kiem-thu.ts)
+    env: { VITE_GPMB_E2E: "1" },
     url: "http://localhost:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
