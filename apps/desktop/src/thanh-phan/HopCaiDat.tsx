@@ -229,7 +229,7 @@ function TheLich() {
         Dùng để tính các thời hạn theo <b>ngày làm việc</b> (VM-25). Nút <b>Đề xuất ngày nghỉ</b> liệt kê các ngày lễ, Tết theo khoản 1 Điều 112 Bộ luật Lao động 2019 (Tết Âm lịch, Giỗ Tổ Hùng Vương đổi từ âm lịch) — chỉ là đề xuất: cán bộ đối chiếu thông báo nghỉ lễ, Tết hằng năm của cơ quan có thẩm quyền rồi chọn thêm. Ngày nghỉ Tết còn lại, ngày liền kề Quốc khánh, nghỉ bù, làm bù nhập tay theo thông báo; phần mềm không tự đặt.
       </p>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <label>Năm <input type="number" value={nam} min={2024} max={2100} onChange={(e) => setNam(Number(e.target.value))} style={{ width: 90 }} /></label>
+        <label>Năm <input type="number" aria-label="Năm của lịch nghỉ" value={nam} min={2024} max={2100} onChange={(e) => setNam(Number(e.target.value))} style={{ width: 90 }} /></label>
         {choSua && <button className="nut" onClick={moDeXuat}>Đề xuất ngày nghỉ năm {nam}…</button>}
         {choSua && boCuaNam.map((b) => <button key={b.ma} className="nut" data-nap-lich={b.ma} title={b.nguon} onClick={() => napBo(b)}>Nạp lịch nghỉ theo thông báo năm {nam}</button>)}
         <span className="day-phai">{daDu ? <span className="nhan nhan-xanh">Đã xác nhận đủ danh mục năm {nam}</span> : <span className="nhan nhan-vang">Chưa xác nhận danh mục năm {nam}</span>}</span>

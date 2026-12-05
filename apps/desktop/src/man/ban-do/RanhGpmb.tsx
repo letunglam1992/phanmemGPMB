@@ -1,15 +1,16 @@
 import { useMemo, useState } from "react";
 import { ChonTep } from "../../thanh-phan/ChonTep";
-import { docDgn, docToaDoMoc, kiemTraVung, thongKeLop, vungTuLop, type DienTichThuHoi, type Diem, type KetQuaDocDgn, type ThuaBanDo, type VungUngVien } from "@gpmb/gis";
+import { docDgn, docToaDoMoc, kiemTraVung, ranhTuTimTuyen, thongKeLop, vungTuLop, type DienTichThuHoi, type Diem, type KetQuaDocDgn, type ThuaBanDo, type VungUngVien } from "@gpmb/gis";
 import { useUngDung } from "../../ung-dung";
 import { taoId, type DuAn, type Ho, type RanhNhap, type Thua } from "../../mo-hinh";
-import { HopThoai } from "../../thanh-phan/chung";
+import { HopThoai, O } from "../../thanh-phan/chung";
+import { Chon } from "../../thanh-phan/Chon";
 import { tenDayDu } from "../../van-ban/loai-dat";
 import { type DuLieuBanDo } from "./du-lieu";
 import { apDtVaoHoSo, canhBaoConLai, dongCapNhatDt } from "./ranh";
 
 const so = (v: number, le = 1) => v.toLocaleString("vi-VN", { minimumFractionDigits: le, maximumFractionDigits: le });
-const TEN_NGUON: Record<RanhNhap["nguon"], string> = { EXCEL: "bảng tọa độ mốc", DGN: "tệp bản đồ khác (DGN, DXF)", VE: "vẽ trên bản đồ" };
+const TEN_NGUON: Record<RanhNhap["nguon"], string> = { EXCEL: "bảng tọa độ mốc", DGN: "tệp bản đồ khác (DGN, DXF)", VE: "vẽ trên bản đồ", TIM_TUYEN: "tim tuyến + bề rộng" };
 
 /** Vùng có nằm (ít nhất một phần) trong phạm vi bản đồ không — phát hiện nhầm trục X/Y, nhầm hệ tọa độ. */
 function trongPhamVi(vong: Diem[], pham: DuLieuBanDo["pham"]): boolean {
@@ -40,7 +41,7 @@ export async function docBang(f: File): Promise<unknown[][]> {
 /** Thẻ "Cách 3 — Ranh GPMB nhập ngoài": danh sách ranh đã nhập, nạp bảng mốc, lấy từ DGN khác, vẽ trên bản đồ. */
 export function TheRanhNhap(p: { duAn: DuAn; dl: DuLieuBanDo; veRanh: boolean; batVe: () => void; moCapNhat: () => void; soDaLienKet: number }) {
   const { luuDuAn, quyen, bao, nguoiDung } = useUngDung();
-  const [hop, setHop] = useState<"EXCEL" | "DGN" | null>(null);
+  const [hop, setHop] = useState<"EXCEL" | "DGN" | "TIM" | null>(null);
   const ds = p.duAn.banDo?.ranhNhap ?? [];
   const sua = quyen("SUA_HO_SO");
   const luu = (moi: RanhNhap[]) => p.duAn.banDo && luuDuAn({ ...p.duAn, banDo: { ...p.duAn.banDo, ranhNhap: moi } });
@@ -55,6 +56,7 @@ export function TheRanhNhap(p: { duAn: DuAn; dl: DuLieuBanDo; veRanh: boolean; b
       <div className="nhom-nut">
         <button className="nut nut-nho" disabled={!sua} onClick={() => setHop("EXCEL")}>Nạp tọa độ mốc…</button>
         <button className="nut nut-nho" disabled={!sua} onClick={() => setHop("DGN")}>Lấy từ tệp DGN, DXF khác…</button>
+        <button className="nut nut-nho" disabled={!sua} onClick={() => setHop("TIM")} title="BĐ-9: bảng tọa độ tim tuyến + bề rộng mỗi bên theo hồ sơ thiết kế">Từ tim tuyến + bề rộng…</button>
         <button className={`nut nut-nho ${p.veRanh ? "nut-chinh" : ""}`} disabled={!sua} onClick={p.batVe} title="Bấm các đỉnh ranh trên bản đồ; bấm đúp để khép; bấm “Dùng làm ranh GPMB”">{p.veRanh ? "Đang vẽ ranh…" : "Vẽ ranh trên bản đồ"}</button>
       </div>
       {ds.length > 0 && (
@@ -62,7 +64,7 @@ export function TheRanhNhap(p: { duAn: DuAn; dl: DuLieuBanDo; veRanh: boolean; b
           {ds.map((r) => (
             <div key={r.id} className="nhom-nut giua-doc">
               <span style={{ flex: 1 }}>
-                <b>{r.ten}</b> · {so(r.dienTich)} m² <span className="mo chu-nho">· {TEN_NGUON[r.nguon]}{r.tep ? ` (${r.tep})` : ""} · {new Date(r.ngay).toLocaleDateString("vi-VN")}</span>
+                <b>{r.ten}</b> · {so(r.dienTich)} m² <span className="mo chu-nho">· {TEN_NGUON[r.nguon]}{r.tep ? ` (${r.tep})` : ""}{r.timTuyen ? ` · trái ${r.timTuyen.traiM} m, phải ${r.timTuyen.phaiM} m — ${r.timTuyen.canCu}` : ""} · {new Date(r.ngay).toLocaleDateString("vi-VN")}</span>
               </span>
               <button className="nut nut-chu nut-nguy nut-nho" disabled={!sua} aria-label={`Xóa ranh ${r.ten}`} onClick={() => confirm(`Xóa ranh "${r.ten}"? Diện tích thu hồi trong hồ sơ không tự đổi — dùng “Cập nhật DT vào hồ sơ” nếu cần.`) && void luu(ds.filter((x) => x.id !== r.id))}>✕</button>
             </div>
@@ -72,6 +74,7 @@ export function TheRanhNhap(p: { duAn: DuAn; dl: DuLieuBanDo; veRanh: boolean; b
       {p.soDaLienKet > 0 && <button className="nut nut-nho" disabled={!sua} onClick={p.moCapNhat}>Cập nhật DT thu hồi vào hồ sơ ({p.soDaLienKet} thửa đã gắn hồ sơ)…</button>}
       {hop === "EXCEL" && <HopNapMoc dl={p.dl} dong={() => setHop(null)} them={them} />}
       {hop === "DGN" && <HopRanhDgn dl={p.dl} dong={() => setHop(null)} them={them} />}
+      {hop === "TIM" && <HopTimTuyen dl={p.dl} dong={() => setHop(null)} them={them} />}
     </>
   );
 }
@@ -123,6 +126,75 @@ function HopNapMoc(p: { dl: DuLieuBanDo; dong: () => void; them: (x: Omit<RanhNh
         <>
           <div className="mo chu-nho mt-8">{kq.doiTruc ? "Cột X là tọa độ Bắc (quy ước VN-2000) — đã đổi trục." : "Cột X là tọa độ Đông — giữ nguyên."} {kq.canhBao.join(" ")}</div>
           <XemVung ds={kq.vung} pham={p.dl.pham} />
+        </>
+      )}
+    </HopThoai>
+  );
+}
+
+/** BĐ-9: ranh GPMB từ tim tuyến (bảng tọa độ cùng dạng bảng mốc) + bề rộng mỗi bên do cán bộ nhập theo hồ sơ thiết kế. */
+function HopTimTuyen(p: { dl: DuLieuBanDo; dong: () => void; them: (x: Omit<RanhNhap, "id" | "ngay" | "nguoi">[]) => Promise<void> }) {
+  const [bang, setBang] = useState<{ tep: string; tuyen: { ten: string; diem: Diem[] }[]; doiTruc: boolean; canhBao: string[] } | null>(null);
+  const [loi, setLoi] = useState<string | null>(null);
+  const [trai, setTrai] = useState("");
+  const [phai, setPhai] = useState("");
+  const [goc, setGoc] = useState<"TRON" | "VAT">("TRON");
+  const [canCu, setCanCu] = useState("");
+  const soM = (s: string) => (s.trim() === "" ? NaN : Number(s.trim().replace(",", ".")));
+  const [tM, pM] = [soM(trai), soM(phai)];
+  const coRong = Number.isFinite(tM) && Number.isFinite(pM);
+  const kq = bang && coRong ? bang.tuyen.map((t) => ({ t, r: ranhTuTimTuyen(t.diem, tM, pM, goc) })) : [];
+  const hopLe = kq.flatMap(({ t, r }) => r.vung.map((v, i) => ({ ten: r.vung.length > 1 ? `${t.ten} (phần ${i + 1})` : t.ten, v, chieuDai: r.chieuDai }))).filter((x) => trongPhamVi(x.v.vong[0]!, p.dl.pham));
+  const thieuCanCu = !canCu.trim();
+  return (
+    <HopThoai tieuDe="Ranh GPMB từ tim tuyến và bề rộng mỗi bên" dong={p.dong} rong={760} chan={<><button className="nut" onClick={p.dong}>Hủy</button><button className="nut nut-chinh" disabled={!hopLe.length || thieuCanCu} title={thieuCanCu ? "Nhập căn cứ bề rộng (hồ sơ thiết kế)" : undefined} onClick={() => void p.them(hopLe.map((x) => ({ ten: x.ten, nguon: "TIM_TUYEN", tep: bang!.tep, vong: x.v.vong, dienTich: x.v.dienTich, timTuyen: { traiM: tM, phaiM: pM, goc, chieuDai: x.chieuDai, canCu: canCu.trim() } })))}>Thêm {hopLe.length} ranh</button></>}>
+      <p className="mt-0 chu-nho">Bảng tọa độ <b>tim tuyến</b> cùng dạng bảng mốc (cột <b>Tên điểm · X · Y</b>, VN-2000; cột <b>Vùng</b> hoặc dòng trống để tách nhiều tuyến; cột <b>R</b> cho đoạn cong). Điểm ghi theo <b>chiều đi của tuyến</b> — bên trái/phải tính theo chiều này. Bề rộng mỗi bên lấy theo hồ sơ thiết kế (phạm vi chiếm dụng, chỉ giới GPMB); phần mềm không tự đặt. Hai đầu tuyến cắt vuông góc với tim.</p>
+      <ChonTep aria-label="Tệp tọa độ tim tuyến" accept=".xlsx,.csv,.txt" onChange={async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        setLoi(null);
+        try {
+          const r = docToaDoMoc(await docBang(f));
+          if (!r.vung.length) throw new Error(r.canhBao.join("; ") || "Không đọc được điểm nào");
+          setBang({ tep: f.name, tuyen: r.vung, doiTruc: r.doiTruc, canhBao: r.canhBao });
+        } catch (er) {
+          setBang(null);
+          setLoi((er as Error).message);
+        }
+      }} />
+      <div className="luoi luoi-2 mt-8">
+        <O nhan="Bề rộng bên trái tim (m)"><input aria-label="Bề rộng bên trái" inputMode="decimal" value={trai} onChange={(e) => setTrai(e.target.value)} /></O>
+        <O nhan="Bề rộng bên phải tim (m)"><input aria-label="Bề rộng bên phải" inputMode="decimal" value={phai} onChange={(e) => setPhai(e.target.value)} /></O>
+        <O nhan="Góc ngoặt phía ngoài">
+          <Chon aria-label="Góc ngoặt" value={goc} onChange={(e) => setGoc(e.target.value as "TRON" | "VAT")}>
+            <option value="TRON">Bo tròn — mọi điểm ranh cách tim đúng bề rộng</option>
+            <option value="VAT">Kéo dài hai cạnh đến giao nhau (góc nhọn)</option>
+          </Chon>
+        </O>
+        <O nhan="Căn cứ bề rộng (bắt buộc)"><input aria-label="Căn cứ bề rộng" className={thieuCanCu ? "loi-nhap" : ""} placeholder="vd. Hồ sơ TKBVTC, bản vẽ mặt cắt ngang điển hình…" value={canCu} onChange={(e) => setCanCu(e.target.value)} /></O>
+      </div>
+      {loi && <div className="thong-bao thong-bao-do">{loi}</div>}
+      {bang && (
+        <>
+          <div className="mo chu-nho mt-8">{bang.doiTruc ? "Cột X là tọa độ Bắc (quy ước VN-2000) — đã đổi trục." : "Cột X là tọa độ Đông — giữ nguyên."} {bang.canhBao.join(" ")}</div>
+          <table className="bang" aria-label="Kết quả dựng ranh từ tim tuyến">
+            <thead><tr><th>Tuyến</th><th className="so">Số điểm</th><th className="so">Chiều dài tim (m)</th><th className="so">Diện tích ranh (m²)</th><th>Kiểm tra</th></tr></thead>
+            <tbody>
+              {bang.tuyen.map((t, i) => {
+                const r = kq[i]?.r;
+                const ngoai = r && !r.loi && !r.vung.some((v) => trongPhamVi(v.vong[0]!, p.dl.pham));
+                return (
+                  <tr key={i}>
+                    <td>{t.ten}</td>
+                    <td className="so">{t.diem.length}</td>
+                    <td className="so">{r ? so(r.chieuDai) : "—"}</td>
+                    <td className="so">{r && !r.loi ? so(r.vung.reduce((s, v) => s + v.dienTich, 0)) : "—"}</td>
+                    <td className="chu-nho" style={{ color: r?.loi || ngoai || !coRong ? "var(--do)" : undefined }}>{!coRong ? "Nhập bề rộng hai bên (0 nếu không có)" : r?.loi ?? (ngoai ? "Nằm ngoài phạm vi bản đồ — kiểm tra hệ tọa độ, thứ tự X/Y" : r && r.vung.length > 1 ? `Hợp lệ — tách thành ${r.vung.length} vùng` : "Hợp lệ")}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </>
       )}
     </HopThoai>

@@ -7,6 +7,7 @@ import Coordinate from "jsts/org/locationtech/jts/geom/Coordinate.js";
 import IsValidOp from "jsts/org/locationtech/jts/operation/valid/IsValidOp.js";
 import OverlayOp from "jsts/org/locationtech/jts/operation/overlay/OverlayOp.js";
 import BufferOp from "jsts/org/locationtech/jts/operation/buffer/BufferOp.js";
+import BufferParameters from "jsts/org/locationtech/jts/operation/buffer/BufferParameters.js";
 import PolygonCls from "jsts/org/locationtech/jts/geom/Polygon.js";
 import type Geometry from "jsts/org/locationtech/jts/geom/Geometry.js";
 import type Polygon from "jsts/org/locationtech/jts/geom/Polygon.js";
@@ -379,4 +380,47 @@ export function docBangDiem(bang: unknown[][]): { diem: DiemBang[]; doiTruc: boo
   const tb = (f: (d: DiemBang) => number) => ds.reduce((s, d) => s + f(d), 0) / Math.max(ds.length, 1);
   const doiTruc = ds.length > 0 && tb((d) => d.x) > tb((d) => d.y);
   return { diem: doiTruc ? ds.map((d) => ({ ...d, x: d.y, y: d.x })) : ds, doiTruc, canhBao };
+}
+
+export interface KetQuaTimTuyen {
+  /** Các vùng ranh (mỗi phần tử: vòng ngoài, các lỗ nếu có) — thường là một vùng. */
+  vung: { vong: Diem[][]; dienTich: number }[];
+  /** Chiều dài tim tuyến (m) */
+  chieuDai: number;
+  loi: string | null;
+}
+
+/**
+ * BĐ-9: ranh GPMB từ một nét tim tuyến (các điểm theo chiều đi của tuyến) và bề rộng mỗi bên (m) — cán bộ nhập theo hồ sơ
+ * thiết kế, phần mềm không tự đặt bề rộng. Bên trái/phải xác định theo chiều đi từ điểm đầu đến điểm cuối tuyến.
+ * Hai đầu tuyến cắt vuông góc (không kéo dài). Góc ngoặt phía ngoài: "TRON" = bo cung tròn (mọi điểm ranh cách tim đúng
+ * bề rộng), "VAT" = kéo dài hai cạnh song song đến giao nhau (giới hạn kéo dài gấp 5 lần bề rộng).
+ */
+export function ranhTuTimTuyen(tim: Diem[], traiM: number, phaiM: number, goc: "TRON" | "VAT" = "TRON"): KetQuaTimTuyen {
+  const v: Diem[] = [];
+  for (const d of tim) if (!v.length || Math.hypot(d.x - v[v.length - 1]!.x, d.y - v[v.length - 1]!.y) > 1e-6) v.push(d);
+  const rong = { vung: [], chieuDai: 0 };
+  if (v.length < 2) return { ...rong, loi: `Tim tuyến cần ít nhất 2 điểm (có ${v.length})` };
+  if (![traiM, phaiM].every((w) => Number.isFinite(w) && w >= 0)) return { ...rong, loi: "Bề rộng mỗi bên phải là số không âm (m)" };
+  if (traiM + phaiM <= 0) return { ...rong, loi: "Nhập bề rộng ít nhất một bên" };
+  const line = gf.createLineString(v.map((d) => new Coordinate(d.x, d.y)));
+  const mot = (w: number, trai: boolean): Geometry => {
+    const bp = new BufferParameters();
+    bp.setEndCapStyle(BufferParameters.CAP_FLAT);
+    bp.setJoinStyle(goc === "TRON" ? BufferParameters.JOIN_ROUND : BufferParameters.JOIN_MITRE);
+    bp.setMitreLimit(5);
+    bp.setQuadrantSegments(64);
+    bp.setSingleSided(true);
+    return BufferOp.bufferOp(line, trai ? w : -w, bp);
+  };
+  const phan = [...(traiM > 0 ? [mot(traiM, true)] : []), ...(phaiM > 0 ? [mot(phaiM, false)] : [])];
+  let g: Geometry = phan[0]!;
+  if (phan[1]) g = OverlayOp.overlayOp(g, phan[1], OverlayOp.UNION);
+  const vung: KetQuaTimTuyen["vung"] = [];
+  for (let i = 0; i < g.getNumGeometries(); i++) {
+    const p = g.getGeometryN(i);
+    if (p instanceof PolygonCls && p.getArea() > 1e-6) vung.push({ vong: vongCuaPg(p as unknown as Polygon), dienTich: p.getArea() });
+  }
+  if (!vung.length) return { ...rong, chieuDai: line.getLength(), loi: "Không dựng được vùng ranh từ tim tuyến" };
+  return { vung, chieuDai: line.getLength(), loi: null };
 }

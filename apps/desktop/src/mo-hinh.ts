@@ -594,9 +594,11 @@ export interface KetQuaDoLuu {
 export interface RanhNhap {
   id: string;
   ten: string;
-  nguon: "EXCEL" | "DGN" | "VE";
+  nguon: "EXCEL" | "DGN" | "VE" | "TIM_TUYEN";
   /** Tên tệp nguồn (bảng mốc, tệp DGN) — để truy vết. */
   tep?: string;
+  /** BĐ-9: ranh dựng từ tim tuyến — bề rộng mỗi bên (m), cách xử lý góc ngoặt, chiều dài tim, căn cứ (hồ sơ thiết kế) do cán bộ nhập. */
+  timTuyen?: { traiM: number; phaiM: number; goc: "TRON" | "VAT"; chieuDai: number; canCu: string };
   vong: import("@gpmb/gis").Diem[][];
   dienTich: number;
   ngay: string;
