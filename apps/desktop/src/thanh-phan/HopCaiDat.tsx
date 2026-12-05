@@ -11,6 +11,7 @@ import { TheGoiChinhSach } from "./GoiChinhSach";
 import { TheLuaChonMacDinhDonVi } from "./LuaChonMacDinh";
 import type { GiaiDoanTyLe } from "../chi-tra";
 import { deXuatNgayNghi, type LichLamViec, type NgayDacBiet } from "../lich-lam-viec";
+import { CAC_BO_LICH, gopBoLich } from "../lich-thong-bao";
 import { Chon } from "./Chon";
 import { KHOA_THE_CAI_DAT } from "./BatDau";
 import { ChonNoiLuu } from "./NoiLuu";
@@ -194,6 +195,13 @@ function TheLich() {
     setDeXuat(null);
   };
   const daDu = ban.namDaDu.includes(nam);
+  const boCuaNam = CAC_BO_LICH.filter((b) => b.nam === nam);
+  const [daNapBo, setDaNapBo] = useState<{ nguon: string; them: number; luuY: string[] } | null>(null);
+  const napBo = (b: (typeof CAC_BO_LICH)[number]) => {
+    const r = gopBoLich(ban, b);
+    setBan(r.lich);
+    setDaNapBo({ nguon: b.nguon, them: r.them, luuY: b.luuY });
+  };
 
   const bang = (loai: "nghi" | "lamBu", tieuDe: string) => (
     <div>
@@ -223,8 +231,15 @@ function TheLich() {
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <label>Năm <input type="number" value={nam} min={2024} max={2100} onChange={(e) => setNam(Number(e.target.value))} style={{ width: 90 }} /></label>
         {choSua && <button className="nut" onClick={moDeXuat}>Đề xuất ngày nghỉ năm {nam}…</button>}
+        {choSua && boCuaNam.map((b) => <button key={b.ma} className="nut" data-nap-lich={b.ma} title={b.nguon} onClick={() => napBo(b)}>Nạp lịch nghỉ theo thông báo năm {nam}</button>)}
         <span className="day-phai">{daDu ? <span className="nhan nhan-xanh">Đã xác nhận đủ danh mục năm {nam}</span> : <span className="nhan nhan-vang">Chưa xác nhận danh mục năm {nam}</span>}</span>
       </div>
+      {daNapBo && (
+        <div className="thong-bao mt-8" role="status" data-ket-qua-nap-lich>
+          {daNapBo.them ? <>Đã thêm {daNapBo.them} ngày</> : <>Các ngày trong thông báo đã có sẵn</>} theo: {daNapBo.nguon}. Bấm <b>Lưu lịch</b> để ghi.
+          <ul className="chu-nho" style={{ margin: "4px 0 0" }}>{daNapBo.luuY.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+      )}
       {deXuat && (
         <div className="thong-bao mt-8" role="region" aria-label={`Đề xuất ngày nghỉ năm ${nam}`}>
           {deXuat.ds.length ? (
