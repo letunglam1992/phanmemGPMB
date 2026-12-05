@@ -46,6 +46,11 @@ test("chưa kích hoạt: khóa hoàn toàn — không vào được phần mề
   await expect(p.getByRole("button", { name: "Dự án mới" })).toHaveCount(0);
   const maCaiDat = (await khoa.getByLabel("Mã cài đặt").innerText()).trim();
   expect(maCaiDat).toMatch(/^[A-Z0-9]{4}(-[A-Z0-9]{4}){3}$/);
+  // 1.3.9: phiếu yêu cầu cấp mã kèm mã cài đặt
+  await khoa.getByRole("button", { name: "Tạo phiếu yêu cầu cấp mã…" }).click();
+  await khoa.getByLabel("Đơn vị yêu cầu").fill("UBND xã Thử");
+  await khoa.getByLabel("Điện thoại liên hệ").fill("0912 000 111");
+  await expect(khoa.getByLabel("Nội dung phiếu yêu cầu")).toHaveValue(new RegExp(`Mã cài đặt: ${maCaiDat}[\\s\\S]*#GPMB-YC1:[A-Za-z0-9_-]+#`));
   // sao lưu dữ liệu vẫn mở được
   await khoa.getByRole("button", { name: "Sao lưu dữ liệu…" }).click();
   const hop = p.locator("[role=dialog]", { hasText: "Sao lưu, khôi phục dữ liệu" });

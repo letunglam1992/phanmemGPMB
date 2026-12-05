@@ -33,10 +33,17 @@
   </div>
 
   <div class="the">
-    <label for="donVi">2. Tên đơn vị được cấp</label>
+    <label for="phieuYc">2. Dán phiếu yêu cầu của đơn vị (không bắt buộc)</label>
+    <textarea id="phieuYc" placeholder="Dán nguyên nội dung phiếu yêu cầu (có dòng #GPMB-YC1:…#) — tự điền các ô dưới" style="min-height:60px"></textarea>
+    <div id="ttYc" class="mo"></div>
+    <label for="donVi">Tên đơn vị được cấp</label>
     <input id="donVi" placeholder="vd. Ban Quản lý dự án đầu tư xây dựng khu vực …">
     <label for="maCaiDat">Mã cài đặt (đơn vị gửi — xem ở Giới thiệu, bản quyền)</label>
     <input id="maCaiDat" placeholder="XXXX-XXXX-XXXX-XXXX">
+    <div class="hang">
+      <div><label for="nguoiLienHe">Người liên hệ</label><input id="nguoiLienHe"></div>
+      <div><label for="dienThoai">Điện thoại</label><input id="dienThoai"></div>
+    </div>
     <div class="hang">
       <div>
         <label for="soDuAn">Số dự án tối đa</label>
@@ -61,6 +68,11 @@
 
   <div class="the">
     <b>Danh sách mã đã cấp</b> <span class="mo">(lưu trong trình duyệt trên máy này — nên xuất/sao lưu định kỳ)</span>
+    <div style="margin-top:8px"><label style="display:inline;font-weight:400"><input type="checkbox" id="locHan" style="width:auto"> Chỉ hiện mã còn ≤ 30 ngày hoặc đã hết hạn</label> <span id="demHan" class="mo"></span></div>
+    <div class="hang" style="align-items:end">
+      <div><label for="hanMoi">Gia hạn các dòng đã chọn đến ngày</label><input id="hanMoi" type="date"></div>
+      <div><button id="giaHan" class="phu" title="Ký mã mới cùng mã cài đặt, số dự án, hạn mới cho mọi dòng đã tích; tải tệp CSV mã mới để gửi đơn vị">Gia hạn hàng loạt</button></div>
+    </div>
     <div style="overflow-x:auto"><table id="bang" style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px"></table></div>
     <button id="xuatCsv" class="phu">Xuất Excel (CSV)</button>
     <button id="saoLuu" class="phu">Sao lưu danh sách (JSON)</button>
@@ -122,7 +134,7 @@
     if (so && !(Number.isInteger(Number(so)) && Number(so) >= 1)) return ($("loi").textContent = "Số dự án phải là số nguyên ≥ 1 (hoặc để trống).");
     const nd = { v: 1, donVi, maCaiDat, soDuAn: so ? Number(so) : null, hetHan: $("hetHan").value || null, cap: new Date().toISOString().slice(0, 10) };
     $("ketQua").value = await kyNd(nd);
-    ds.unshift({ ...nd, ma: $("ketQua").value });
+    ds.unshift({ ...nd, ma: $("ketQua").value, nguoiLienHe: $("nguoiLienHe").value.trim(), dienThoai: $("dienThoai").value.trim() });
     $("phieu").disabled = false;
     luu();
   };
@@ -132,6 +144,31 @@
     return `GPMB1.${b64u(than)}.${b64u(ky)}`;
   }
   const MA_CAI_DAT = /^[A-Z0-9]{4}(-?[A-Z0-9]{4}){3}$/;
+  // Phiếu yêu cầu — cùng định dạng với apps/desktop/src/yeu-cau-ma.ts: "#GPMB-YC1:<base64url(JSON)>#"
+  function docPhieu(chu) {
+    const DAU = "#GPMB-YC1:";
+    const i = chu.indexOf(DAU);
+    if (i < 0) return null;
+    const j = chu.indexOf("#", i + DAU.length);
+    const ma = (j < 0 ? chu.slice(i + DAU.length) : chu.slice(i + DAU.length, j)).replace(/\s+/g, "");
+    if (!/^[A-Za-z0-9_-]+$/.test(ma)) return null;
+    try {
+      const t = ma.replace(/-/g, "+").replace(/_/g, "/");
+      const y = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t + "=".repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0))));
+      return y && y.v === 1 && typeof y.maCaiDat === "string" ? y : null;
+    } catch { return null; }
+  }
+  $("phieuYc").oninput = () => {
+    const y = docPhieu($("phieuYc").value);
+    if (!y) return ($("ttYc").textContent = $("phieuYc").value.trim() ? "Chưa đọc được phiếu (thiếu dòng #GPMB-YC1:…#)." : "");
+    $("donVi").value = y.donVi || "";
+    $("maCaiDat").value = y.maCaiDat || "";
+    $("nguoiLienHe").value = y.nguoiLienHe || "";
+    $("dienThoai").value = y.dienThoai || "";
+    $("soDuAn").value = y.soDuAn ?? "";
+    const cu = ds.find((x) => x.maCaiDat.replace(/-/g, "") === (y.maCaiDat || "").replace(/-/g, ""));
+    $("ttYc").textContent = `Đã điền từ phiếu ngày ${ngay(y.ngay)} (phiên bản ${y.phienBan})${y.ghiChu ? ` — ghi chú: ${y.ghiChu}` : ""}.${cu ? ` Lưu ý: máy này đã được cấp mã ngày ${ngay(cu.cap)} cho ${cu.donVi}.` : ""}`;
+  };
   // Phiếu cấp mã: tài liệu HTML lưu đuôi .doc — Word mở, sửa, in được (không cần thư viện)
   function phieu(x) {
     const hang = (a, b) => `<tr><td style="width:32%;padding:6px;border:1px solid #888"><b>${a}</b></td><td style="padding:6px;border:1px solid #888">${b}</td></tr>`;
@@ -163,17 +200,51 @@ ${x.thayCho ? hang("Ghi chú", `Cấp lại thay mã cài đặt ${esc(x.thayCho
   try { ds = JSON.parse(localStorage.getItem(KHOA_DS) || "[]"); } catch { ds = []; }
   const ngay = (s) => (s ? s.split("-").reverse().join("/") : "không thời hạn");
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const chon = new Set();
+  const conNgay = (han) => Math.round((Date.parse(han + "T00:00:00Z") - Date.parse(new Date().toISOString().slice(0, 10) + "T00:00:00Z")) / 86400000);
   function ve() {
     const hom = new Date().toISOString().slice(0, 10);
+    const sap = ds.filter((x) => x.hetHan && !x.daGiaHan && conNgay(x.hetHan) <= 30).length;
+    $("demHan").textContent = sap ? `${sap} mã còn ≤ 30 ngày hoặc đã hết hạn` : "";
     $("bang").innerHTML = ds.length
-      ? '<tr style="text-align:left;border-bottom:1px solid #d7ddd9"><th>Ngày cấp</th><th>Đơn vị</th><th>Mã cài đặt</th><th>Số dự án</th><th>Hạn</th><th></th></tr>' +
-        ds.map((x, i) => `<tr style="border-bottom:1px solid #eef1ef"><td>${ngay(x.cap)}</td><td>${esc(x.donVi)}</td><td style="font-family:monospace">${esc(x.maCaiDat)}</td><td>${x.soDuAn ?? "không giới hạn"}</td><td${x.hetHan && x.hetHan < hom ? ' style="color:#b42318"' : ""}>${ngay(x.hetHan)}</td><td><button class="phu" style="margin:2px;padding:3px 8px" data-chep="${i}">Chép mã</button><button class="phu" style="margin:2px;padding:3px 8px" data-phieu="${i}">Phiếu</button><button class="phu" style="margin:2px;padding:3px 8px" data-cap-lai="${i}" title="Đơn vị thay máy: cấp mã mới cho mã cài đặt mới, giữ số dự án, hạn dùng">Cấp lại</button><button class="phu" style="margin:2px;padding:3px 8px" data-chan="${i}" title="Đánh dấu mã này cần chặn ở bản phần mềm sau (mã lộ, đơn vị đã thay máy)">${x.chan ? "Bỏ chặn" : "Chặn"}</button><button class="phu" style="margin:2px;padding:3px 8px" data-xoa="${i}">Xóa</button>${x.thayCho ? `<div class="mo">cấp lại, thay ${esc(x.thayCho)}</div>` : ""}${x.chan ? '<div class="loi">cần chặn — đưa vào danh sách chặn khi phát hành</div>' : ""}</td></tr>`).join("")
+      ? '<tr style="text-align:left;border-bottom:1px solid #d7ddd9"><th></th><th>Ngày cấp</th><th>Đơn vị, liên hệ</th><th>Mã cài đặt</th><th>Số dự án</th><th>Hạn</th><th></th></tr>' +
+        ds.map((x, i) => [x, i]).filter(([x]) => !$("locHan").checked || (x.hetHan && conNgay(x.hetHan) <= 30 && !x.daGiaHan)).map(([x, i]) => `<tr style="border-bottom:1px solid #eef1ef"><td><input type="checkbox" data-chon="${i}" style="width:auto" ${chon.has(i) ? "checked" : ""}></td><td>${ngay(x.cap)}</td><td>${esc(x.donVi)}${x.nguoiLienHe || x.dienThoai ? `<div class="mo">${esc([x.nguoiLienHe, x.dienThoai].filter(Boolean).join(" · "))}</div>` : ""}${x.daGiaHan ? '<div class="mo">đã gia hạn (mã mới ở dòng trên)</div>' : ""}</td><td style="font-family:monospace">${esc(x.maCaiDat)}</td><td>${x.soDuAn ?? "không giới hạn"}</td><td${x.hetHan && x.hetHan < hom ? ' style="color:#b42318"' : ""}>${ngay(x.hetHan)}${x.hetHan && !x.daGiaHan ? `<div class="${conNgay(x.hetHan) <= 30 ? "loi" : "mo"}">${conNgay(x.hetHan) < 0 ? "đã hết hạn" : `còn ${conNgay(x.hetHan)} ngày`}</div>` : ""}</td><td><button class="phu" style="margin:2px;padding:3px 8px" data-chep="${i}">Chép mã</button><button class="phu" style="margin:2px;padding:3px 8px" data-phieu="${i}">Phiếu</button><button class="phu" style="margin:2px;padding:3px 8px" data-cap-lai="${i}" title="Đơn vị thay máy: cấp mã mới cho mã cài đặt mới, giữ số dự án, hạn dùng">Cấp lại</button><button class="phu" style="margin:2px;padding:3px 8px" data-chan="${i}" title="Đánh dấu mã này cần chặn ở bản phần mềm sau (mã lộ, đơn vị đã thay máy)">${x.chan ? "Bỏ chặn" : "Chặn"}</button><button class="phu" style="margin:2px;padding:3px 8px" data-xoa="${i}">Xóa</button>${x.thayCho ? `<div class="mo">cấp lại, thay ${esc(x.thayCho)}</div>` : ""}${x.chan ? '<div class="loi">cần chặn — đưa vào danh sách chặn khi phát hành</div>' : ""}</td></tr>`).join("")
       : '<tr><td class="mo">Chưa cấp mã nào.</td></tr>';
   }
   function luu() {
     try { localStorage.setItem(KHOA_DS, JSON.stringify(ds)); } catch {}
     ve();
   }
+  $("locHan").onchange = () => ve();
+  $("bang").onchange = (e) => {
+    const i = e.target.dataset.chon;
+    if (i === undefined) return;
+    if (e.target.checked) chon.add(Number(i)); else chon.delete(Number(i));
+  };
+  // Gia hạn hàng loạt: ký mã mới cùng mã cài đặt, số dự án, hạn mới; tải CSV mã mới để gửi đơn vị
+  $("giaHan").onclick = async () => {
+    $("loi").textContent = "";
+    const han = $("hanMoi").value;
+    if (!khoa) return ($("loi").textContent = "Chưa nạp tệp khóa riêng (mục 1).");
+    if (!han) return ($("loi").textContent = "Chọn ngày gia hạn đến.");
+    const cac = [...chon].map((i) => ds[i]).filter((x) => x && !x.chan);
+    if (!cac.length) return ($("loi").textContent = "Tích chọn các dòng cần gia hạn (dòng đã chặn bỏ qua).");
+    if (!confirm(`Gia hạn ${cac.length} mã đến hết ngày ${ngay(han)}?`)) return;
+    const hom = new Date().toISOString().slice(0, 10);
+    const moi = [];
+    for (const cu of cac) {
+      const nd = { v: 1, donVi: cu.donVi, maCaiDat: cu.maCaiDat, soDuAn: cu.soDuAn ?? null, hetHan: han, cap: hom };
+      moi.push({ ...nd, ma: await kyNd(nd), nguoiLienHe: cu.nguoiLienHe || "", dienThoai: cu.dienThoai || "", giaHanTu: cu.cap });
+      cu.daGiaHan = true;
+    }
+    ds = [...moi, ...ds];
+    chon.clear();
+    luu();
+    const o = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const dong = [["Đơn vị", "Người liên hệ", "Điện thoại", "Mã cài đặt", "Số dự án", "Hạn mới", "Mã kích hoạt mới"], ...moi.map((x) => [x.donVi, x.nguoiLienHe, x.dienThoai, x.maCaiDat, x.soDuAn ?? "không giới hạn", ngay(x.hetHan), x.ma])];
+    tai(`Ma-gia-han_${hom}.csv`, "\ufeff" + dong.map((d) => d.map(o).join(",")).join("\r\n"), "text/csv;charset=utf-8");
+    $("ketQua").value = moi.map((x) => `${x.donVi} (${x.maCaiDat}): ${x.ma}`).join("\n\n");
+  };
   $("bang").onclick = async (e) => {
     const c = e.target.dataset.chep, x = e.target.dataset.xoa, ph = e.target.dataset.phieu, cl = e.target.dataset.capLai, ch = e.target.dataset.chan;
     if (ch !== undefined) { ds[ch].chan = !ds[ch].chan; luu(); return; }
@@ -192,7 +263,7 @@ ${x.thayCho ? hang("Ghi chú", `Cấp lại thay mã cài đặt ${esc(x.thayCho
       const nd = { v: 1, donVi: cu.donVi, maCaiDat: maMoi, soDuAn: cu.soDuAn ?? null, hetHan: cu.hetHan ?? null, cap: new Date().toISOString().slice(0, 10) };
       const ma = await kyNd(nd);
       cu.chan = confirm(`Đánh dấu chặn mã cũ (máy ${cu.maCaiDat})? Mã cũ sẽ hết hiệu lực ở các máy đã cập nhật bản phần mềm có danh sách chặn mới.`);
-      ds.unshift({ ...nd, ma, thayCho: cu.maCaiDat });
+      ds.unshift({ ...nd, ma, thayCho: cu.maCaiDat, nguoiLienHe: cu.nguoiLienHe || "", dienThoai: cu.dienThoai || "" });
       $("ketQua").value = ma;
       $("phieu").disabled = false;
       luu();
@@ -210,7 +281,7 @@ ${x.thayCho ? hang("Ghi chú", `Cấp lại thay mã cài đặt ${esc(x.thayCho
   };
   $("xuatCsv").onclick = () => {
     const o = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const dong = [["Ngày cấp", "Đơn vị", "Mã cài đặt", "Số dự án", "Hạn dùng", "Mã kích hoạt", "Ghi chú"], ...ds.map((x) => [ngay(x.cap), x.donVi, x.maCaiDat, x.soDuAn ?? "không giới hạn", ngay(x.hetHan), x.ma, x.thayCho ? `cấp lại thay ${x.thayCho}` : ""])];
+    const dong = [["Ngày cấp", "Đơn vị", "Người liên hệ", "Điện thoại", "Mã cài đặt", "Số dự án", "Hạn dùng", "Còn (ngày)", "Mã kích hoạt", "Ghi chú"], ...ds.map((x) => [ngay(x.cap), x.donVi, x.nguoiLienHe || "", x.dienThoai || "", x.maCaiDat, x.soDuAn ?? "không giới hạn", ngay(x.hetHan), x.hetHan && !x.daGiaHan ? conNgay(x.hetHan) : "", x.ma, [x.thayCho ? `cấp lại thay ${x.thayCho}` : "", x.giaHanTu ? `gia hạn mã cấp ${ngay(x.giaHanTu)}` : "", x.daGiaHan ? "đã gia hạn" : "", x.chan ? "cần chặn" : ""].filter(Boolean).join("; ")])];
     tai(`Danh-sach-ma-kich-hoat_${new Date().toISOString().slice(0, 10)}.csv`, "\ufeff" + dong.map((d) => d.map(o).join(",")).join("\r\n"), "text/csv;charset=utf-8");
   };
   $("saoLuu").onclick = () => tai(`Danh-sach-ma-kich-hoat_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(ds, null, 2), "application/json");

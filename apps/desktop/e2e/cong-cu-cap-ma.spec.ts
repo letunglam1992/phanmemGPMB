@@ -40,7 +40,7 @@ test("cấp mã bằng trang công cụ: mã hợp lệ với khóa công khai t
   await p.locator("#xuatCsv").click();
   const csv = readFileSync((await (await tai).path())!, "utf8");
   expect(csv.charCodeAt(0)).toBe(0xfeff);
-  expect(csv).toContain('"UBND xã Thử","ABCD-EFGH-JKMN-PQRS","4","30/06/2027"');
+  expect(csv).toContain('"UBND xã Thử","","","ABCD-EFGH-JKMN-PQRS","4","30/06/2027"');
   expect(csv).toContain(ma);
   // 1.0.11: phiếu cấp mã (Word) có đơn vị, mã cài đặt, hạn, mã kích hoạt
   const tai2 = p.waitForEvent("download");
@@ -93,4 +93,41 @@ test("1.0.18: ký gói chính sách bằng trang công cụ — phần mềm ki�
   const sua = JSON.parse(chu);
   sua.chinhSach.ma = `${sua.chinhSach.ma}-sua`;
   expect((await kiemChuKyGoi(JSON.stringify(sua), cong)).tt).toBe("SAI");
+});
+
+test("1.3.9: dán phiếu yêu cầu → tự điền; liên hệ lưu trong sổ; nhắc hạn; gia hạn hàng loạt ký mã mới hợp lệ", async ({ page: p }) => {
+  const { taoPhieuYeuCau } = await import("../src/yeu-cau-ma");
+  const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const thuMuc = mkdtempSync(join(tmpdir(), "cap-ma-"));
+  const tep = join(thuMuc, "khoa-thu.json");
+  writeFileSync(tep, JSON.stringify({ ghiChu: "khóa thử", ...(await crypto.subtle.exportKey("jwk", k.privateKey)) }));
+  const cong = await crypto.subtle.exportKey("jwk", k.publicKey);
+  p.on("dialog", (d) => void d.accept());
+  await p.goto(`file://${resolve(process.cwd(), "../../tools/giay-phep/cap-ma.html")}`);
+  await p.locator("#tep").setInputFiles(tep);
+  const phieu = taoPhieuYeuCau({ v: 1, maCaiDat: "QRST-UVWX-YZ23-4567", donVi: "Ban QLDA thử", nguoiLienHe: "Trần B", dienThoai: "0912 000 111", soDuAn: 3, ghiChu: "", phienBan: "1.3.9", ngay: "2026-12-05" });
+  await p.locator("#phieuYc").fill(`Kính gửi tác giả,\n${phieu}\nTrân trọng.`);
+  await expect(p.locator("#donVi")).toHaveValue("Ban QLDA thử");
+  await expect(p.locator("#maCaiDat")).toHaveValue("QRST-UVWX-YZ23-4567");
+  await expect(p.locator("#dienThoai")).toHaveValue("0912 000 111");
+  await expect(p.locator("#soDuAn")).toHaveValue("3");
+  // hạn còn ≤ 30 ngày tính từ hôm nay → nhắc
+  const sap = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+  await p.locator("#hetHan").fill(sap);
+  await p.locator("#cap").click();
+  await expect(p.locator("#ketQua")).toHaveValue(/^GPMB1\./);
+  await expect(p.locator("#bang")).toContainText("Trần B · 0912 000 111");
+  await expect(p.locator("#bang")).toContainText(/còn (9|10) ngày/);
+  await expect(p.locator("#demHan")).toContainText("1 mã");
+  // gia hạn hàng loạt
+  await p.locator("#bang input[data-chon]").first().check();
+  await p.locator("#hanMoi").fill("2028-12-31");
+  const tai = p.waitForEvent("download");
+  await p.locator("#giaHan").click();
+  const csv = readFileSync(await (await tai).path(), "utf8");
+  expect(csv).toContain("Ban QLDA thử");
+  const maMoi = /GPMB1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/.exec(csv)![0];
+  expect(await docGiayPhep(maMoi, cong)).toMatchObject({ maCaiDat: "QRST-UVWX-YZ23-4567", soDuAn: 3, hetHan: "2028-12-31" });
+  await expect(p.locator("#bang")).toContainText("đã gia hạn");
+  await expect(p.locator("#demHan")).toHaveText("");
 });

@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useUngDung } from "../ung-dung";
 import { BAN_QUYEN } from "../phien-ban";
 import { SU_KIEN_GIOI_HAN, demDuAnTinh, moTaGiayPhep } from "../giay-phep";
-import { HopThoai } from "./chung";
+import { HopThoai, O } from "./chung";
+import { loiYeuCau, taoPhieuYeuCau } from "../yeu-cau-ma";
+import { PHIEN_BAN } from "../phien-ban";
+import { taiXuong } from "../tai-xuong";
 
 /** 1.0.10 — Trạng thái bản quyền sử dụng: dùng thử / đã kích hoạt; mã cài đặt; nhập mã kích hoạt; liên hệ tác giả. */
 export function TheGiayPhep() {
@@ -41,6 +44,7 @@ export function TheGiayPhep() {
             }}>Kích hoạt</button>
           </div>
         ) : <div className="mo chu-nho">Tài khoản Quản trị (hoặc có quyền cài đặt) nhập mã kích hoạt.</div>}
+        {(!hopLe || giayPhep.gp.hetHan) && <PhieuYeuCauMa />}
         <div className="mo chu-nho">Mã cài đặt gắn với máy này (hoặc máy chủ mạng nội bộ); không đi theo bản sao lưu. Không có mã kích hoạt hợp lệ (chưa kích hoạt, hết hạn, cấp cho máy khác) thì phần mềm bị khóa — dữ liệu vẫn giữ nguyên trên máy, sao lưu được.</div>
       </div>
     </div>
@@ -108,6 +112,36 @@ export function ManKhoa() {
       <div className="nhom-nut">
         {(quyen("SAO_LUU") || quyen("KHOI_PHUC")) && <button className="nut" onClick={() => moSaoLuu(true)}>Sao lưu dữ liệu…</button>}
         <button className="nut" onClick={() => dangXuat()}>Đăng xuất</button>
+      </div>
+    </div>
+  );
+}
+
+/** 1.3.9 — Phiếu yêu cầu cấp mã: tạo đoạn chữ kèm mã cài đặt để chép gửi tác giả (Zalo, email) hoặc lưu tệp. */
+function PhieuYeuCauMa() {
+  const { maCaiDat, bao, dsDonVi } = useUngDung();
+  const dv = dsDonVi.find((d) => d.suDung);
+  const [f, setF] = useState({ donVi: dv?.ten ?? "", nguoiLienHe: "", dienThoai: dv?.dienThoai ?? "", soDuAn: "", ghiChu: "" });
+  const [mo, setMo] = useState(false);
+  const so = f.soDuAn.trim() ? Number(f.soDuAn) : null;
+  const y = { v: 1 as const, maCaiDat: maCaiDat ?? "", donVi: f.donVi, nguoiLienHe: f.nguoiLienHe, dienThoai: f.dienThoai, soDuAn: so, ghiChu: f.ghiChu, phienBan: PHIEN_BAN, ngay: new Date().toISOString().slice(0, 10) };
+  const loi = loiYeuCau(y);
+  const phieu = loi ? "" : taoPhieuYeuCau(y);
+  if (!mo) return <div><button className="nut" data-mo-yeu-cau onClick={() => setMo(true)}>Tạo phiếu yêu cầu cấp mã…</button></div>;
+  return (
+    <div className="the" style={{ padding: 10 }} data-phieu-yeu-cau>
+      <b>Phiếu yêu cầu cấp mã kích hoạt</b> <span className="mo chu-nho">— điền rồi chép gửi tác giả qua Zalo, email (kèm sẵn mã cài đặt, không phải đọc qua điện thoại)</span>
+      <div className="luoi luoi-2 mt-6">
+        <O nhan="Đơn vị sử dụng *"><input aria-label="Đơn vị yêu cầu" value={f.donVi} onChange={(e) => setF({ ...f, donVi: e.target.value })} /></O>
+        <O nhan="Người liên hệ"><input aria-label="Người liên hệ" value={f.nguoiLienHe} onChange={(e) => setF({ ...f, nguoiLienHe: e.target.value })} /></O>
+        <O nhan="Điện thoại *"><input aria-label="Điện thoại liên hệ" value={f.dienThoai} onChange={(e) => setF({ ...f, dienThoai: e.target.value })} /></O>
+        <O nhan="Số dự án cần dùng" goiY="trống = không giới hạn"><input aria-label="Số dự án đề nghị" inputMode="numeric" value={f.soDuAn} onChange={(e) => setF({ ...f, soDuAn: e.target.value.replace(/\D/g, "") })} /></O>
+      </div>
+      <O nhan="Ghi chú"><input aria-label="Ghi chú yêu cầu" value={f.ghiChu} onChange={(e) => setF({ ...f, ghiChu: e.target.value })} /></O>
+      {loi ? <div className="chu-do chu-nho mt-6">{loi}</div> : <textarea aria-label="Nội dung phiếu yêu cầu" readOnly rows={8} value={phieu} style={{ width: "100%", fontFamily: "monospace", fontSize: 12, marginTop: 6 }} />}
+      <div className="nhom-nut mt-6">
+        <button className="nut nut-chinh" disabled={!!loi} onClick={() => void navigator.clipboard?.writeText(phieu).then(() => bao("Đã chép phiếu yêu cầu — dán gửi tác giả"), () => bao("Không chép được — bôi đen nội dung rồi chép tay", "loi"))}>Chép phiếu</button>
+        <button className="nut" disabled={!!loi} onClick={() => void taiXuong(new TextEncoder().encode(phieu), `Yeu-cau-cap-ma_${(maCaiDat ?? "").replace(/-/g, "")}.txt`, "text/plain")}>Lưu tệp (.txt)</button>
       </div>
     </div>
   );
