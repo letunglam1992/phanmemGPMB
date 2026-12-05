@@ -4,6 +4,18 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.3.9
+
+- **Phiếu yêu cầu cấp mã**: màn kích hoạt có nút "Tạo phiếu yêu cầu cấp mã…" — điền đơn vị, người liên hệ, điện thoại, số dự án
+  đề nghị; phần mềm tạo đoạn chữ kèm mã cài đặt để chép gửi tác giả qua Zalo/email (hoặc lưu tệp .txt), tránh đọc nhầm mã.
+- **Lịch nghỉ 2027**: Cài đặt chung → Lịch ngày nghỉ, chọn năm 2027 → nút "Nạp lịch nghỉ theo thông báo năm 2027" thêm các ngày nghỉ
+  lễ, Tết 2027 theo lịch công bố trên Cổng TTĐT Chính phủ (Tết 04–10/02, Giỗ Tổ 16/4, 30/4, nghỉ bù 03/5, Quốc khánh 02–03/9,
+  Ngày Văn hóa Việt Nam 24/11). Ngày đã nhập không bị ghi đè; cán bộ đối chiếu thông báo của tỉnh rồi tự đánh dấu "đã nhập đủ".
+  Lịch nghỉ ngày 27/7 chưa có trong nguồn — nhập tay khi có thông báo.
+- **Ranh GPMB từ tim tuyến** (Bản đồ → Phạm vi thu hồi → Cách 3 → "Từ tim tuyến + bề rộng…"): nạp bảng tọa độ tim tuyến, nhập bề
+  rộng bên trái, bên phải theo hồ sơ thiết kế (bắt buộc ghi căn cứ) → phần mềm dựng ranh, tính DT thu hồi từng thửa.
+- Mở phần mềm nhẹ hơn: bộ điền mẫu Word chỉ nạp khi tạo văn bản lần đầu. Sắp xếp lại mã tính toán, xuất Excel (kết quả không đổi).
+
 ## 1.3.8
 
 - **Bắt buộc mã kích hoạt**: từ bản này không còn chế độ dùng thử. Máy chưa có mã kích hoạt hợp lệ (chưa kích hoạt, mã hết hạn,

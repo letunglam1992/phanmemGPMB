@@ -1,4 +1,4 @@
-# Bàn giao phiên làm việc (cập nhật 28/11/2026) — để mở phiên mới
+# Bàn giao phiên làm việc (cập nhật 05/12/2026) — để mở phiên mới
 
 Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi làm tiếp trên nhánh claude/token-saving-rules-summary-g9xh6e."*
 
@@ -12,6 +12,17 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
+
+## 1c. Phiên 05/12/2026 — đã làm (1.3.9, chưa phát hành)
+
+- Phiên bản trong kho **1.3.9** (5 tệp + mục `## 1.3.9` trong `docs/nhung-thay-doi.md`).
+- Phiếu yêu cầu cấp mã trên màn khóa (`src/yeu-cau-ma.ts`, `GiayPhep.tsx`); công cụ cấp mã: dán phiếu tự điền, sổ có liên hệ,
+  lọc sắp hết hạn, **gia hạn hàng loạt** (`tools/giay-phep/cap-ma.html`).
+- Lịch nghỉ 2027 theo bài Cổng TTĐT Chính phủ 04/12/2026 (`src/lich-thong-bao.ts`, nút ở thẻ Lịch ngày nghỉ). Thêm năm mới: bổ
+  sung một phần tử `CAC_BO_LICH` có nguồn, lưu ý. 27/7 chưa có lịch nghỉ trong nguồn.
+- K-4: `tinh-ho.ts`, `xuat-excel.ts` tách thư mục cùng tên (tệp gốc `export *`). K-3: `dienMau` **async** (mọi nơi gọi phải `await`).
+- BĐ-9: `ranhTuTimTuyen` (gis) + hộp "Từ tim tuyến + bề rộng…"; `RanhNhap.nguon` thêm `TIM_TUYEN`, trường `timTuyen`.
+- Kiểm thử: xem mục kiểm thử cuối phiên trong lời nhắn commit/bàn giao; e2e mới `ban-1-3-9.spec.ts`.
 
 ## 1b. Phiên 28/11/2026 — đã làm (1.3.7)
 
