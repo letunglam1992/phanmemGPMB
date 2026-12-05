@@ -100,5 +100,5 @@ export async function taoNhanh(p: { kho: Kho; ma: string; duAn: DuAn; ds: { h: H
   const ds = mau.phamVi === "DOT" && p.ho ? [p.ho] : p.ds;
   // P3-1: văn bản của hộ thuộc đợt dùng căn cứ, ngày thông báo, số văn bản của đợt
   const duAn = p.ho ? duAnCuaHo(p.duAn, p.ho.h) : p.duAn;
-  return dienMau(bytes, ghepDuLieu({ mau, duAn, ds, ho: mau.phamVi === "HO" ? p.ho : undefined, chung: thongTinChung(duAn, p.dsDonVi), rieng: giaTriNhapThem(mau, duAn, ds), so: "", ngayKy: "" }));
+  return await dienMau(bytes, ghepDuLieu({ mau, duAn, ds, ho: mau.phamVi === "HO" ? p.ho : undefined, chung: thongTinChung(duAn, p.dsDonVi), rieng: giaTriNhapThem(mau, duAn, ds), so: "", ngayKy: "" }));
 }

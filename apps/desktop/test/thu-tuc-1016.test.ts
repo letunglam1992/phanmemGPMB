@@ -66,13 +66,13 @@ describe("1.0.16 — chi trả, bàn giao trong tiến độ thủ tục; hạn 
       quaHan: [{ doiTuong: "Bản 2 (Đợt 1)", khau: "Thẩm định phương án", han: "2026-10-13", canCu: "khoản 3 Điều 3 NĐ 88/2024/NĐ-CP" }] };
     const tt = { coQuanCapTren: "UBND tỉnh Sơn La", coQuan: "Sở NN&MT", kyHieu: "SNNMT", diaDanh: "Sơn La", kinhGui: "UBND tỉnh", so: "", ngayKy: "2026-10-20", moDau: "", khoKhanKhac: "", nhiemVu: "", kienNghi: "", ketThuc: "", noiNhan: "VT", quyenHan: "GĐ", nguoiKy: "X" };
     const mau = readFileSync(new URL("../public/mau-van-ban/bao-cao-tong-hop-tinh.docx", import.meta.url));
-    const chu = (dong: DongBaoCao[]) => new PizZip(dienMau(mau, duLieuBaoCaoTinh(dong, tt, { phamVi: "tỉnh", denNgay: "2026-10-20", soDonVi: 1, cham: [], nguong: null }))).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
-    const xml = chu([d]);
+    const chu = async (dong: DongBaoCao[]) => new PizZip(await dienMau(mau, duLieuBaoCaoTinh(dong, tt, { phamVi: "tỉnh", denNgay: "2026-10-20", soDonVi: 1, cham: [], nguong: null }))).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
+    const xml = (await chu([d]));
     expect(xml).toContain("Có 1 khâu thủ tục quá hạn");
     expect(xml).toContain("Bản 2 (Đợt 1)");
     expect(xml).toContain("13/10/2026");
     expect(xml).not.toMatch(/\{[#/^]?[a-z_]+\}/);
-    expect(chu([{ ...d, quaHan: undefined }])).not.toContain("khâu thủ tục quá hạn");
+    expect((await chu([{ ...d, quaHan: undefined }]))).not.toContain("khâu thủ tục quá hạn");
     const E = (await import("exceljs")).default;
     const wb = new E.Workbook();
     await wb.xlsx.load((await taoExcelTinh([d], "Sở NN&MT", true)) as unknown as ArrayBuffer);

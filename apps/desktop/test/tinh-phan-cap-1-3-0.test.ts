@@ -26,7 +26,7 @@ describe("1.3.0 (C2) — đơn vị chưa gửi số liệu phân cấp", () => 
 });
 
 describe("1.3.0 (C1) — báo cáo Word phân cấp toàn tỉnh", () => {
-  it("điền đủ, không còn thẻ trống", () => {
+  it("điền đủ, không còn thẻ trống", async () => {
     const pc: { xa: string; theoNv: Record<string, number>; tong: number }[] = [{ xa: "Xã A", theoNv: { THU_HOI: 2, HOI_DONG: 1 }, tong: 3 }, { xa: "Xã B", theoNv: {}, tong: 0 }];
     const nv = [{ ma: "THU_HOI", noiDung: "Quyết định thu hồi đất", viTri: "Điều 1" }, { ma: "HOI_DONG", noiDung: "Thành lập Hội đồng", viTri: "Điều 1" }];
     const d = duLieuBaoCaoPhanCapTinh(pc, nv, [{ donVi: "Xã B", lyDo: "gói gửi từ bản cũ (1.2.0)" }], { tu: "2026-06-15", den: "2026-12-14" }, { so: "27/2026/QĐ-UBND", ten: "Quyết định phân cấp" }, {
@@ -34,7 +34,7 @@ describe("1.3.0 (C1) — báo cáo Word phân cấp toàn tỉnh", () => {
     });
     expect(d.tong_quat).toBe("Trong kỳ, 1/2 xã, phường có văn bản thuộc nhiệm vụ được phân cấp, tổng cộng 3 văn bản.");
     expect((d.ds_nv as { so_vb: string; so_xa: string }[])[0]).toMatchObject({ so_vb: "2", so_xa: "1" });
-    const t = chu(dienMau(readFileSync(new URL("../public/mau-van-ban/bao-cao-phan-cap-tinh.docx", import.meta.url)), d));
+    const t = chu(await dienMau(readFileSync(new URL("../public/mau-van-ban/bao-cao-phan-cap-tinh.docx", import.meta.url)), d));
     expect(t).not.toMatch(/\{[^}]*\}/);
     expect(t).toContain("27/2026/QĐ-UBND");
     expect(t).toContain("Xã B (gói gửi từ bản cũ (1.2.0))");

@@ -71,17 +71,19 @@ describe(`1.1.0 (C2) — ${SO_HO.toLocaleString("vi-VN")} hộ có khiếu nại
     expect(thoiGian.excelKhieuNai).toBeLessThan(60000);
   }, 120_000);
 
-  it("tạo T18, T21, T24 cho 200 hộ liên tiếp (như tạo nhiều văn bản một lần)", () => {
+  it("tạo T18, T21, T24 cho 200 hộ liên tiếp (như tạo nhiều văn bản một lần)", async () => {
     for (const ma of ["T18", "T21", "T24"]) {
       const m = DANH_MUC_MAU.find((x) => x.ma === ma)!;
       const tep = readFileSync(new URL(`../public/mau-van-ban/${tepMau(m)}`, import.meta.url));
       const chon = ds.filter((x) => x.h.khieuNai?.length).slice(0, 200);
-      do_(`200 × ${ma}`, () => {
+      const bd = performance.now();
+      await (async () => {
         for (const [i, x] of chon.entries()) {
           const du = ghepDuLieu({ mau: m, duAn, ds: [x], ho: x, chung: thongTinChungMacDinh(duAn), rieng: {}, so: String(10 + i), ngayKy: HOM_NAY });
-          expect(dienMau(tep, du).byteLength).toBeGreaterThan(1000);
+          expect((await dienMau(tep, du)).byteLength).toBeGreaterThan(1000);
         }
-      });
+      })();
+      thoiGian[`200 × ${ma}`] = Math.round(performance.now() - bd);
       expect(thoiGian[`200 × ${ma}`]!).toBeLessThan(60000);
     }
     console.log("Thời gian (ms):", JSON.stringify(thoiGian));

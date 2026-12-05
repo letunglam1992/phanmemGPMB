@@ -63,7 +63,7 @@ export function HopBaoCaoTinh(p: { dong: () => void; tenCoQuan: string; dong_: D
       const ten = `Bao-cao-tong-hop-GPMB-toan-tinh_${homNayIso()}.docx`;
       // 1.0.6: biểu đồ diễn biến (ảnh PNG) chèn vào mục "Diễn biến theo tháng"; không vẽ được thì bỏ chỗ đặt ảnh, giữ bảng
       const anh = duLieu.co_dien_bien ? await veBieuDoDienBien(duLieu.dien_bien_ty_le as DiemDienBien[]).catch(() => null) : null;
-      if (!(await taiXuong(chenAnhDocx(dienMau(mau, duLieu), "[[BIEU_DO_DIEN_BIEN]]", anh, 15, 6.5, "Biểu đồ diễn biến theo tháng"), ten, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) return;
+      if (!(await taiXuong(chenAnhDocx(await dienMau(mau, duLieu), "[[BIEU_DO_DIEN_BIEN]]", anh, 15, 6.5, "Biểu đồ diễn biến theo tháng"), ten, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) return;
       // Phụ lục Excel (báo cáo ghi "Phụ lục Excel kèm theo")
       const coExcel = kemExcel && !!(await taiXuong(await taoExcelTinh(p.dong_, t.coQuan || p.tenCoQuan, true, p.tuyen), `Phu-luc-bao-cao-tong-hop-GPMB-toan-tinh_${homNayIso()}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
       await ghiNhatKy("Tạo báo cáo tổng hợp toàn tỉnh (Word)", `${p.dong_.length} dự án, ${p.soDonVi} đơn vị gửi${coExcel ? ", kèm phụ lục Excel" : ""}`);

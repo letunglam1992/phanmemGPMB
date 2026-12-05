@@ -63,7 +63,7 @@ export function ThePhanCapTinh({ dong, goi = [] }: { dong: (TomTatDuAn & { goi?:
       try { localStorage.setItem(KHOA_TT, JSON.stringify({ ...tt, so: "", khoKhan: "", kienNghi: "" })); } catch { /* bỏ qua */ }
       const mau = await (await fetch("/mau-van-ban/bao-cao-phan-cap-tinh.docx")).arrayBuffer();
       const du = duLieuBaoCaoPhanCapTinh(pc, thamQuyen.nhiemVu, chuaGui, { tu, den }, { so: thamQuyen.so, ten: thamQuyen.ten }, tt);
-      if (!(await taiXuong(dienMau(mau, du), `Bao-cao-phan-cap-toan-tinh_${tu}_${den}.docx`, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) return;
+      if (!(await taiXuong(await dienMau(mau, du), `Bao-cao-phan-cap-toan-tinh_${tu}_${den}.docx`, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) return;
       await ghiNhatKy("Tạo báo cáo tổng hợp phân cấp toàn tỉnh", `${vn(tu)}–${vn(den)}`);
       bao("Đã tạo báo cáo (dự thảo) — kiểm tra trước khi trình ký");
       setHopWord(false);

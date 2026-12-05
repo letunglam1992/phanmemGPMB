@@ -118,7 +118,7 @@ describe("Báo cáo tổng hợp — mẫu Word", () => {
     const bc = lapBaoCao([duAnA, duAnB], duLieu, { denNgay: "2026-11-15" });
     const du = duLieuBaoCaoWord(bc, { coQuanCapTren: "UBND xã mẫu", coQuan: "Phòng Kinh tế", kyHieu: "KT", diaDanh: "Chiềng Mung", kinhGui: "Ủy ban nhân dân xã", so: "15", ngayKy: "2026-11-16", moDau: "Thực hiện chỉ đạo …", khoKhanKhac: "", nhiemVu: "Tiếp tục chi trả.", kienNghi: "Không.", ketThuc: "Trên đây là báo cáo …/.", noiNhan: "Như trên\nLưu: VT", quyenHan: "Trưởng phòng", nguoiKy: "Cán bộ mẫu" });
     const mau = readFileSync(new URL("../public/mau-van-ban/bao-cao-tong-hop.docx", import.meta.url));
-    const t = new PizZip(dienMau(mau, du)).file("word/document.xml")!.asText().replace(/<w:p[ >]/g, "\n<w:p ").replace(/<[^>]+>/g, "");
+    const t = new PizZip(await dienMau(mau, du)).file("word/document.xml")!.asText().replace(/<w:p[ >]/g, "\n<w:p ").replace(/<[^>]+>/g, "");
     expect(t).not.toMatch(/\{[#/^]?[\w.]+\}/);
     expect(t).toContain("Số: 15/BC-KT");
     expect(t).toContain("Tổng số 2 dự án; 4 hộ gia đình, cá nhân, tổ chức có đất thu hồi");
@@ -131,7 +131,7 @@ describe("Báo cáo tổng hợp — mẫu Word", () => {
     expect(t).not.toContain("các dự án…");
     // Lọc theo xã: tiêu đề nêu địa bàn; khó khăn khác bỏ trống thì không in dấu chấm
     const bcXa = lapBaoCao([duAnA, duAnB], duLieu, { denNgay: "2026-11-15", xa: "Xã Mai Sơn" });
-    const t2 = new PizZip(dienMau(mau, duLieuBaoCaoWord(bcXa, { coQuanCapTren: "", coQuan: "", kyHieu: "", diaDanh: "", kinhGui: "", so: "", ngayKy: "", moDau: "", khoKhanKhac: "", nhiemVu: "", kienNghi: "", ketThuc: "", noiNhan: "", quyenHan: "", nguoiKy: "" }))).file("word/document.xml")!.asText().replace(/<w:p[ >]/g, "\n<w:p ").replace(/<[^>]+>/g, "");
+    const t2 = new PizZip(await dienMau(mau, duLieuBaoCaoWord(bcXa, { coQuanCapTren: "", coQuan: "", kyHieu: "", diaDanh: "", kinhGui: "", so: "", ngayKy: "", moDau: "", khoKhanKhac: "", nhiemVu: "", kienNghi: "", ketThuc: "", noiNhan: "", quyenHan: "", nguoiKy: "" }))).file("word/document.xml")!.asText().replace(/<w:p[ >]/g, "\n<w:p ").replace(/<[^>]+>/g, "");
     expect(t2).toContain("các dự án trên địa bàn xã Mai Sơn");
     expect(t2.split("\n").filter((d) => d.trim() === "").length).toBeLessThan(t.split("\n").filter((d) => d.trim() === "").length + 3);
   });
@@ -150,11 +150,11 @@ describe("Báo cáo tổng hợp — mẫu Word", () => {
     expect(du.co_dot).toBe(true);
     expect(du.theo_dot.map((x) => x.ten)).toEqual([`${da.ten} – Đợt 1`, `${da.ten} – Chưa xếp đợt`]);
     const mau = readFileSync(new URL("../public/mau-van-ban/bao-cao-tong-hop.docx", import.meta.url));
-    const t = new PizZip(dienMau(mau, du)).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
+    const t = new PizZip(await dienMau(mau, du)).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
     expect(t).toContain("– Đợt 1");
     expect(t).toContain("Tổng số 2 dự án");
     // 1.0.7: dòng đợt in nghiêng, dòng dự án không
-    const xml = new PizZip(dienMau(mau, du)).file("word/document.xml")!.asText();
+    const xml = new PizZip(await dienMau(mau, du)).file("word/document.xml")!.asText();
     expect(xml).toMatch(/<w:i\/>(?:(?!<\/w:r>).)*<w:t[^>]*>– Đợt 1<\/w:t>/);
     expect(xml).not.toMatch(/<w:i\/>(?:(?!<\/w:r>).)*<w:t[^>]*>[^<]*\(Xã[^<]*<\/w:t>/);
     // 1.0.6: bảng riêng theo đợt thu hồi, đánh số, tỷ lệ hoàn thành
@@ -162,7 +162,7 @@ describe("Báo cáo tổng hợp — mẫu Word", () => {
     expect(t).toContain(`${da.ten} – Đợt 1`);
     expect((du.theo_dot as unknown as { tt: number }[]).map((x) => x.tt)).toEqual([1, 2]);
     // không có đợt: không có mục 3
-    const t0 = new PizZip(dienMau(mau, duLieuBaoCaoWord(lapBaoCao([duAnA, duAnB], duLieu, { denNgay: "2026-11-15" }), tt))).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
+    const t0 = new PizZip(await dienMau(mau, duLieuBaoCaoWord(lapBaoCao([duAnA, duAnB], duLieu, { denNgay: "2026-11-15" }), tt))).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
     expect(t0).not.toContain("Kết quả theo đợt thu hồi");
   });
 });
@@ -220,7 +220,7 @@ describe("Báo cáo định kỳ (§11.4)", () => {
     const bc = lapBaoCao([duAn], f, { denNgay: "2026-09-28" });
     const { readFileSync: doc } = await import("node:fs");
     const mau = doc(new URL("../public/mau-van-ban/bao-cao-tong-hop.docx", import.meta.url));
-    const out = dienMau(mau, duLieuBaoCaoWord(bc, { coQuanCapTren: "", coQuan: "", kyHieu: "", diaDanh: "", kinhGui: "", so: "", ngayKy: "2026-09-28", moDau: "", khoKhanKhac: "", nhiemVu: "", kienNghi: "", ketThuc: "", noiNhan: "", quyenHan: "", nguoiKy: "" }, null, vm));
+    const out = await dienMau(mau, duLieuBaoCaoWord(bc, { coQuanCapTren: "", coQuan: "", kyHieu: "", diaDanh: "", kinhGui: "", so: "", ngayKy: "2026-09-28", moDau: "", khoKhanKhac: "", nhiemVu: "", kienNghi: "", ketThuc: "", noiNhan: "", quyenHan: "", nguoiKy: "" }, null, vm));
     const PizZip = (await import("pizzip")).default;
     const xml = new PizZip(out).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
     expect(xml).toContain("tồn đọng 27 ngày");

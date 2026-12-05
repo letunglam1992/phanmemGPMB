@@ -46,7 +46,7 @@ describe("1.0.6: diễn biến theo tháng trong báo cáo Word cấp tỉnh", (
     const tt0 = { coQuanCapTren: "", coQuan: "Sở (thử)", kyHieu: "", diaDanh: "", kinhGui: "", so: "", ngayKy: "2026-10-01", moDau: "", khoKhanKhac: "", nhiemVu: "", kienNghi: "", ketThuc: "", noiNhan: "", quyenHan: "", nguoiKy: "" };
     const dl = duLieuBaoCaoTinh([], tt0, { phamVi: "tỉnh", denNgay: "2026-10-01", soDonVi: 1, cham: [], nguong: null, dienBien: ky });
     const mau = readFileSync(new URL("../public/mau-van-ban/bao-cao-tong-hop-tinh.docx", import.meta.url));
-    const docx = dienMau(mau, dl);
+    const docx = await dienMau(mau, dl);
     const chu = (u: Uint8Array) => new PizZip(u).file("word/document.xml")!.asText();
     expect(chu(docx).replace(/<[^>]+>/g, "")).toContain("4. Diễn biến theo tháng");
     expect(chu(docx).replace(/<[^>]+>/g, "")).toContain("09/2026");
@@ -65,6 +65,6 @@ describe("1.0.6: diễn biến theo tháng trong báo cáo Word cấp tỉnh", (
     expect(chu(chenAnhDocx(docx, "[[BIEU_DO_DIEN_BIEN]]", null))).not.toContain("BIEU_DO_DIEN_BIEN");
     // không đủ 2 tháng: cả mục bị bỏ
     const dl1 = duLieuBaoCaoTinh([], tt0, { phamVi: "tỉnh", denNgay: "2026-10-01", soDonVi: 1, cham: [], nguong: null, dienBien: ky.slice(0, 1) });
-    expect(chu(dienMau(mau, dl1)).replace(/<[^>]+>/g, "")).not.toContain("Diễn biến theo tháng");
+    expect(chu(await dienMau(mau, dl1)).replace(/<[^>]+>/g, "")).not.toContain("Diễn biến theo tháng");
   });
 });

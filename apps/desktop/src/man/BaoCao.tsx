@@ -85,7 +85,7 @@ export function BaoCao() {
       // 1.2.0 (D2): tiến độ theo tháng (biểu đồ), đơn quá hạn, lịch cưỡng chế — mẫu của đơn vị không có trường thì bỏ qua
       const bs = duLieuBoSungBaoCaoXa(bc.dong.map((x) => ({ duAn: x.duAn, hos: hoCua(x.duAn.id) })), denNgay, lich);
       const anh = bs.co_tien_do_thang ? await veBieuDoDienBien(bs.bieu_do_thang).catch(() => null) : null;
-      if (!(await taiXuong(chenAnhDocx(dienMau(mau, { ...duLieuBaoCaoWord(bc, tt, ss, hoVm), ...bs }), "[[BIEU_DO_TIEN_DO]]", anh, 15, 6.5, "Biểu đồ tiến độ theo tháng"), `${tenTep}.docx`, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) return false;
+      if (!(await taiXuong(chenAnhDocx(await dienMau(mau, { ...duLieuBaoCaoWord(bc, tt, ss, hoVm), ...bs }), "[[BIEU_DO_TIEN_DO]]", anh, 15, 6.5, "Biểu đồ tiến độ theo tháng"), `${tenTep}.docx`, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))) return false;
     } catch (e) {
       bao(`Mẫu báo cáo lỗi: ${(e as Error).message}${(e as { chiTiet?: string[] }).chiTiet?.length ? ` — ${(e as { chiTiet: string[] }).chiTiet.join("; ")}` : ""}`, "loi");
       return false;
@@ -299,9 +299,9 @@ function ChonMauBaoCao({ maMau, setMaMau, duLieuThu, ghiNhatKy }: { maMau: strin
     if (maMau !== MA_MAU_GOC && !khac.some((x) => x.ma === maMau)) setMaMau(MA_MAU_GOC);
   };
   useEffect(() => void tai(), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const kiemMau = (bytes: Uint8Array) => {
+  const kiemMau = async (bytes: Uint8Array) => {
     try {
-      dienMau(bytes, duLieuThu());
+      await dienMau(bytes, duLieuThu());
       return null;
     } catch (e) {
       return `${(e as Error).message}${(e as { chiTiet?: string[] }).chiTiet?.length ? `: ${(e as { chiTiet: string[] }).chiTiet.join("; ")}` : ""}`;
@@ -310,7 +310,7 @@ function ChonMauBaoCao({ maMau, setMaMau, duLieuThu, ghiNhatKy }: { maMau: strin
   const napTep = (f: File, ma: string, ten: string) =>
     void f.arrayBuffer().then(async (b) => {
       const bytes = new Uint8Array(b);
-      const loi = kiemMau(bytes);
+      const loi = await kiemMau(bytes);
       if (loi) return bao(`Mẫu không dùng được — ${loi}`, "loi");
       await kho.luuMau(ma, bytes, `${ten}.docx`);
       await ghiNhatKy("Cập nhật mẫu báo cáo định kỳ", `${ten} (${f.name})`);

@@ -46,7 +46,7 @@ export function HopBaoCaoPhanCap({ dong }: { dong: () => void }) {
     try {
       try { localStorage.setItem(KHOA, JSON.stringify({ tenXa: t.tenXa, diaDanh: t.diaDanh, kinhGui: t.kinhGui, noiNhan: t.noiNhan, quyenHan: t.quyenHan, nguoiKy: t.nguoiKy })); } catch { /* bỏ qua */ }
       const mau = await (await fetch("/mau-van-ban/bao-cao-phan-cap.docx")).arrayBuffer();
-      if (!(await taiXuong(dienMau(mau, duLieuBaoCaoPhanCap(dongTk, tu, den, t, thamQuyen, truoc)), `Bao-cao-phan-cap_${tu}_${den}.docx`, DOCX))) return;
+      if (!(await taiXuong(await dienMau(mau, duLieuBaoCaoPhanCap(dongTk, tu, den, t, thamQuyen, truoc)), `Bao-cao-phan-cap_${tu}_${den}.docx`, DOCX))) return;
       await ghiNhatKy("Tạo báo cáo kết quả thực hiện nhiệm vụ được phân cấp", `${vn(tu)}–${vn(den)}: ${tong} văn bản`);
       bao("Đã tạo báo cáo (dự thảo) — kiểm tra, bổ sung trước khi trình ký");
     } catch (e) {

@@ -28,11 +28,11 @@ const vanBan = (u8: Uint8Array) => new PizZip(u8).file("word/document.xml")!.asT
 describe(`Mẫu Word với ${SO_HO} hộ`, () => {
   const mau = DANH_MUC_MAU.filter((m) => m.phamVi === "DOT" || m.phamVi === "DU_AN");
   for (const m of mau)
-    it(`${m.ma} — ${m.ten}`, () => {
+    it(`${m.ma} — ${m.ten}`, async () => {
       const rieng = Object.fromEntries(m.nhapThem.map((t) => [t.truong, t.macDinh ?? "x"]));
       const du = ghepDuLieu({ mau: m, duAn, ds, chung: thongTinChungMacDinh(duAn), rieng, so: "12", ngayKy: "2026-10-10" });
       const t0 = performance.now();
-      const ra = dienMau(readFileSync(new URL(`../public/mau-van-ban/${tepMau(m)}`, import.meta.url)), du);
+      const ra = await dienMau(readFileSync(new URL(`../public/mau-van-ban/${tepMau(m)}`, import.meta.url)), du);
       const ms = performance.now() - t0;
       expect(ms).toBeLessThan(5000);
       const xml = vanBan(ra);
@@ -49,12 +49,12 @@ describe(`Mẫu Word với ${SO_HO} hộ`, () => {
       expect(kiemTraThongNhat(m.ma, duAn, du).filter((c) => /Tổng diện tích biểu|không khớp bằng chữ/.test(c))).toEqual([]);
     });
 
-  it("biểu thửa thu hồi (R1): đủ mọi thửa, tổng = tổng các dòng", () => {
+  it("biểu thửa thu hồi (R1): đủ mọi thửa, tổng = tổng các dòng", async () => {
     const m = DANH_MUC_MAU.find((x) => x.ma === "R1")!;
     const du = ghepDuLieu({ mau: m, duAn, ds, chung: thongTinChungMacDinh(duAn), rieng: {}, so: "", ngayKy: "" });
     const soThua = hos.reduce((s, h) => s + h.thua.filter((t) => Number(t.dienTichThuHoi) > 0).length, 0);
     expect((du.ds_thua_thu_hoi as unknown[]).length).toBe(soThua);
-    const xml = vanBan(dienMau(readFileSync(new URL(`../public/mau-van-ban/${tepMau(m)}`, import.meta.url)), du));
+    const xml = vanBan(await dienMau(readFileSync(new URL(`../public/mau-van-ban/${tepMau(m)}`, import.meta.url)), du));
     expect(xml).toContain(`Hộ mẫu ${SO_HO}<`);
     expect((xml.match(/<w:tr[ >]/g) ?? []).length).toBeGreaterThan(soThua);
   });

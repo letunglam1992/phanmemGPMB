@@ -40,7 +40,7 @@ describe("1.3.0 (A1) — báo cáo 06 tháng kết quả phân cấp", () => {
     expect(canhBaoChung("2026-12-02").some((c) => c.baoCaoPhanCap && c.canCu === "khoản 2 Điều 4 QĐ 27/2026/QĐ-UBND")).toBe(true);
     expect(canhBaoChung("2026-11-20").some((c) => c.baoCaoPhanCap)).toBe(false);
   });
-  it("đếm theo nhiệm vụ từ Sổ văn bản đi (mẫu, ghi tay có nhiệm vụ), bỏ trùng, ngoài kỳ; điền mẫu Word", () => {
+  it("đếm theo nhiệm vụ từ Sổ văn bản đi (mẫu, ghi tay có nhiệm vụ), bỏ trùng, ngoài kỳ; điền mẫu Word", async () => {
     const ds = [
       vb({}),
       vb({ soDayDu: "1/QĐ-UBND", luc: "x" }), // tạo lại cùng số → không đếm hai lần
@@ -54,7 +54,7 @@ describe("1.3.0 (A1) — báo cáo 06 tháng kết quả phân cấp", () => {
     expect(n).toMatchObject({ THU_HOI: 1, PHE_DUYET_PA: 1, HOI_DONG: 1, THONG_BAO: 0 });
     const du = duLieuBaoCaoPhanCap(tk, "2026-06-30", "2026-12-14", { so: "12", ngayKy: "2026-12-10", tenXa: "Xã Chiềng Mung", diaDanh: "Chiềng Mung", kinhGui: "Ủy ban nhân dân tỉnh Sơn La (qua Sở Nông nghiệp và Môi trường)", khoKhan: "", kienNghi: "Không.", noiDungKhac: "", noiNhan: "Như trên\nLưu: VT", quyenHan: "Chủ tịch", nguoiKy: "Cán bộ mẫu" });
     const mau = readFileSync(new URL("../public/mau-van-ban/bao-cao-phan-cap.docx", import.meta.url));
-    const t = new PizZip(dienMau(mau, du)).file("word/document.xml")!.asText().replace(/<w:p[ >]/g, "\n<w:p ").replace(/<[^>]+>/g, "");
+    const t = new PizZip(await dienMau(mau, du)).file("word/document.xml")!.asText().replace(/<w:p[ >]/g, "\n<w:p ").replace(/<[^>]+>/g, "");
     expect(t).toContain("(Từ ngày 30/06/2026 đến ngày 14/12/2026)");
     expect(t).toContain("Thực hiện khoản 2 Điều 4 Quyết định số 27/2026/QĐ-UBND");
     expect(t).toContain("đã ban hành 3 văn bản thuộc 3 nhiệm vụ được phân cấp");

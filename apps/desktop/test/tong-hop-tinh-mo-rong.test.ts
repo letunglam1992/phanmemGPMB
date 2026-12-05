@@ -113,13 +113,13 @@ describe("Các bản gửi trước", () => {
 });
 
 describe("Báo cáo Word toàn tỉnh", () => {
-  it("điền mẫu: bảng theo xã, từng dự án, tình hình gửi, vướng mắc; không có tên hộ", () => {
+  it("điền mẫu: bảng theo xã, từng dự án, tình hình gửi, vướng mắc; không có tên hộ", async () => {
     const d = (xa: string, ten: string, soHo: number, bg: number, vm: number): DongBaoCao => ({ id: ten, ten, xa, chuDauTu: "", soHo, theoTrangThai: { HOAN_THANH: bg, CHUA_KIEM_DEM: soHo - bg }, tongTamTinh: "1000000", dienTichThuHoi: "250.5", soVuongMac: vm, soHoDaChotPA: 1, soHoDaDuyetPA: 1, tienDoBinhQuan: 0.5, soTepDinhKem: 0, donViGui: `UBND ${xa}`, luc: "2026-10-15T00:00:00Z" });
     const dong = [d("Xã Chiềng Mung", "Dự án 1", 10, 4, 2), d("Xã Chiềng Mung", "Dự án 2", 5, 5, 0), d("Phường Tô Hiệu", "Dự án 3", 3, 0, 1)];
     const tt = { coQuanCapTren: "UBND tỉnh Sơn La", coQuan: "Sở Nông nghiệp và Môi trường", kyHieu: "SNNMT", diaDanh: "Sơn La", kinhGui: "Ủy ban nhân dân tỉnh", so: "", ngayKy: "2026-10-20", moDau: "Mở đầu.", khoKhanKhac: "", nhiemVu: "Nhiệm vụ.", kienNghi: "Kiến nghị.", ketThuc: "Kết./.", noiNhan: "Như trên\nLưu: VT", quyenHan: "Giám đốc", nguoiKy: "Người ký" };
     const dl = duLieuBaoCaoTinh(dong, tt, { phamVi: "tỉnh", denNgay: "2026-10-20", soDonVi: 2, cham: [{ ten: "UBND xã X", nguon: "GOI", lanCuoi: "2026-10-01T00:00:00Z", soNgay: 19 }], nguong: 7 });
     const mau = readFileSync(new URL("../public/mau-van-ban/bao-cao-tong-hop-tinh.docx", import.meta.url));
-    const xml = new PizZip(dienMau(mau, dl)).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
+    const xml = new PizZip(await dienMau(mau, dl)).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
     expect(xml).toContain("SỞ NÔNG NGHIỆP VÀ MÔI TRƯỜNG");
     expect(xml).toContain("Tổng hợp từ số liệu của 2 đơn vị gửi (2 xã, phường): 3 dự án; 18 hộ");
     expect(xml).toContain("Đã bàn giao mặt bằng 9/18 hộ (50%)");
@@ -137,7 +137,7 @@ describe("Báo cáo Word toàn tỉnh", () => {
     const dl2 = duLieuBaoCaoTinh(dong2, tt, { phamVi: "tỉnh", denNgay: "2026-10-20", soDonVi: 2, cham: [], nguong: null, tuyen });
     expect(dl2.so_du_an).toBe(2);
     expect(String(dl2.tong_quat)).toContain("2 dự án; 18 hộ");
-    const xml2 = new PizZip(dienMau(mau, dl2)).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
+    const xml2 = new PizZip(await dienMau(mau, dl2)).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
     expect(xml2).toContain("Trong đó, dự án liên xã");
     expect(xml2).toContain("Đường nối QL6 (LX-2026-001)");
     expect(xml2).toContain("Xã Mường Bon");

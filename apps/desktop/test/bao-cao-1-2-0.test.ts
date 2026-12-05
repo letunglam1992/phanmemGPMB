@@ -41,33 +41,33 @@ describe("1.2.0 (D2) — báo cáo Word cấp xã, cấp tỉnh", () => {
       { ky: "2026-10", soHo: 3, duyetPA: 2, banGiao: 1 },
     ]);
   });
-  it("mẫu cấp xã: tiến độ theo tháng, đơn quá hạn, lịch cưỡng chế", () => {
+  it("mẫu cấp xã: tiến độ theo tháng, đơn quá hạn, lịch cưỡng chế", async () => {
     const bs = duLieuBoSungBaoCaoXa([{ duAn: A, hos: hosA }, { duAn: B, hos: hosB }], "2026-10-23", LICH_TRONG);
     expect(bs.bieu_do_thang).toHaveLength(2);
     const mau = readFileSync(new URL("../public/mau-van-ban/bao-cao-tong-hop.docx", import.meta.url));
-    const t = chu(dienMau(mau, { ...bs, vuong_mac: [], du_an: [], theo_dot: [], ho_vuong_mac: [], noi_nhan_ds: [] }));
+    const t = chu(await dienMau(mau, { ...bs, vuong_mac: [], du_an: [], theo_dot: [], ho_vuong_mac: [], noi_nhan_ds: [] }));
     expect(t).toContain("Tiến độ theo tháng");
     expect(t).toContain("Đến tháng 10/2026: đã phê duyệt phương án 2/3 hộ");
     expect(t).toContain("[[BIEU_DO_TIEN_DO]]");
     expect(t).toContain("Đơn khiếu nại, kiến nghị quá hạn thụ lý, giải quyết: 1 đơn");
     expect(t).toContain("- Dự án B – B1 Hộ mẫu: Khiếu nại lần 1 nhận ngày 03/08/2026 (quá hạn giải quyết, hạn");
     expect(t).toContain("- 05/11/2026: Dự án B – B1 Hộ mẫu (thu hồi đất); đề nghị Công an bảo đảm trật tự gửi chậm nhất 29/10/2026");
-    const rong = chu(dienMau(mau, { vuong_mac: [], du_an: [], theo_dot: [], ho_vuong_mac: [], noi_nhan_ds: [], ...duLieuBoSungBaoCaoXa([{ duAn: A, hos: [] }], "2026-10-23", LICH_TRONG) }));
+    const rong = chu(await dienMau(mau, { vuong_mac: [], du_an: [], theo_dot: [], ho_vuong_mac: [], noi_nhan_ds: [], ...duLieuBoSungBaoCaoXa([{ duAn: A, hos: [] }], "2026-10-23", LICH_TRONG) }));
     expect(rong).not.toContain("Tiến độ theo tháng");
     expect(rong).not.toContain("Lịch cưỡng chế");
   });
-  it("mẫu cấp tỉnh: đơn theo tháng, lịch cưỡng chế (không có tên hộ)", () => {
+  it("mẫu cấp tỉnh: đơn theo tháng, lịch cưỡng chế (không có tên hộ)", async () => {
     const d: DongBaoCao = { id: "a", ten: "Dự án 1", xa: "Xã Chiềng Mung", chuDauTu: "", soHo: 3, theoTrangThai: {}, tongTamTinh: "0", dienTichThuHoi: "1", soVuongMac: 0, soHoDaChotPA: 0, soHoDaDuyetPA: 0, tienDoBinhQuan: 0, soTepDinhKem: 0, donViGui: "UBND xã", luc: "2026-10-15T00:00:00Z",
       khieuNai: { tong: 2, dangGiaiQuyet: 1, quaHan: 1, daGiaiQuyet: 1, soHo: 1, theoThang: [{ ky: "2026-09", moi: 1, daGiaiQuyet: 0, quaHan: 1 }, { ky: "2026-10", moi: 2, daGiaiQuyet: 1, quaHan: 1 }] },
       cuongChe: { kiemDem: 0, thuHoi: 1, dangThucHien: 1, lich: [{ ngay: "2026-11-05", loai: "THU_HOI" }] } };
     const tt = { coQuanCapTren: "UBND tỉnh", coQuan: "Sở", kyHieu: "S", diaDanh: "Sơn La", kinhGui: "UBND tỉnh", so: "", ngayKy: "2026-10-20", moDau: "", khoKhanKhac: "", nhiemVu: "", kienNghi: "", ketThuc: "", noiNhan: "VT", quyenHan: "GĐ", nguoiKy: "X" };
     const mau = readFileSync(new URL("../public/mau-van-ban/bao-cao-tong-hop-tinh.docx", import.meta.url));
-    const t = chu(dienMau(mau, duLieuBaoCaoTinh([d], tt, { phamVi: "tỉnh", denNgay: "2026-10-20", soDonVi: 1, cham: [], nguong: null })));
+    const t = chu(await dienMau(mau, duLieuBaoCaoTinh([d], tt, { phamVi: "tỉnh", denNgay: "2026-10-20", soDonVi: 1, cham: [], nguong: null })));
     expect(t).toContain("Đơn khiếu nại, kiến nghị tháng 10/2026 (đơn vị gửi từ bản 1.2.0): nhận mới 2 đơn, giải quyết 1 đơn, quá hạn 1 đơn; tháng 09/2026: nhận mới 1");
     expect(t).toContain("Lịch cưỡng chế (1 hồ sơ chưa kết thúc");
     expect(t).toContain("- 05/11/2026: Dự án 1 (Xã Chiềng Mung) (cưỡng chế thu hồi đất).");
     expect(t).not.toMatch(/\{[#/^]?[a-z_]+\}/);
-    const t0 = chu(dienMau(mau, duLieuBaoCaoTinh([{ ...d, khieuNai: undefined, cuongChe: undefined }], tt, { phamVi: "tỉnh", denNgay: "2026-10-20", soDonVi: 1, cham: [], nguong: null })));
+    const t0 = chu(await dienMau(mau, duLieuBaoCaoTinh([{ ...d, khieuNai: undefined, cuongChe: undefined }], tt, { phamVi: "tỉnh", denNgay: "2026-10-20", soDonVi: 1, cham: [], nguong: null })));
     expect(t0).not.toContain("Lịch cưỡng chế");
   });
 });

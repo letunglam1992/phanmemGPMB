@@ -1,5 +1,4 @@
 /** Điền mẫu .docx bằng docxtemplater (chạy trên máy, không gửi dữ liệu ra ngoài). */
-import Docxtemplater from "docxtemplater";
 import PizZip from "pizzip";
 import { CHAM } from "./du-lieu";
 
@@ -20,10 +19,14 @@ export interface LoiDienMau {
   chiTiet: string[];
 }
 
-/** Điền dữ liệu vào mẫu; lỗi cú pháp trường (khi cán bộ tự sửa mẫu) được báo rõ. */
-export function dienMau(mau: ArrayBuffer | Uint8Array, duLieu: Record<string, unknown>): Uint8Array {
+/**
+ * Điền dữ liệu vào mẫu; lỗi cú pháp trường (khi cán bộ tự sửa mẫu) được báo rõ.
+ * K-3 (1.3.9): bất đồng bộ — docxtemplater (kèm bộ đọc XML) chỉ tải khi điền mẫu lần đầu, không nằm trong khối JS chính.
+ */
+export async function dienMau(mau: ArrayBuffer | Uint8Array, duLieu: Record<string, unknown>): Promise<Uint8Array> {
+  const { default: Docxtemplater } = await import("docxtemplater");
   const zip = new PizZip(mau);
-  let doc: Docxtemplater;
+  let doc: InstanceType<typeof Docxtemplater>;
   try {
     doc = new Docxtemplater(zip, { paragraphLoop: true, linebreaks: true, nullGetter: () => CHAM });
   } catch (e) {
@@ -33,7 +36,7 @@ export function dienMau(mau: ArrayBuffer | Uint8Array, duLieu: Record<string, un
     });
   }
   doc.render(chuanHoaObj(duLieu));
-  return doc.getZip().generate({ type: "uint8array", compression: "DEFLATE" });
+  return (doc.getZip() as PizZip).generate({ type: "uint8array", compression: "DEFLATE" });
 }
 
 /** Liệt kê các trường {…} có trong mẫu (để kiểm tra mẫu tải lên). */

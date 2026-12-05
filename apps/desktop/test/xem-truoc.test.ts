@@ -18,10 +18,10 @@ describe("1.2.0 (C2) — xem trước văn bản (HTML từ .docx đã điền)"
   const h = ho[0]!;
   const ds = [{ h, k: tinhHo(cs, duAn, h) }];
   for (const ma of ["15", "T5", "T26", "R2"]) {
-    it(`mẫu ${ma}: có quốc hiệu, tên hộ/dự án, bảng; ký tự đặc biệt được thoát`, () => {
+    it(`mẫu ${ma}: có quốc hiệu, tên hộ/dự án, bảng; ký tự đặc biệt được thoát`, async () => {
       const m = DANH_MUC_MAU.find((x) => x.ma === ma)!;
       const du = ghepDuLieu({ mau: m, duAn: { ...duAn, ten: `${duAn.ten} <A&B>` }, ds, ho: m.phamVi === "HO" ? ds[0] : undefined, chung: thongTinChungMacDinh(duAn), rieng: {}, so: "12", ngayKy: "2026-10-20" });
-      const html = docxSangHtml(dienMau(readFileSync(new URL(`../public/mau-van-ban/${tepMau(m)}`, import.meta.url)), du));
+      const html = docxSangHtml(await dienMau(readFileSync(new URL(`../public/mau-van-ban/${tepMau(m)}`, import.meta.url)), du));
       expect(html).toMatch(/CỘNG H(ÒA|OÀ) XÃ HỘI CHỦ NGHĨA VIỆT NAM/);
       expect(html).toContain("text-align:center");
       expect(html).toContain("<table");

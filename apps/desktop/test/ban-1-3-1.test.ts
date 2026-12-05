@@ -67,12 +67,12 @@ describe("1.3.1 (A2) — số liệu phân cấp ghi tay ở máy tỉnh", () =>
     expect(loiPhanCapGhiTay({ ...tay, theoNv: { THU_HOI: -1 } })).toMatch(/số nguyên/);
     expect(loiPhanCapGhiTay(tay)).toBeNull();
   });
-  it("Word toàn tỉnh ghi rõ nguồn ghi tay", () => {
+  it("Word toàn tỉnh ghi rõ nguồn ghi tay", async () => {
     const { pc } = gopPhanCapGhiTay(dong, [tay], "2026-06-30", "2026-12-14");
     const d = duLieuBaoCaoPhanCapTinh(pc, QD27_MAC_DINH.nhiemVu, [], { tu: "2026-06-30", den: "2026-12-14" }, { so: QD27_MAC_DINH.so, ten: QD27_MAC_DINH.ten }, {
       coQuanCapTren: "UBND tỉnh Sơn La", coQuan: "Sở Nông nghiệp và Môi trường", kyHieu: "SNNMT", so: "", diaDanh: "Sơn La", ngayKy: "2026-12-15", kinhGui: "UBND tỉnh", khoKhan: "", kienNghi: "", noiNhan: "Lưu: VT", quyenHan: "Giám đốc", nguoiKy: "",
     });
-    const t = new PizZip(dienMau(readFileSync(new URL("../public/mau-van-ban/bao-cao-phan-cap-tinh.docx", import.meta.url)), d)).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
+    const t = new PizZip(await dienMau(readFileSync(new URL("../public/mau-van-ban/bao-cao-phan-cap-tinh.docx", import.meta.url)), d)).file("word/document.xml")!.asText().replace(/<[^>]+>/g, "");
     expect(t).toContain("(ghi tay theo Báo cáo số 12/BC-UBND ngày 10/12/2026)");
     expect(t).toContain("tổng cộng 5 văn bản");
   });

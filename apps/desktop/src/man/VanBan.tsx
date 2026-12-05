@@ -222,7 +222,7 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
   // 1.2.0 (C2): xem trước văn bản đã điền (hộ đầu tiên khi tạo cho nhiều hộ) trước khi tải
   const moXemTruoc = async () => {
     try {
-      setXemTruoc(docxSangHtml(dienMau(await napMau(), duLieuXem)));
+      setXemTruoc(docxSangHtml(await dienMau(await napMau(), duLieuXem)));
     } catch (e) {
       setThongBao({ loai: "do", noiDung: `Không xem trước được: ${(e as Error).message}` });
     }
@@ -243,7 +243,7 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
       const kyHieu = (mau.ghiLai?.kyHieu ?? "").replace("{ky_hieu_phong}", chung.ky_hieu_phong || "");
       if (mau.phamVi === "DOT") {
         if (!dsHoChon.length) throw new Error("Chọn các hộ, tổ chức trong đợt.");
-        const out = dienMau(mauBytes, ghepDuLieu({ mau, duAn: duAnVb, ds: dsHoChon, chung: chungVb, rieng, so, ngayKy, tyLeCham }));
+        const out = await dienMau(mauBytes, ghepDuLieu({ mau, duAn: duAnVb, ds: dsHoChon, chung: chungVb, rieng, so, ngayKy, tyLeCham }));
         if (!(await taiXuong(out, `Mau-${ma}_${tenAnToan(mau.ten)}_${dsHoChon.length}-ho.docx`, DOCX))) return setThongBao({ loai: "vang", noiDung: "Đã hủy lưu tệp — chưa ghi số, ngày văn bản và nhật ký hồ sơ." });
         const vbMoi: Record<string, string> = { ...luuRieng };
         if (mau.ghiLai?.capDo === "DU_AN" && so.trim()) Object.assign(vbMoi, { [`${mau.ghiLai.khoa}_so`]: `${so.trim()}/${kyHieu}`, [`${mau.ghiLai.khoa}_ngay`]: ngayChu(ngayKy) });
@@ -256,7 +256,7 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
         const ghiChuSo = await ghiSo([{ so }]);
         setThongBao({ loai: "xanh", noiDung: `Đã tạo ${mau.ten} cho ${dsHoChon.length} hộ, tổ chức.${ghiChuSo}` });
       } else if (mau.phamVi === "DU_AN") {
-        const out = dienMau(mauBytes, ghepDuLieu({ mau, duAn: duAnVb, ds: dsDot_, chung: chungVb, rieng, so, ngayKy, tyLeCham }));
+        const out = await dienMau(mauBytes, ghepDuLieu({ mau, duAn: duAnVb, ds: dsDot_, chung: chungVb, rieng, so, ngayKy, tyLeCham }));
         if (!(await taiXuong(out, `Mau-${ma}_${tenAnToan(mau.ten)}_${tenAnToan(duAn.ten)}${dotChon ? `_${tenAnToan(tenDot(dotChon))}` : ""}.docx`, DOCX))) return setThongBao({ loai: "vang", noiDung: "Đã hủy lưu tệp — chưa ghi số, ngày văn bản." });
         // 1.3.0 (B1): giữ giá trị đã nhập (thành viên Hội đồng T29, bảng giá T31…) để lần sau tự điền
         await luuDuAn(vanBanGhi({ ...luuRieng, ...(mau.ghiLai && so.trim() ? { [`${mau.ghiLai.khoa}_so`]: `${so.trim()}/${kyHieu}`, [`${mau.ghiLai.khoa}_ngay`]: ngayChu(ngayKy) } : {}) }));
@@ -287,7 +287,7 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
         };
         for (const [i, x] of dsHoChon.entries()) {
           const soHo = soSo !== null ? String(soSo + i) : so;
-          const dienXong = dienMau(mauBytes, ghepDuLieu({ mau, ...choHo(x.h), ds, ho: x, rieng, so: soHo, ngayKy, tyLeCham }));
+          const dienXong = await dienMau(mauBytes, ghepDuLieu({ mau, ...choHo(x.h), ds, ho: x, rieng, so: soHo, ngayKy, tyLeCham }));
           const noiDung = kemSoDo ? noiAnhCuoiDocx(dienXong, await soDoCuaHo(x.h), "SƠ ĐỒ THỬA ĐẤT (minh họa, không phải trích lục)") : dienXong;
           tep.push({ ten: `Mau-${ma}_${tenAnToan(x.h.ma + " " + x.h.ten)}.docx`, noiDung });
           const ghi: Partial<Ho> = { nhatKy: [...x.h.nhatKy, { luc: new Date().toISOString(), nguoi: nguoiDung, noiDung: `Tạo văn bản Mẫu ${ma} – ${mau.ten}${soHo.trim() ? ` số ${soHo}` : ""}` }] };
@@ -321,7 +321,7 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
       const truong = truongTrongMau(bytes);
       const goc = truongTrongMau(await napMauGoc(ma));
       const thieu = goc.filter((t) => !truong.includes(t) && !t.startsWith("#") && !t.startsWith("/"));
-      dienMau(bytes, duLieuXem); // kiểm tra điền thử
+      await dienMau(bytes, duLieuXem); // kiểm tra điền thử
       if (!quyen("THAY_MAU")) throw new Error("Tài khoản không có quyền thay mẫu văn bản");
       await kho.luuMau(ma, bytes, f.name);
       setMauTuy(await kho.dsMauTuy());

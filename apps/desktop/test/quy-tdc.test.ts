@@ -124,7 +124,7 @@ describe("Quỹ tái định cư (P3-3)", () => {
     expect((du.ds_ket_qua_boc as { thu_tu: string; lo: string }[]).map((x) => [x.thu_tu, x.lo])).toEqual([["", ""], ["", ""]]);
     expect(du.so_ho_boc_chu).toBe("hai (02)");
     expect(kiemTraThongNhat("T13", da, du).some((c) => c.includes("Chưa ghi nhận kết quả bốc thăm"))).toBe(true);
-    const t = chu(dienMau(tep, du));
+    const t = chu(await dienMau(tep, du));
     expect(t).toContain("BIÊN BẢN");
     expect(t).toContain("Căn cứ Quy chế bốc thăm số 1;");
     expect(t).toContain("2. Nguyên tắc, trình tự bốc thăm: Bốc số thứ tự rồi bốc lô");
