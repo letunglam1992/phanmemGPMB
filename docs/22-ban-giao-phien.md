@@ -8,12 +8,12 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
   28/11/2026. **Nhánh mặc định trên GitHub (`claude/gallant-shannon-g30812`) vẫn là 0.9.0** — phiên mới mở từ nhánh mặc định sẽ thấy
   bản cũ: đổi nhánh mặc định trong GitHub → Settings (K-7, người dùng làm) hoặc chuyển nhánh ngay đầu phiên.
 - **Phiên bản trong kho**: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
-  nội dung 1.3.6 nằm trong 1.3.7. **Đã phát hành 1.3.8 (29/11/2026, QD-53: bỏ dùng thử, khóa hoàn toàn khi chưa kích hoạt)**; 1.3.7 (28/11/2026); 1.3.5 (08/11/2026). Phiên bản trong kho: 1.3.8.
+  nội dung 1.3.6 nằm trong 1.3.7. **Đã phát hành 1.3.9 (06/12/2026)**; 1.3.8 (29/11/2026, QD-53: bỏ dùng thử, khóa hoàn toàn khi chưa kích hoạt); 1.3.7 (28/11/2026); 1.3.5 (08/11/2026). Phiên bản trong kho: 1.3.9.
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
 
-## 1c. Phiên 05/12/2026 — đã làm (1.3.9, chưa phát hành)
+## 1c. Phiên 05/12/2026 — đã làm (1.3.9, đã phát hành 06/12/2026)
 
 - Phiên bản trong kho **1.3.9** (5 tệp + mục `## 1.3.9` trong `docs/nhung-thay-doi.md`).
 - Phiếu yêu cầu cấp mã trên màn khóa (`src/yeu-cau-ma.ts`, `GiayPhep.tsx`); công cụ cấp mã: dán phiếu tự điền, sổ có liên hệ,
