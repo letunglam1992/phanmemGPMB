@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useUngDung } from "../ung-dung";
-import { napBanDoDuAn, type DuLieuBanDo } from "../man/BanDo";
+import type { DuLieuBanDo } from "../man/ban-do/du-lieu";
 import type { DuAn } from "../mo-hinh";
 import { TT_GPMB, type TrangThaiGpmb } from "../trang-thai";
 
@@ -32,7 +32,7 @@ export function BanDoNho({ duAn, ttThua }: { duAn: DuAn; ttThua: Map<string, Tra
   useEffect(() => {
     if (!banDo || !gan) return;
     let huy = false;
-    napBanDoDuAn(kho, duAnRef.current).then((d) => !huy && setDl(d)).catch((e) => setLoi(String(e.message ?? e)));
+    import("../man/BanDo").then((m) => m.napBanDoDuAn(kho, duAnRef.current)).then((d) => !huy && setDl(d)).catch((e) => setLoi(String(e.message ?? e)));
     return () => { huy = true; };
   }, [duAn.id, banDo, kho, gan]);
 

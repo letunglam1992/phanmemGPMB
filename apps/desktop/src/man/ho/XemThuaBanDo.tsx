@@ -13,16 +13,8 @@ import { KhungVe } from "../ban-do/KhungVe";
 import { soDoThuaSvg, svgSangPng, thuHoiCuaThua } from "../ban-do/so-do-thua";
 import { taiXuong } from "../../tai-xuong";
 
-const chuan = (s: string | null | undefined) => (s ?? "").trim().replace(/^0+(?=\d)/, "").toUpperCase();
-
-/** Thửa bản đồ của thửa hồ sơ: theo mã bản đồ đã gắn; không có thì theo số tờ + số thửa. */
-export function timThuaBanDo(ds: ThuaBanDo[], t: Pick<Thua, "maBanDo" | "soTo" | "soThua">): { tb: ThuaBanDo; theo: "MA" | "SO" } | null {
-  const theoMa = t.maBanDo ? ds.find((x) => x.ma === t.maBanDo) : undefined;
-  if (theoMa && (!t.soTo || !theoMa.soTo || chuan(theoMa.soTo) === chuan(t.soTo))) return { tb: theoMa, theo: "MA" };
-  if (!chuan(t.soTo) || !chuan(t.soThua)) return theoMa ? { tb: theoMa, theo: "MA" } : null;
-  const theoSo = ds.find((x) => chuan(x.soTo) === chuan(t.soTo) && chuan(x.soThua) === chuan(t.soThua));
-  return theoSo ? { tb: theoSo, theo: "SO" } : theoMa ? { tb: theoMa, theo: "MA" } : null;
-}
+export { timThuaBanDo } from "../ban-do/tim-thua";
+import { chuan, timThuaBanDo } from "../ban-do/tim-thua";
 
 export function HopXemThuaBanDo(p: { duAn: DuAn; h: Ho; thua: Thua; doi: (h: Ho) => void; dong: () => void }) {
   const { kho, di, quyen, nguoiDung, bao } = useUngDung();

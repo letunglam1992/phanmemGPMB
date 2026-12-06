@@ -25,9 +25,6 @@ import { goiYCanCuBangGia } from "../van-ban-can-cu";
 import { CAN_CU_DA_THAY, CAN_CU_MAC_DINH, capNhatCanCu } from "../van-ban/du-lieu";
 import { Chon } from "../thanh-phan/Chon";
 import { noiAnhCuoiDocx } from "../van-ban/chen-anh";
-import { soDoThuaSvg, svgSangPng, thuHoiCuaThua } from "./ban-do/so-do-thua";
-import { napBanDoDuAn } from "./BanDo";
-import { timThuaBanDo } from "./ho/XemThuaBanDo";
 import { chungTheoDot, coDot, dotCuaHo, dsDot, duAnTheoDot, khopDot, tenDot, timDot } from "../dot-thu-hoi";
 
 /** Thông tin chung của dự án dùng khi soạn văn bản (lưu vào DuAn.vanBan). */
@@ -272,9 +269,12 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
         if (!dsHoChon.length) throw new Error("Chọn ít nhất một hộ, tổ chức.");
         const tep: { ten: string; noiDung: Uint8Array }[] = [];
         const ghiHo: Ho[] = [];
-        const dlSoDo = kemSoDo && duAn.banDo ? await napBanDoDuAn(kho, duAn) : null;
+        // K-3: phần bản đồ (jsts) chỉ nạp khi kèm sơ đồ thửa
+        const bd = kemSoDo && duAn.banDo ? await Promise.all([import("./BanDo"), import("./ban-do/so-do-thua"), import("./ban-do/tim-thua")]) : null;
+        const dlSoDo = bd ? await bd[0].napBanDoDuAn(kho, duAn) : null;
         const soDoCuaHo = async (h: Ho) => {
-          if (!dlSoDo) return [];
+          if (!dlSoDo || !bd) return [];
+          const [, { soDoThuaSvg, svgSangPng, thuHoiCuaThua }, { timThuaBanDo }] = bd;
           const anh: { png: Uint8Array; rongCm: number; caoCm: number; ten: string }[] = [];
           for (const t of h.thua) {
             if (!(Number(t.dienTichThuHoi || 0) > 0)) continue;

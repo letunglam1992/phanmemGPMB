@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { dongTheoDoan } from "../bao-cao";
 import { HopChotPhuongAn } from "../thanh-phan/PhuongAn";
 import { TaiLieuDuAn } from "../thanh-phan/TaiLieuDuAn";
@@ -23,7 +23,6 @@ import { HopNhapExcel } from "../thanh-phan/HopNhapExcel";
 import { BuocChung, HopTienDoDuAn } from "../thanh-phan/TienDoDuAn";
 import { BT_LOAI_DU_AN, HopKeHoach, HopThemHo, LOP_TT_DU_AN, thieuDuLieu } from "./DuAn";
 import { FormDuAn, kiemTraDuAn } from "./TongQuan";
-import { BanDo } from "./BanDo";
 import { TRUONG_CHUNG, VanBan } from "./VanBan";
 import { thongTinChungMacDinh } from "../van-ban/du-lieu";
 import { truongVanBanTuDonVi } from "../don-vi";
@@ -52,6 +51,9 @@ import { HopPhanCong } from "../thanh-phan/PhanCong";
 import { ChonDot, HopXepDot, TheDotThuHoi, TheHanThuHoi, TheTongHopDot, loiDsDot } from "../thanh-phan/DotThuHoi";
 import { coDot, duAnTheoBoHo, khopDot } from "../dot-thu-hoi";
 import { MAU_MA_MAC_DINH, loiMauMa, maHoTiepTheo, mauMaCua, nhomMaTrung, taoMa } from "../ma-ho";
+
+/** K-3: màn bản đồ (jsts, đọc DGN) tách khối riêng, nạp khi mở thẻ Bản đồ. */
+const BanDo = lazy(() => import("./BanDo").then((m) => ({ default: m.BanDo })));
 
 /**
  * Không gian "Hồ sơ" của một dự án: mọi việc chi tiết của dự án ở một chỗ — tổng quan, thông tin dự án
@@ -168,7 +170,7 @@ export function KhongGianDuAn({ duAnId, tab = "tong-quan", ma, hoId }: { duAnId:
       {tab === "tai-lieu" && <><TheSoVanBanDi duAn={duAn} /><TaiLieuDuAn duAn={duAn} /></>}
       {tab === "tai-dinh-cu" && <TheQuyTdc duAn={duAn} hos={hoCua(duAnId, true)} />}
       {tab === "kinh-phi" && <TheChiTraKinhPhi key={duAn.id} duAn={duAn} />}
-      {tab === "ban-do" && <div className="kg-nhung"><BanDo duAnId={duAnId} /></div>}
+      {tab === "ban-do" && <div className="kg-nhung"><Suspense fallback={<div className="mo">Đang tải bản đồ…</div>}><BanDo duAnId={duAnId} /></Suspense></div>}
       {tab === "van-ban" && <div className="kg-nhung"><VanBan key={`${duAnId}-${ma}-${hoId}`} duAnId={duAnId} maDau={ma} hoIdDau={hoId} chiDuAn={!hoId} /></div>}
       </RaoLoi>
 

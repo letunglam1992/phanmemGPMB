@@ -1,8 +1,7 @@
-import { TRUONG_HOP_TACH_THUA } from "../ban-do/ranh";
+import { TRUONG_HOP_TACH_THUA } from "../ban-do/tach-thua";
 import { boCuaHo, duAnTheoBoHo } from "../../dot-thu-hoi";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useCuaSo } from "../../thanh-phan/cua-so";
-import { HopXemThuaBanDo } from "./XemThuaBanDo";
 import { taoId, type DuAn, type Ho, type Thua } from "../../mo-hinh";
 import { ChonGiaDat } from "../../thanh-phan/ChonGiaDat";
 import { tien } from "../../thanh-phan/chung";
@@ -22,6 +21,9 @@ import { OThonBan } from "../../thanh-phan/OThonBan";
 import { goiYThon } from "../../qd64";
 import { OSo } from "../../thanh-phan/OSo";
 import { NHOM_PHAP_LY, THU_TU_PHAP_LY, goiYPhapLy, type NhomPhapLy } from "../../nguon-goc";
+
+/** K-3: hộp xem thửa trên bản đồ nạp khi mở (kéo theo thư viện hình học jsts). */
+const HopXemThuaBanDo = lazy(() => import("./XemThuaBanDo").then((m) => ({ default: m.HopXemThuaBanDo })));
 
 export const LOAI_DAT = ["LUC", "LUK", "LUN", "HNK", "BHK", "NHK", "CLN", "RSX", "RPH", "NTS", "ONT", "ODT", "TMD", "SKC", "SKK", "SKN", "DGT", "NTD", "CSD", "KHAC"];
 
@@ -337,7 +339,7 @@ export function TabThua({ h, duAn, doi, noiBat }: { h: Ho; duAn: DuAn; doi: (h: 
         const k = t.khongGiayTo;
         return <ChonGiaDat bo={boCuaHo(duAn, h)} xa={duAn.xa} loaiDat={chonGiaKgt.loaiDat} dong={() => setChonGiaKgt(null)} chon={(g) => { sua(t.id, { khongGiayTo: chonGiaKgt.loai === "KD" ? { ...k, giaSxkd: g } : { ...k, giaConLai: { ...g, loaiDat: chonGiaKgt.loaiDat } } }); setChonGiaKgt(null); }} />;
       })()}
-      {xemBanDo && h.thua.some((t) => t.id === xemBanDo) && <HopXemThuaBanDo duAn={duAn} h={h} thua={h.thua.find((t) => t.id === xemBanDo)!} doi={doi} dong={() => setXemBanDo(null)} />}
+      {xemBanDo && h.thua.some((t) => t.id === xemBanDo) && <Suspense fallback={null}><HopXemThuaBanDo duAn={duAn} h={h} thua={h.thua.find((t) => t.id === xemBanDo)!} doi={doi} dong={() => setXemBanDo(null)} /></Suspense>}
       {thuaChon && (
         <ChonGiaDat bo={boCuaHo(duAn, h)} xa={duAn.xa} loaiDat={thuaChon.loaiDat} dong={() => setChonGia(null)} chon={(g) => { sua(thuaChon.id, { gia: g }); setChonGia(null); }} />
       )}

@@ -13,6 +13,12 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
 
+## 1d. Phiên 06/12/2026 — sau 1.3.9 (chưa phát hành)
+
+- K-3: jsts ra khỏi khối chính (2.781 → 2.166 kB) — `BanDo` nạp lười ở `KhongGianDuAn`, `HopXemThuaBanDo` lười ở `ho/Thua.tsx`,
+  sơ đồ thửa trong `VanBan.tsx` và `BanDoNho` nạp `import()`; hằng, hàm nhẹ tách ra `man/ban-do/tach-thua.ts`, `tim-thua.ts`.
+- docs/22 §3 viết lại; docs/23 K-3, K-7 cập nhật. Bộ slide tập huấn cán bộ xã (Artifact, ngoài kho).
+
 ## 1c. Phiên 05/12/2026 — đã làm (1.3.9, đã phát hành 06/12/2026)
 
 - Phiên bản trong kho **1.3.9** (5 tệp + mục `## 1.3.9` trong `docs/nhung-thay-doi.md`).
@@ -63,16 +69,27 @@ Kết quả kiểm thử cuối phiên: xem mục 1 (đã cập nhật số li�
 | Chọn nơi lưu tệp tải xuống (hỏi mỗi lần / lưu thẳng vào thư mục) | — | `tai-xuong.ts`, `NoiLuu.tsx`, Rust `chon_thu_muc_luu` |
 | Mẫu Excel phương án riêng theo xã: nhập tệp sẵn có, tự nhận diện bố cục | QD-48 | `mau-excel-nhan-dien.ts`, `thanh-phan/MauExcel.tsx` |
 
-## 3. Việc còn mở
+## 3. Việc còn mở (cập nhật 06/12/2026)
 
-1. ~~Phát hành 1.3.7~~ — **đã phát hành 28/11/2026** (workflow chạy tay có "Phát hành bản cập nhật", run 46139744210, nhãn `v1.3.7` tại 7348a47; `latest.json` = 1.3.7). Phiên đám mây không đẩy được nhãn (proxy 403) — dùng nút Run workflow.
-2. **K-7**: đổi nhánh mặc định GitHub sang nhánh làm việc (người dùng làm trong Settings).
-3. **K-4**: tách `tinh-ho.ts`, `xuat-excel.ts` theo nhóm — đợt riêng, chưa làm. **K-3 còn**: docxtemplater/xmldom (gọi đồng bộ
-   `dienMau` ở 7 nơi) và jsts chưa tách khỏi khối chính.
-4. **Cần người dùng cung cấp**: tệp Excel phương án thật của xã (K-5); tệp bản đồ để thử mở GeoJSON/DXF xuất ra bằng QGIS/MicroStation
-   (chỉ đọc ở thư mục tạm); danh mục ngày nghỉ 2027 còn lại (Tết Dương lịch, 30/4, 1/5, Giỗ Tổ); bảng quy đổi mã loại đất cũ (BĐ-5).
-5. Bản đồ còn: BĐ-9 "tim tuyến + bề rộng"; tên tổ chức xuống hai dòng (B4); TĐ48 thật còn 6 vùng chứa 2 nút + 18 mảnh (docs/08 §10).
-6. Mẫu Excel theo xã: bảng thứ hai trên cùng trang chỉ báo, chưa điền — chờ tệp thật.
+1. **K-7 — đổi nhánh mặc định** (tác giả làm trên GitHub). Nhánh mặc định hiện là `claude/gallant-shannon-g30812`
+   (dừng ở 15/11/2026); nhánh làm việc là `claude/token-saving-rules-summary-g9xh6e`.
+   - Bước 1 (phiên làm): gộp 3 commit tác giả sửa trên web ở nhánh mặc định (CLAUDE.md mục "Tiết kiệm token",
+     `.claude/settings.json`, ghim `ubuntu-24.04`) vào nhánh làm việc — để đổi nhánh không mất nội dung nào.
+   - Bước 2 (tác giả): GitHub → kho → **Settings** → **General** → mục **Default branch** → bấm biểu tượng hai mũi tên
+     (Switch to another branch) → chọn `claude/token-saving-rules-summary-g9xh6e` → **Update** → xác nhận.
+   - Sau đó: phiên mới clone đúng nhánh, có CLAUDE.md mới nhất; nút **Run workflow** mặc định chọn đúng nhánh.
+     Không cần xóa nhánh cũ (giữ làm lịch sử); nhánh đã đổi tên hay xóa thì không ảnh hưởng bản đã phát hành.
+2. **K-3 phần còn lại**: khối chính (~2,17 MB) chủ yếu là dữ liệu chính sách nhúng (bảng đơn giá, danh mục) và React —
+   có thể tách dữ liệu ít dùng nếu cần mở nhanh hơn nữa. `KhungVe.tsx`, `TongHopTinh.tsx` chưa tách (K-4).
+3. **Cần người dùng cung cấp**: tệp Excel phương án thật của xã (K-5; bảng thứ hai trên cùng trang mới chỉ báo, chưa điền);
+   tệp bản đồ để thử mở GeoJSON/DXF xuất ra bằng QGIS/MicroStation (chỉ đọc ở thư mục tạm); bảng quy đổi mã loại đất cũ (BĐ-5);
+   2–3 tệp bản đồ thật đang nhận sai.
+4. **Bản đồ còn**: tên tổ chức xuống hai dòng (B4); TĐ48 thật còn 6 vùng chứa 2 nút + 18 mảnh (docs/08 §10); tim tuyến một bề
+   rộng cho cả tuyến (chưa đổi theo lý trình).
+5. **Đề xuất cho 1.4.0** (06/12/2026, chờ tác giả chọn): chuẩn bị Luật Đất đai sửa đổi 47/2026/QH16 (hiệu lực 01/7/2027 —
+   nguyên văn, bảng so sánh, chọn bộ quy định theo ngày, khoản 4 Điều 110 chuyển tiếp, giá đất cũ đến 31/12/2027); theo dõi
+   người sử dụng đất đã chết (XXI.1, 9, 10 Sổ tay); ràng buộc kê biên/thế chấp/tranh chấp/chưa sang tên chặn chi trả
+   (XXI.6, 7, 11); phiếu kiểm đếm in sẵn theo tiêu chí bảng đơn giá; danh mục giấy tờ còn thiếu theo hộ.
 
 ## 4. Quy ước cần nhớ (bổ sung cho CLAUDE.md)
 
