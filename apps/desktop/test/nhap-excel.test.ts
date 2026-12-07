@@ -3,7 +3,11 @@ import ExcelJS from "exceljs";
 import cs0 from "../../../policy/goi/sonla-2026-03-31.json";
 import type { BoChinhSach } from "@gpmb/core";
 import { taoDuAnMau } from "../src/du-lieu-mau";
-import { DON_GIA } from "../src/du-lieu";
+import { DON_GIA } from "../src/don-gia-co-san";
+import { napDonGia } from "../src/du-lieu";
+import { beforeAll } from "vitest";
+
+beforeAll(async () => void (await napDonGia()));
 import { tinhHo } from "../src/tinh-ho";
 import { coLoiChan, docSo, docTepNhap, goiYAnhXa, kiemTraNhap, moTepExcel, nhanCot, taoMauNhap, xemTruoc } from "../src/nhap-excel";
 

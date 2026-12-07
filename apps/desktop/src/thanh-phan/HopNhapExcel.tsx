@@ -23,6 +23,7 @@ import {
   type LoaiTrang,
   type TepExcel,
 } from "../nhap-excel";
+import { napDonGia } from "../du-lieu";
 import type { DuAn } from "../mo-hinh";
 import { Chon } from "./Chon";
 
@@ -59,6 +60,7 @@ export function HopNhapExcel({ duAn, dong }: { duAn: DuAn; dong: () => void }) {
     setDang(true);
     try {
       const t = await moTepExcel(new Uint8Array(await f.arrayBuffer()));
+      await napDonGia(); // 1.3.13: kiemTraNhap tra mã đơn giá — bảng nạp khi cần
       const g = goiYAnhXa(t);
       setTep({ ten: f.name, tep: t });
       setAx(g);

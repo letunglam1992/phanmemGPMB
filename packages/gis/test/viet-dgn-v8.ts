@@ -189,7 +189,7 @@ export function ptKieu(kieu: number, dai: number, o: TuyChonPt): Uint8Array {
 }
 
 /** Chữ 2D: gốc @152, dấu FF FE 01 00 (8 bit) hoặc FF FD (UTF-16) tại 168; uint16 @110 = số byte từ dấu. */
-export function ptChu(chu: string | Uint8Array, x: number, y: number, o: TuyChonPt & { unicode?: boolean }): Uint8Array {
+export function ptChu(chu: string | Uint8Array, x: number, y: number, o: TuyChonPt & { unicode?: boolean; caoM?: number }): Uint8Array {
   let duLieu: number[];
   if (o.unicode) {
     duLieu = [0xff, 0xfd];
@@ -202,6 +202,7 @@ export function ptChu(chu: string | Uint8Array, x: number, y: number, o: TuyChon
   const cuoi = chan(168 + duLieu.length);
   const { b, dv } = khung(17, Math.max(176, cuoi) + 8, Math.max(176, cuoi), o);
   dv.setUint16(110, duLieu.length, true);
+  if (o.caoM) dv.setFloat64(112, o.caoM * UOR * 100, true);
   b[105] = 1;
   dv.setFloat64(152, raw(x, GOC_X), true);
   dv.setFloat64(160, raw(y, GOC_Y), true);

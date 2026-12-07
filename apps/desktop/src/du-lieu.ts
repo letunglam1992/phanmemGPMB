@@ -1,10 +1,8 @@
 /** Dữ liệu chính sách, đơn giá (đọc từ policy/ — đã trích xuất và đối chiếu, docs/07). */
+import { useEffect, useMemo, useState } from "react";
 import type { BoChinhSach } from "@gpmb/core";
 import goi from "../../../policy/goi/sonla-2026-03-31.json";
 import goi64 from "../../../policy/goi/sonla-2026-10-06.json";
-import qd32 from "../../../policy/nguon/qd32-2025-don-gia-nha-cong-trinh.json";
-import pl8 from "../../../policy/nguon/qd106-2025-pl8-cay-trong-thuy-san.json";
-import pl5 from "../../../policy/nguon/qd106-2025-pl5-di-doi-vat-nuoi.json";
 
 export const BO_CHINH_SACH: Record<string, BoChinhSach> = {
   "sonla-2026-03-31": goi as unknown as BoChinhSach,
@@ -25,41 +23,18 @@ export interface DongDonGia {
   canCu?: string;
 }
 
-type Qd32 = { phu_luc: string; tt: string; stt_trong_o: number; nhom: string; nhom_con?: string; ten: string; don_vi: string; don_gia: number; trang: number };
-type Pl = { phu_luc: string; bieu: string | null; ma: string; nhom: string; ten: string; don_vi: string; don_gia: number; mat_do_toi_da: number | null; trang: number };
-
-export const DON_GIA: DongDonGia[] = [
-  ...(qd32 as Qd32[]).map((r) => ({
-    nguon: "QĐ32" as const,
-    ma: `QĐ32/PL-${r.phu_luc}/${r.tt}/${r.stt_trong_o}`,
-    nhom: [r.nhom, r.nhom_con].filter(Boolean).join(" › "),
-    ten: r.ten,
-    donVi: r.don_vi.replace(/^đồng\//i, ""),
-    donGia: r.don_gia,
-    matDo: null,
-    trang: r.trang,
-  })),
-  ...(pl8 as Pl[]).map((r) => ({
-    nguon: "PL VIII" as const,
-    ma: `PL VIII/B${r.bieu}/${r.ma}`,
-    nhom: r.nhom,
-    ten: r.ten,
-    donVi: r.don_vi.replace(/^đồng\//i, ""),
-    donGia: r.don_gia,
-    matDo: r.mat_do_toi_da,
-    trang: r.trang,
-  })),
-  ...(pl5 as Pl[]).map((r) => ({
-    nguon: "PL V" as const,
-    ma: `PL V/${r.ma}`,
-    nhom: r.nhom,
-    ten: r.ten,
-    donVi: r.don_vi,
-    donGia: r.don_gia,
-    matDo: null,
-    trang: r.trang,
-  })),
-];
+// 1.3.13 (K-3): bảng đơn giá có sẵn (QĐ 32/2025, PL VIII, PL V QĐ 106/2025 ≈ 285 KB) tách khỏi khối chính — nạp khi cần
+let donGiaSan: DongDonGia[] | null = null;
+let dangNap: Promise<DongDonGia[]> | null = null;
+export function napDonGia(): Promise<DongDonGia[]> {
+  if (donGiaSan) return Promise.resolve(donGiaSan);
+  return (dangNap ??= import("./don-gia-co-san").then((m) => (donGiaSan = m.DON_GIA)));
+}
+/** Bảng đơn giá có sẵn đã nạp (gọi `napDonGia()` trước); chưa nạp thì báo lỗi thay vì trả bảng rỗng. */
+export function donGiaDaNap(): DongDonGia[] {
+  if (!donGiaSan) throw new Error("Chưa nạp bảng đơn giá — gọi napDonGia() trước");
+  return donGiaSan;
+}
 
 export interface BangGiaDat {
   van_ban: string;
@@ -116,11 +91,21 @@ export const BANG_GIA_GOI: Record<string, BangGiaDat> = {};
  * Bảng đơn giá dùng cho dự án theo bộ chính sách: gói có bảng đơn giá thì thay các nhóm (QĐ32 — nhà, công trình; PL VIII —
  * cây trồng, thủy sản; PL V — di chuyển vật nuôi) có trong gói; nhóm gói không có giữ bảng có sẵn.
  */
-export function donGiaTheoBo(khoa?: string): DongDonGia[] {
+/** Bảng đơn giá theo bộ chính sách (gói có bảng đơn giá thì thay nhóm tương ứng); cần bảng có sẵn đã nạp (`napDonGia`). */
+export function donGiaTheoBo(khoa?: string, san: DongDonGia[] = donGiaDaNap()): DongDonGia[] {
   const g = khoa ? DON_GIA_GOI[khoa] : undefined;
-  if (!g?.length) return DON_GIA;
+  if (!g?.length) return san;
   const thay = new Set(g.map((r) => r.nguon));
-  return [...DON_GIA.filter((r) => !thay.has(r.nguon)), ...g];
+  return [...san.filter((r) => !thay.has(r.nguon)), ...g];
+}
+
+/** Hook: bảng đơn giá theo bộ; `null` trong lúc nạp. */
+export function useDonGiaTheoBo(khoa?: string): DongDonGia[] | null {
+  const [san, setSan] = useState<DongDonGia[] | null>(donGiaSan);
+  useEffect(() => {
+    if (!san) void napDonGia().then(setSan);
+  }, [san]);
+  return useMemo(() => (san ? donGiaTheoBo(khoa, san) : null), [khoa, san]);
 }
 
 /** Bảng giá đất theo bộ chính sách: gói có bảng giá đất thì dùng bảng của gói, không thì bảng NQ 152 có sẵn. */

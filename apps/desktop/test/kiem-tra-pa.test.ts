@@ -8,7 +8,8 @@ import ExcelJS from "exceljs";
 import cs0 from "../../../policy/goi/sonla-2026-03-31.json";
 import bang0 from "../../../policy/nguon/nq152-2025-bang-gia-dat.json";
 import type { BoChinhSach } from "@gpmb/core";
-import { DON_GIA, type BangGiaDat } from "../src/du-lieu";
+import type { BangGiaDat } from "../src/du-lieu";
+import { DON_GIA } from "../src/don-gia-co-san";
 import PizZip from "pizzip";
 import { chonTrang, docTepExcel, docTepPhuongAn, docTepWord, kiemTraBang, soTuChuVN, nhanDienCot, xuatBaoCaoKiemTra, type KetQuaKiemTra, type TrangBang } from "../src/kiem-tra-pa";
 

@@ -4,6 +4,16 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.3.13
+
+- Nạp bản đồ lớn lần đầu nhanh hơn khoảng 2–3 lần (tệp tổng tuyến ~1.300 thửa: từ khoảng 10 giây còn khoảng 4 giây); màn chờ
+  hiện từng bước (đọc tệp, nhận dạng lớp, dựng thửa) và có nút "Hủy nạp tệp" — bản đồ đang có của dự án giữ nguyên.
+- Tên tổ chức viết thành hai, ba dòng trên bản đồ (vd. "Công ty TNHH…" / "Xây dựng…") được ghép thành một chủ sử dụng, không còn
+  bị hiểu là hai người; hai họ tên riêng (vợ chồng) vẫn giữ là hai người.
+- Thẻ "Gợi ý chia tờ": cột "Theo hồ sơ" gợi ý số tờ cho từng đoạn theo các thửa trùng số thửa và diện tích với hồ sơ hộ đã nhập;
+  nút "Điền số tờ theo hồ sơ" — cán bộ kiểm tra rồi gán.
+- Mở phần mềm nhẹ hơn: bảng đơn giá có sẵn và lịch sử thay đổi chỉ nạp khi dùng.
+
 ## 1.3.12
 
 - Bản đồ: nét ranh thửa màu đỏ (ranh theo giấy tờ, quy hoạch, chỉnh lý — Phụ lục 22 Thông tư 26/2024) được đánh dấu ở thửa và

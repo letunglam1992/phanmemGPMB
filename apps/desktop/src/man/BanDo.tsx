@@ -11,7 +11,7 @@ import { THU_TU_TRANG_THAI, TT_GPMB, homNayIso, trangThaiHo, type TrangThaiGpmb 
 import { dxfThuHoi, geoJsonThuHoi, locThuHoi, type ThuaXuat } from "./ban-do/xuat-thu-hoi";
 import { PhanBoTrangThai } from "../thanh-phan/BieuDo";
 import { Chon } from "../thanh-phan/Chon";
-import { type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_CO, dungLai, khoaNapBanDo, khoaTepGhep, napTatCa, thamChieuThieu, locThuaXoa, apDieuChinh, apSoToGan, docMauCauHinh, ghiMauCauHinh, goiYDeLuu, khoaTepBanDo } from "./ban-do/du-lieu";
+import { type BuocNap, type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_CO, dungLai, khoaNapBanDo, khoaTepGhep, napTatCa, thamChieuThieu, locThuaXoa, apDieuChinh, apSoToGan, docMauCauHinh, ghiMauCauHinh, goiYDeLuu, khoaTepBanDo } from "./ban-do/du-lieu";
 import { phanTichNen } from "./ban-do/phan-tich-nen";
 import { HopNhanDien, type KetQuaNhanDien } from "./ban-do/NhanDien";
 import { RaLoiNhanDien } from "./ban-do/RaLoi";
@@ -62,6 +62,8 @@ export function BanDo({ duAnId }: { duAnId: string }) {
   const [loi, setLoi] = useState<string | null>(null);
   const [dangDoc, setDangDoc] = useState(false);
   const [tepDangDoc, setTepDangDoc] = useState(""); // 1.3.12: tên tệp đang nạp — màn chờ có đếm giây
+  const [buocNap, setBuocNap] = useState<BuocNap | null>(null); // 1.3.13: bước đang làm ở luồng nền
+  const huyNap = useRef<AbortController | null>(null);
   const [chon, setChon] = useState<ThuaBanDo | null>(null);
   const [loc, setLoc] = useState<"TRONG_RANH" | "TAT_CA" | "CO_CO">("TRONG_RANH");
   const [taoHo, setTaoHo] = useState(false);
@@ -112,7 +114,9 @@ export function BanDo({ duAnId }: { duAnId: string }) {
     if (dl || !duAn?.banDo || dangDoc) return;
     const banDo = duAn.banDo;
     let huy = false;
-    napTatCa(kho, duAn)
+    const ac = new AbortController(); // rời tab / đổi dự án giữa chừng: dừng luồng nền
+    setBuocNap(null);
+    napTatCa(kho, duAn, { huy: ac.signal, baoBuoc: (b) => !huy && setBuocNap(b) })
       .then((d) => {
         if (huy) return;
         if (!d) return setLoi("Không tìm thấy tệp bản đồ đã nạp của dự án. Hãy xóa bản đồ và nạp lại tệp DGN.");
@@ -125,6 +129,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
       .catch((e) => !huy && setLoi((e as Error).message));
     return () => {
       huy = true;
+      ac.abort();
     };
   }, [duAnId, duAn?.banDo, dl, dangDoc, kho]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -244,6 +249,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
   const batTatThua = (t: ThuaBanDo) => { const s = new Set(thuaChon); if (s.has(t.ma)) s.delete(t.ma); else s.add(t.ma); doiThuaChon([...s]); };
 
   const hos = hoCua(duAnId);
+  const thuaHoSo = useMemo(() => hos.flatMap((h) => h.thua), [hos]); // 1.3.13: gợi ý số tờ theo hồ sơ
   // 1.2.0 (D1): thửa của dự án (đợt) đã có mốc bàn giao đất trên thực địa cho chủ đầu tư
   const thuaDaGiaoCdt = useMemo(() => {
     const s = new Set<string>();
@@ -289,7 +295,8 @@ export function BanDo({ duAnId }: { duAnId: string }) {
           if (x) mau.push(docMauCauHinh(ma.slice(MA_MAU_CAU_HINH.length + 1), x.bytes));
         }
       } catch { /* không đọc được mẫu: dùng gợi ý tự động */ }
-      const d = await phanTichNen([{ khoa: "", ten: f.name, bytes }], undefined, mau);
+      huyNap.current = new AbortController();
+      const d = await phanTichNen([{ khoa: "", ten: f.name, bytes }], undefined, mau, undefined, undefined, { huy: huyNap.current.signal, baoBuoc: setBuocNap });
       const ngayNhap = new Date().toISOString();
       await kho.luuBanDo(duAnId, bytes);
       boNho.set(duAnId, { ngayNhap: ngayNhap, d });
@@ -303,8 +310,12 @@ export function BanDo({ duAnId }: { duAnId: string }) {
       bao(`Đã nạp bản đồ ${f.name}: ${d.kq.thua.length} thửa`);
       setHoiNhanDien(f.name);
     } catch (e) {
-      setLoi((e as Error).message);
+      // 1.3.13: cán bộ bấm Hủy — tệp chưa được lưu, bản đồ cũ (nếu có) giữ nguyên
+      if ((e as Error).name === "AbortError") bao(`Đã hủy nạp ${f.name} — bản đồ của dự án không thay đổi`);
+      else setLoi((e as Error).message);
     } finally {
+      huyNap.current = null;
+      setBuocNap(null);
       setDangDoc(false);
       setTepDangDoc("");
       if (inputTep.current) inputTep.current.value = ""; // chọn lại cùng tệp vẫn nạp được
@@ -491,8 +502,8 @@ export function BanDo({ duAnId }: { duAnId: string }) {
           <button className="nut nut-chu nut-nho" onClick={() => setMoCauHinh(true)}>Xem và chốt</button>
         </div>
       )}
-      {dangDoc && tepDangDoc && <ChoNapBanDo key={tepDangDoc} tenTep={tepDangDoc} nhanDangLai />}
-      {!dl && !loi && duAn.banDo && !tepDangDoc && <ChoNapBanDo tenTep={duAn.banDo.tenTep} nhanDangLai={!duAn.banDo.cauHinh && duAn.banDo.goiYLuu?.khoa !== khoaTepBanDo(duAn.banDo)} />}
+      {dangDoc && tepDangDoc && <ChoNapBanDo key={tepDangDoc} tenTep={tepDangDoc} nhanDangLai buoc={buocNap} huy={() => huyNap.current?.abort()} />}
+      {!dl && !loi && duAn.banDo && !tepDangDoc && <ChoNapBanDo tenTep={duAn.banDo.tenTep} nhanDangLai={!duAn.banDo.cauHinh && duAn.banDo.goiYLuu?.khoa !== khoaTepBanDo(duAn.banDo)} buoc={buocNap} />}
       {!dl && !loi && !duAn.banDo && (
         <div className="the the-than" style={{ textAlign: "center", padding: 50 }}>
           <h2>Nạp bản đồ DGN (MicroStation V7, V8/V8i) hoặc DXF (AutoCAD)</h2>
@@ -527,7 +538,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
             }} />
             <KiemTraBanDo dl={dl} coPhamVi={coPhamVi} soVung={dl.kq.vungGpmb.length} moCauHinh={() => setMoCauHinh(true)} ttThua={ttThua} tongThuHoi={coPhamVi ? [...thuHoi.values()].reduce((a, x) => a + x.dienTichThuHoi, 0) : null} />
             <TheDoiChieuPl21 duAn={duAn} dl={dl} xacNhan={quyen("SUA_HO_SO") ? (lech) => void luuBanDoDa({ xacNhanPl21: { lech, ngay: new Date().toISOString(), nguoi: nguoiDung } }) : undefined} />
-            <TheChiaTo dl={dl} chon={(ds) => { setQuet(new Set(ds.map(khoaThua))); setPhongToi({ vong: ds.map((t) => t.vong[0]!), n: Date.now(), vua: true }); }} gan={quyen("SUA_HO_SO") ? (n) => void ganSoToNhieu(n) : undefined} />
+            <TheChiaTo dl={dl} chon={(ds) => { setQuet(new Set(ds.map(khoaThua))); setPhongToi({ vong: ds.map((t) => t.vong[0]!), n: Date.now(), vua: true }); }} gan={quyen("SUA_HO_SO") ? (n) => void ganSoToNhieu(n) : undefined} hoSo={thuaHoSo} />
             <TheMauCauHinh />
             <RaLoiNhanDien dl={dl} thuHoi={coPhamVi ? thuHoi : null} khoaThua={khoaThua} xemThua={(t) => { setChon(t); setPhongToi({ vong: t.vong, n: Date.now() }); }} xemDiem={(d) => setPhongToi({ vong: [[{ x: d.x - 8, y: d.y - 8 }, { x: d.x + 8, y: d.y - 8 }, { x: d.x + 8, y: d.y + 8 }, { x: d.x - 8, y: d.y + 8 }]], n: Date.now(), vua: true })} moNhanDien={duAn.banDo ? () => setHoiNhanDien(duAn.banDo!.tenTep) : undefined} />
             <div className="the co-dinh">

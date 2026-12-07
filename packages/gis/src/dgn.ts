@@ -69,6 +69,8 @@ export interface PhanTuChu extends PhanTuCoSo {
   /** Chữ Unicode 16 bit (khi tệp lưu dạng 0xFF 0xFD), nếu có. */
   chuUnicode?: string;
   chieuCao: number;
+  /** 1.3.13: chiều cao ghi trong phần tử chữ Unicode V8 (chieuCao của loại này để 0 — vẽ cỡ cố định); chỉ dùng ghép dòng tên. */
+  chieuCaoGhi?: number;
   gocXoay: number;
   font: number;
   /** stt của nút chữ (text node, kiểu 7) chứa dòng chữ này, nếu có. Thứ tự dòng = thứ tự trong tệp. */

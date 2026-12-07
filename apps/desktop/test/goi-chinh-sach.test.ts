@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import goc from "../../../policy/goi/sonla-2026-03-31.json";
-import { BANG_GIA_GOI, BO_CHINH_SACH, DON_GIA, donGiaTheoBo, napBangGiaDatTheoBo } from "../src/du-lieu";
+import { BANG_GIA_GOI, BO_CHINH_SACH, donGiaTheoBo, napBangGiaDatTheoBo, napDonGia } from "../src/du-lieu";
+import { DON_GIA } from "../src/don-gia-co-san";
+import { beforeAll } from "vitest";
+
+beforeAll(async () => void (await napDonGia()));
 import { DINH_DANG_GOI, dangKyGoi, docGoi, coBoChinhSach } from "../src/goi-chinh-sach";
 import { tinhHoMoi } from "../src/tinh-ho";
 import { taoDuAnMau } from "../src/du-lieu-mau";

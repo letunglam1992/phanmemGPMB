@@ -12,7 +12,7 @@ import { soToGoiY } from "./so-to";
 import { docLyTrinh } from "./ly-trinh";
 import type ExcelJS from "exceljs";
 import { D } from "@gpmb/core";
-import { donGiaTheoBo } from "./du-lieu";
+import { donGiaTheoBo, napDonGia } from "./du-lieu";
 import { maHoTiepTheo, mauMaCua } from "./ma-ho";
 import { thuTinh } from "./bieu-thuc";
 import { TEN_LOAI_DAT } from "./van-ban/loai-dat";
@@ -133,7 +133,7 @@ export async function taoMauNhap(bo?: string): Promise<Uint8Array> {
     { header: "Đơn giá (đ)", key: "gia", width: 14 },
   ];
   dm.getRow(1).font = { bold: true };
-  for (const r of donGiaTheoBo(bo)) if (r.nguon !== "PL V") dm.addRow({ ma: r.ma, nguon: r.nguon, nhom: r.nhom, ten: r.ten, dvt: r.donVi, gia: r.donGia });
+  for (const r of donGiaTheoBo(bo, await napDonGia())) if (r.nguon !== "PL V") dm.addRow({ ma: r.ma, nguon: r.nguon, nhom: r.nhom, ten: r.ten, dvt: r.donVi, gia: r.donGia });
   dm.getColumn("gia").numFmt = "#,##0";
   return new Uint8Array(await wb.xlsx.writeBuffer());
 }
@@ -701,6 +701,7 @@ export async function docTepNhap(bytes: Uint8Array | ArrayBuffer, duAn: DuAn, hi
   } catch {
     return { loi: [{ trang: "", dong: 0, cot: "", noiDung: "Không đọc được tệp .xlsx", muc: "LOI" }], hoMoi: [], hoBoSung: [], dem: { ho: 0, nhanKhau: 0, thua: 0, kiemDem: 0 } };
   }
+  await napDonGia(); // kiemTraNhap tra mã đơn giá (bảng nạp khi cần)
   return kiemTraNhap(tep, ax ?? goiYAnhXa(tep), duAn, hienCo, tenTep, nguoi);
 }
 

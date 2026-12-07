@@ -156,6 +156,51 @@ export interface NhanDoc {
   neoNut?: Diem;
   /** Số tờ nhập tay của tệp chứa nhãn. */
   soToTep?: string;
+  /** 1.3.13: chiều cao chữ, góc xoay (độ) của nhãn rời — để ghép tên viết thành nhiều dòng. */
+  cao?: number;
+  xoay?: number;
+}
+
+// 1.3.13 (B4): tên tổ chức trên bản đồ hay viết thành hai, ba dòng ("Công ty TNHH" / "Xây dựng Sơn La") — trước đây bị hiểu là
+// hai chủ sử dụng. Chỉ ghép khi dòng trên là tên tổ chức hoặc dòng dưới là phần viết tiếp; hai họ tên riêng (vợ chồng) giữ nguyên.
+const RE_TO_CHUC = /^(tổng công ty|công ty|cty|tập đoàn|chi nhánh|doanh nghiệp|dntn|hợp tác xã|htx|liên hiệp|ủy ban|uỷ ban|ubnd|hđnd|ban quản lý|bql|ban chỉ huy|bộ chỉ huy|ban|bộ|sở|cục|phòng|hạt|trạm|trại|trường|trung tâm|bệnh viện|nhà văn hóa|nhà văn hoá|nhà thờ|chùa|đền|cộng đồng|ngân hàng|kho bạc|công an|đồn|điện lực|lâm trường|nông trường|hội|đảng ủy|đảng uỷ|văn phòng|quỹ|viện|học viện|đội|tổ)(\s|$)/iu;
+export const laTenToChuc = (s: string) => RE_TO_CHUC.test(s.normalize("NFC").trim());
+const laNoiTiep = (tren: string, duoi: string) => /^[\p{Ll}&(–-]|^(và|của)\s/u.test(duoi.trim()) || /[,&–-]$|\s(và|của)$/u.test(tren.trim());
+
+/** Ghép các dòng tên xếp chồng (cùng lớp, cùng góc, dòng dưới cách ≤ 1,8 cỡ chữ, lệch ngang không quá độ dài dòng) thành một tên. */
+export function ghepDongTen(ds: NhanDoc[]): NhanDoc[] {
+  if (ds.length < 2) return ds;
+  const conLai = [...ds];
+  const ghep = new Map<NhanDoc, string>(); // dòng đầu → tên đã ghép
+  // dòng trên trước: theo trục vuông góc hướng chữ
+  const doc = (n: NhanDoc) => { const a = ((n.xoay ?? 0) * Math.PI) / 180; return -n.diem.x * Math.sin(a) + n.diem.y * Math.cos(a); };
+  conLai.sort((a, b) => doc(b) - doc(a));
+  const daDung = new Set<NhanDoc>();
+  for (const n of conLai) {
+    if (daDung.has(n)) continue;
+    let dau = n;
+    let chu = n.chu.trim();
+    for (;;) {
+      const cao = dau.cao ?? 0;
+      if (!(cao > 0) || !(laTenToChuc(chu) || conLai.some((m) => m !== dau && !daDung.has(m) && laNoiTiep(chu, m.chu)))) break;
+      const a = ((dau.xoay ?? 0) * Math.PI) / 180;
+      const tiep = conLai.find((m) => {
+        if (m === dau || m === n || daDung.has(m) || m.lop !== dau.lop || Math.abs((m.xoay ?? 0) - (dau.xoay ?? 0)) > 2) return false;
+        const dx = m.diem.x - dau.diem.x, dy = m.diem.y - dau.diem.y;
+        const doc = -dx * Math.sin(a) + dy * Math.cos(a); // âm = dưới
+        const ngang = dx * Math.cos(a) + dy * Math.sin(a);
+        const dai = Math.max(dau.chu.length, m.chu.length) * cao;
+        return doc < -0.5 * cao && doc >= -1.8 * cao && Math.abs(ngang) <= dai && (laTenToChuc(chu) || laNoiTiep(chu, m.chu));
+      });
+      if (!tiep) break;
+      daDung.add(tiep);
+      chu = `${chu} ${tiep.chu.trim()}`;
+      dau = tiep;
+    }
+    if (chu !== n.chu.trim()) ghep.set(n, chu);
+  }
+  // giữ thứ tự gốc của các nhãn (thứ tự quyết định chủ đứng đầu khi có nhiều tên)
+  return ghep.size ? ds.filter((n) => !daDung.has(n)).map((n) => (ghep.has(n) ? { ...n, chu: ghep.get(n)! } : n)) : ds;
 }
 
 export interface ThuaBanDo {
@@ -375,6 +420,26 @@ export interface KetQuaDungThua {
 /** 1.3.6: ký hiệu loại đất (chữ in hoa 2–4 ký tự, có thể ghép "+"), vd. "CLN", "ODT+CLN". */
 export const RE_KY_HIEU_LOAI_DAT = /^[A-ZĐ]{2,4}(\+[A-ZĐ]{2,4})*$/u;
 
+type KhepRanh = { noi: ReturnType<typeof noiDauMut>; duongRanh: Geometry[]; vung: Polygon[]; dauTreo: Diem[] };
+const nhoKhep = new WeakMap<KetQuaDocDgn, Map<string, KhepRanh>>();
+function khepRanhThua(ban: KetQuaDocDgn, ch: CauHinhLop, duongRanhDiem: Diem[][]): KhepRanh {
+  const k = JSON.stringify([ch.ranhThua, ch.locRanhThua ?? null, ch.dungSaiNoi ?? 0, ban.phanTu.length, duongRanhDiem.length]);
+  let m = nhoKhep.get(ban);
+  if (!m) nhoKhep.set(ban, (m = new Map()));
+  const co = m.get(k);
+  if (co) return co;
+  const noi = noiDauMut(duongRanhDiem, ch.dungSaiNoi ?? 0);
+  const duongRanh = noi.duong.map(thanhDuong).filter((g): g is Geometry => !!g);
+  const vung = khepVung(duongRanh);
+  // Chỗ hở: đầu mút suýt chạm đường khác (0 < khoảng cách ≤ 0,5 m) — vẽ không bắt điểm. Không tính đầu mút tự do của nét đứng
+  // riêng (gạch nhãn phân số, ký hiệu điểm) hay nét vượt qua đường khác (tệp thật TD111: 466 đầu tự do, phần lớn là gạch nhãn).
+  const dauTreo = noiDauMut(noi.duong, 0.5).diemNoi.filter((d) => !noi.diemVuot.some((q) => Math.hypot(q.x - d.x, q.y - d.y) < 0.002));
+  const kq = { noi, duongRanh, vung, dauTreo };
+  if (m.size >= 4) m.clear(); // giữ ít kết quả: bản vẽ lớn tốn bộ nhớ
+  m.set(k, kq);
+  return kq;
+}
+
 export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH): KetQuaDungThua {
   const thuoc = (ds: number[], lop: number) => ds.includes(lop);
 
@@ -402,7 +467,7 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
         continue;
       }
       const laNhan = [ch.nhanThua, ch.soThua, ch.soTo, ch.chuSuDung, ch.loaiDat ?? [], ch.dienTich ?? []].some((ds) => thuoc(ds, pt.lop));
-      if (laNhan) nhan.push({ lop: pt.lop, chu: giaiMaNhan(pt), diem: pt.goc, stt: pt.stt, ...(pt.soToTep ? { soToTep: pt.soToTep } : {}) });
+      if (laNhan) nhan.push({ lop: pt.lop, chu: giaiMaNhan(pt), diem: pt.goc, stt: pt.stt, ...(pt.soToTep ? { soToTep: pt.soToTep } : {}), ...(thuoc(ch.chuSuDung, pt.lop) ? { cao: pt.chieuCao || pt.chieuCaoGhi || 0, xoay: pt.gocXoay } : {}) });
     }
   }
   const tuNut = (ds: NhanDoc[], t: TruongNut) => ds.filter((n) => n.truongNut === t && n.chu);
@@ -410,12 +475,9 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
   // Số tờ cán bộ nhập cho tệp: một giá trị cho cả bản vẽ thì dùng cho thửa không có nhãn mang số tờ
   const soToCacTep = new Set(phanTuGoc(ban).map((pt) => pt.soToTep).filter((x): x is string => !!x));
   const soToChung = soToCacTep.size === 1 ? [...soToCacTep][0]! : null;
-  const noi = noiDauMut(duongRanhDiem, ch.dungSaiNoi ?? 0);
-  const duongRanh = noi.duong.map(thanhDuong).filter((g): g is Geometry => !!g);
-  const vung = khepVung(duongRanh);
-  // Chỗ hở: đầu mút suýt chạm đường khác (0 < khoảng cách ≤ 0,5 m) — vẽ không bắt điểm. Không tính đầu mút tự do của nét đứng
-  // riêng (gạch nhãn phân số, ký hiệu điểm) hay nét vượt qua đường khác (tệp thật TD111: 466 đầu tự do, phần lớn là gạch nhãn).
-  const dauTreo = noiDauMut(noi.duong, 0.5).diemNoi.filter((d) => !noi.diemVuot.some((q) => Math.hypot(q.x - d.x, q.y - d.y) < 0.002));
+  // 1.3.13: nối đầu mút + khép vùng ranh thửa chỉ phụ thuộc lớp ranh thửa, lọc nét, dung sai nối — dùng lại giữa các lần dựng
+  // cùng bản vẽ (gợi ý cấu hình thử nhiều lớp chủ, ranh GPMB, nhãn; tệp tổng tuyến ~1.300 thửa mỗi lần ~1 s)
+  const { noi, duongRanh, vung, dauTreo } = khepRanhThua(ban, ch, duongRanhDiem);
   // 1.3.6: vùng nhỏ hơn ngưỡng vẫn giữ nếu có nút thuộc tính / nhãn số thửa (thửa nhỏ thật: 0,1–4,7 m² ở tệp trích đo thật)
   const neoThua = nhan.filter((n) => n.neoNut ? n.truongNut === "soThua" : thuoc(ch.soThua, n.lop) || thuoc(ch.nhanThua, n.lop)).map((n) => n.neoNut ?? n.diem);
   const coNeo = (p: Polygon) => {
@@ -573,11 +635,18 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
     // ghi ở khung tờ, không ghi trong thửa; chỉ khi tệp không có số tờ nhập tay mới nhận số tờ từ lớp chữ
     const soToTep = nhanTrong.find((n) => n.soToTep)?.soToTep ?? soToChung;
     const soTo = soToTep ?? motHoacCo(soToDoc, "THIEU_SO_TO", "NHIEU_SO_TO", co);
-    const chuRieng = [...nhanTrong.filter((n) => !n.truongNut && thuoc(ch.chuSuDung, n.lop)), ...tuNut(nhanTrong, "chuSuDung")];
+    // B4: tên tổ chức nhiều dòng — nhãn rời ghép theo vị trí; nút thuộc tính: dòng chủ thứ hai là phần viết tiếp của tên tổ chức
+    const chuNut = tuNut(nhanTrong, "chuSuDung");
+    let chu2Nut = tuNut(nhanTrong, "chuSuDung2");
+    if (chuNut.length === 1 && chu2Nut.length && (laTenToChuc(chuNut[0]!.chu) || laNoiTiep(chuNut[0]!.chu, chu2Nut[0]!.chu))) {
+      chuNut[0] = { ...chuNut[0]!, chu: [chuNut[0]!.chu, ...chu2Nut.map((n) => n.chu)].map((x) => x.trim()).join(" ") };
+      chu2Nut = [];
+    }
+    const chuRieng = [...ghepDongTen(nhanTrong.filter((n) => !n.truongNut && thuoc(ch.chuSuDung, n.lop))), ...chuNut];
     const chuDs = (chuRieng.length ? chuRieng : tenTrongNhan).map((n) => vietHoaDauTu(n.chu));
     const chuSuDung = motHoacCo(chuDs, "THIEU_CHU", "NHIEU_CHU", co);
     // người đồng sử dụng: dòng tên thứ hai của nút; không có nút thì các tên khác cùng thửa (vẫn giữ cờ "Nhiều chủ")
-    const chu2 = [...new Set([...tuNut(nhanTrong, "chuSuDung2").map((n) => vietHoaDauTu(n.chu)), ...(nutCh?.dong.chuSuDung2 === undefined ? chuDs : [])])].filter((x) => x !== chuSuDung);
+    const chu2 = [...new Set([...chu2Nut.map((n) => vietHoaDauTu(n.chu)), ...(nutCh?.dong.chuSuDung2 === undefined ? chuDs : [])])].filter((x) => x !== chuSuDung);
     const motGiaTri = (t: TruongNut) => [...new Set(tuNut(nhanTrong, t).map((n) => n.chu.trim()).filter(Boolean))].join("; ") || null;
 
     const tam = InteriorPointArea.getInteriorPoint(p);

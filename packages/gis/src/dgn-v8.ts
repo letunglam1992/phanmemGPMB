@@ -187,7 +187,7 @@ function docHinh(z: Uint8Array, dv: DataView, p: number, dai: number, coSo: Omit
     if (tuDau < 0 || soByte < 4) return { ...coSo, loai: "KHAC" }; // phần tử điều khiển (vd. "Pattern Control Element"), không phải nhãn
     const tamBit = z[tuDau + 1] === 0xfe && z[tuDau + 2] === 1;
     const noiDung = z.subarray(tamBit ? tuDau + 4 : tuDau + 2, Math.min(tuDau + soByte, p + dai));
-    const chu: PhanTuChu = { ...coSo, loai: "CHU", goc: dinh(152), byteChu: new Uint8Array(0), chieuCao: 0, gocXoay: nc.xoayDo, font: z[p + 105]! };
+    const chu: PhanTuChu = { ...coSo, loai: "CHU", goc: dinh(152), byteChu: new Uint8Array(0), chieuCao: 0, chieuCaoGhi: ((dv.getFloat64(p + 112, true) * nc.heSo) / 100) * nc.tyLe, gocXoay: nc.xoayDo, font: z[p + 105]! };
     if (tamBit) {
       const ket = noiDung.indexOf(0);
       chu.byteChu = noiDung.slice(0, ket >= 0 ? ket : noiDung.length);

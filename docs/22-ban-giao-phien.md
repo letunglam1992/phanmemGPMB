@@ -13,6 +13,19 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
 
+## 1g. Phiên 07/12/2026 (tiếp) — 1.3.13 (chưa phát hành)
+
+- Nạp lần đầu nhanh hơn: `khepRanhThua` (`packages/gis/src/thua.ts`) nhớ kết quả nối đầu mút + khép vùng ranh thửa theo
+  (lớp ranh thửa, lọc nét, dung sai nối) — gợi ý cấu hình Cò Nòi 11 → 3,2 s (Node), kết quả gợi ý trùng khớp bản cũ trên 2 tệp
+  thật; giao diện: nạp tệp → hộp nhận diện Cò Nòi 10,3 → 4,2 s, Hát Lót 6,3 → 3,0 s. Màn chờ theo bước (`BuocNap`, worker gửi
+  `{buoc}`), Hủy = `AbortController` → `terminate` worker; rời tab giữa chừng cũng dừng worker.
+- B4: `ghepDongTen`/`laTenToChuc` (QD-57); chữ Unicode V8 có `chieuCaoGhi` (đọc @112, chỉ dùng ghép dòng — `chieuCao` để 0 như cũ
+  để không đổi cách vẽ). 2 tệp thật: không thửa nào đổi chủ.
+- Gợi ý số tờ theo hồ sơ (`so-to-ho-so.ts`, QD-57). Hai tệp tổng tuyến thật không có khung tờ, chữ "Tờ số" → không đọc từ bản vẽ.
+- K-3: `napDonGia()`/`useDonGiaTheoBo()`; `donGiaTheoBo(khoa, san = donGiaDaNap())` — gọi đồng bộ mà chưa nạp thì báo lỗi rõ.
+- TĐ48 (6 vùng 2 nút, 18 mảnh) chưa làm: cần tệp TĐ48 thật (phiên này không có).
+- Kiểm thử: typecheck, `npm test` (core 89, gis 107, desktop 817), Playwright toàn bộ 129 đạt.
+
 ## 1f. Phiên 07/12/2026 (tiếp) — 1.3.12 (đã phát hành 07/12/2026, nhãn v1.3.12, gồm cả nội dung 1.3.11)
 
 - BĐ-24 màu nét ranh (PL 22), BĐ-25 gợi ý chia tờ tổng tuyến, BĐ-26 phiếu đối chiếu PL 21 (Word), BĐ-27 xuất/nhập mẫu cấu hình,
@@ -100,13 +113,13 @@ Kết quả kiểm thử cuối phiên: xem mục 1 (đã cập nhật số li�
      (Switch to another branch) → chọn `claude/token-saving-rules-summary-g9xh6e` → **Update** → xác nhận.
    - Sau đó: phiên mới clone đúng nhánh, có CLAUDE.md mới nhất; nút **Run workflow** mặc định chọn đúng nhánh.
      Không cần xóa nhánh cũ (giữ làm lịch sử); nhánh đã đổi tên hay xóa thì không ảnh hưởng bản đã phát hành.
-2. **K-3 phần còn lại**: khối chính (~2,17 MB) chủ yếu là dữ liệu chính sách nhúng (bảng đơn giá, danh mục) và React —
-   có thể tách dữ liệu ít dùng nếu cần mở nhanh hơn nữa. K-4 xong (1.3.10); tệp dài còn lại: `may_chu.rs`, `giao-dien.css`, `ung-dung.tsx`.
+2. **K-3 phần còn lại**: khối chính 1,68 MB (1.3.13) chủ yếu là mã các màn hình + React, decimal.js, pizzip — tách tiếp
+   theo màn (Văn bản, Nhập Excel) nếu cần. K-4 xong (1.3.10); tệp dài còn lại: `may_chu.rs`, `giao-dien.css`, `ung-dung.tsx`.
 3. **Cần người dùng cung cấp**: tệp Excel phương án thật của xã (K-5; bảng thứ hai trên cùng trang mới chỉ báo, chưa điền);
    tệp bản đồ để thử mở GeoJSON/DXF xuất ra bằng QGIS/MicroStation (chỉ đọc ở thư mục tạm); bảng quy đổi mã loại đất cũ (BĐ-5);
    2–3 tệp bản đồ thật đang nhận sai.
-4. **Bản đồ còn**: tên tổ chức xuống hai dòng (B4); TĐ48 thật còn 6 vùng chứa 2 nút + 18 mảnh (docs/08 §10); tim tuyến một bề
-   rộng cho cả tuyến (chưa đổi theo lý trình).
+4. **Bản đồ còn**: TĐ48 thật còn 6 vùng chứa 2 nút + 18 mảnh (docs/08 §10). (Tim tuyến: bề rộng theo đoạn lý trình
+   đã làm ở 1.3.12 — `ranhTuTimTuyenTheoDoan`.)
 5. **Đề xuất cho 1.4.0** (06/12/2026, chờ tác giả chọn): chuẩn bị Luật Đất đai sửa đổi 47/2026/QH16 (hiệu lực 01/7/2027 —
    nguyên văn, bảng so sánh, chọn bộ quy định theo ngày, khoản 4 Điều 110 chuyển tiếp, giá đất cũ đến 31/12/2027); theo dõi
    người sử dụng đất đã chết (XXI.1, 9, 10 Sổ tay); ràng buộc kê biên/thế chấp/tranh chấp/chưa sang tên chặn chi trả

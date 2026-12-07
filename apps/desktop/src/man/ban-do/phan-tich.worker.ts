@@ -14,7 +14,7 @@ export type ViecNen =
 self.onmessage = (e: MessageEvent<ViecNen>) => {
   try {
     const v = e.data;
-    if (v.loai === "NHIEU") postMessage({ ok: phanTichNhieu(v.ds, v.daChot, v.mau ?? [], v.goc, v.goiYSan) });
+    if (v.loai === "NHIEU") postMessage({ ok: phanTichNhieu(v.ds, v.daChot, v.mau ?? [], v.goc, v.goiYSan, (buoc) => postMessage({ buoc })) });
     else {
       const g = goiYCauHinh(v.ban, CAU_HINH_MAC_DINH, v.tenTep);
       postMessage({ ok: { ...dungLai(v.ban, g.cauHinh, true, g.ghiChu), khung: { soToGoiY: g.soToGoiY, dienTichGpmbGhi: g.dienTichGpmbGhi, lopThuaNgoai: g.lopThuaNgoai } } });

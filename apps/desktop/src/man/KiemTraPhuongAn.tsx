@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ONgay } from "../thanh-phan/ONgay";
 import { GOI_CO_SAN, GOI_MOI_NHAT, tenBoChinhSach } from "../goi-chinh-sach";
-import { BO_CHINH_SACH, DANH_MUC_XA, donGiaTheoBo, napBangGiaKiemTra, type BangGiaDat } from "../du-lieu";
+import { BO_CHINH_SACH, DANH_MUC_XA, napBangGiaKiemTra, useDonGiaTheoBo, type BangGiaDat } from "../du-lieu";
 import {
   TEN_LOAI_KIEM,
   TEN_MUC_DO,
@@ -66,11 +66,13 @@ export function KiemTraPhuongAn() {
   // 1.0.5: dạng bảng — dọc (mỗi khoản một dòng) hoặc ngang (mỗi hộ một dòng, khoản theo cột); tự nhận khi chưa chọn
   const [dang, setDang_] = useState<"" | "DOC" | "NGANG">("");
   const dangDung = dang || (trang && !nhanDienCot(trang.o) && nhanDienBangNgang(trang.o) ? "NGANG" : "DOC");
+  const donGia = useDonGiaTheoBo(bo); // 1.3.13: bảng đơn giá nạp khi cần
   const kq = useMemo(() => {
     if (!trang) return null;
     if (dangDung === "NGANG") return kiemTraBangNgang(trang);
-    return kiemTraBang(trang, { donGia: donGiaTheoBo(bo), bangGia, chinhSach: BO_CHINH_SACH[bo], xa: xa || undefined, ngayPheDuyet: ngayDuyet || undefined }, Object.keys(cotTay).length ? cotTay : undefined);
-  }, [trang, bangGia, xa, cotTay, bo, dangDung, ngayDuyet]);
+    if (!donGia) return null;
+    return kiemTraBang(trang, { donGia, bangGia, chinhSach: BO_CHINH_SACH[bo], xa: xa || undefined, ngayPheDuyet: ngayDuyet || undefined }, Object.keys(cotTay).length ? cotTay : undefined);
+  }, [trang, bangGia, xa, cotTay, bo, dangDung, ngayDuyet, donGia]);
 
   const napTep = async (f: File) => {
     setDangDoc(true);

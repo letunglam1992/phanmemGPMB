@@ -2,7 +2,9 @@ import { homNayIso } from "../trang-thai";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { VAN_BAN_CAN_CU } from "../van-ban-can-cu";
 import { GOI_MOI_NHAT, tenBoChinhSach } from "../goi-chinh-sach";
-import { BANG_GIA_GOI, BO_CHINH_SACH, DON_GIA_GOI, donGiaTheoBo, napBangGiaDatTheoBo, type BangGiaDat, type DongDonGia } from "../du-lieu";
+import { BANG_GIA_GOI, BO_CHINH_SACH, DON_GIA_GOI, napBangGiaDatTheoBo, useDonGiaTheoBo, type BangGiaDat, type DongDonGia } from "../du-lieu";
+
+const CHUA_NAP: DongDonGia[] = [];
 import { khongDau } from "../tim-kiem";
 import { tenLoaiDat } from "../van-ban/loai-dat";
 import { useUngDung } from "../ung-dung";
@@ -135,7 +137,7 @@ export function TraCuu({ timDau }: { timDau?: string } = {}) {
   // 1.0.10: tra theo bảng đơn giá, giá đất kèm gói chính sách ("" = bảng có sẵn trong phần mềm)
   const [bo, setBo] = useState("");
   const dsBoCoBang = [...new Set([...Object.keys(DON_GIA_GOI), ...Object.keys(BANG_GIA_GOI)])];
-  const DON_GIA = useMemo(() => donGiaTheoBo(bo || undefined), [bo]);
+  const DON_GIA = useDonGiaTheoBo(bo || undefined) ?? CHUA_NAP; // 1.3.13: nạp khi cần
   // Mở từ menu chuột phải với chữ đang chọn: chọn sẵn danh mục đơn giá có dòng khớp (QĐ 32 → PL VIII → PL V)
   const [tab, setTab] = useState<Tab>(() => {
     const tu = khongDau((timDau ?? "").trim()).split(/\s+/).filter(Boolean);

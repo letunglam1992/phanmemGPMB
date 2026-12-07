@@ -1,6 +1,6 @@
 import { CAU_HINH_CU, CAU_HINH_MAC_DINH, dienTichGpmbGhi, doiChieuPl21, docDgn, dungThua, ghepBanDo, goiYCauHinh, timThamChieu, type CauHinhLop, type GoiYCauHinh, type KetQuaDocDgn, type KetQuaDungThua } from "@gpmb/gis";
 import { type DuAn, type GoiYLuu, type MauNhanDang, type SoToGan, type ThuaXoa } from "../../mo-hinh";
-import { phanTichNen } from "./phan-tich-nen";
+import { phanTichNen, type TuyChonNen } from "./phan-tich-nen";
 import type { ThuaBanDo } from "@gpmb/gis";
 
 export interface DuLieuBanDo {
@@ -160,7 +160,7 @@ export function layDem(duAn: DuAn): DuLieuBanDo | null {
 export const khoaTepGhep = (duAnId: string, id: string) => `${duAnId}#${id}`;
 
 /** Đọc tệp chính và các tệp ghép (docs/08 §9.9) rồi dựng thửa trên bản vẽ đã ghép. */
-export async function napTatCa(kho: { docBanDo(id: string): Promise<Uint8Array | null> }, duAn: DuAn): Promise<DuLieuBanDo | null> {
+export async function napTatCa(kho: { docBanDo(id: string): Promise<Uint8Array | null> }, duAn: DuAn, tc?: TuyChonNen): Promise<DuLieuBanDo | null> {
   if (!duAn.banDo) return null;
   const bat = tepDangBat(duAn.banDo);
   const chinh = await kho.docBanDo(duAn.id);
@@ -175,14 +175,19 @@ export async function napTatCa(kho: { docBanDo(id: string): Promise<Uint8Array |
   // 1.3.6: dựng ở luồng nền (gợi ý cấu hình trên tệp lớn mất vài giây)
   // 1.3.12: cấu hình chưa chốt nhưng đã có gợi ý lưu cho đúng các tệp này → dựng thẳng, không nhận dạng lại
   const luu = !duAn.banDo.cauHinh && duAn.banDo.goiYLuu?.khoa === khoaTepBanDo(duAn.banDo) ? duAn.banDo.goiYLuu : undefined;
-  return apDieuChinh(await phanTichNen(ds, duAn.banDo.cauHinh, [], cauHinhGoc(duAn.banDo), luu), duAn.banDo);
+  return apDieuChinh(await phanTichNen(ds, duAn.banDo.cauHinh, [], cauHinhGoc(duAn.banDo), luu, tc), duAn.banDo);
 }
 
 /** Dựng thửa từ một hay nhiều tệp (tờ bản đồ) cùng hệ VN-2000. */
 /** 1.3.11 (BĐ-19): cấu hình gốc để gợi ý — PL 21 cho bản đồ nạp từ 1.3.11, mặc định cũ cho bản đồ nạp trước đó. */
 export const cauHinhGoc = (b: Pick<NonNullable<DuAn["banDo"]>, "chuanLop"> | null | undefined): CauHinhLop => (!b || b.chuanLop === "PL21" ? CAU_HINH_MAC_DINH : CAU_HINH_CU);
 
-export function phanTichNhieu(ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[], daChot?: CauHinhLop, mau: MauCauHinh[] = [], goc: CauHinhLop = CAU_HINH_MAC_DINH, goiYSan?: GoiYLuu): DuLieuBanDo {
+/** 1.3.13: bước đang làm khi đọc bản đồ — hiện ở màn chờ. */
+export type BuocNap = "DOC" | "NHAN_DANG" | "DUNG";
+export const TEN_BUOC_NAP: Record<BuocNap, string> = { DOC: "Đọc tệp bản vẽ", NHAN_DANG: "Nhận dạng lớp (Phụ lục 21, mẫu đơn vị)", DUNG: "Dựng thửa, vùng thu hồi" };
+
+export function phanTichNhieu(ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[], daChot?: CauHinhLop, mau: MauCauHinh[] = [], goc: CauHinhLop = CAU_HINH_MAC_DINH, goiYSan?: GoiYLuu, baoBuoc: (b: BuocNap) => void = () => {}): DuLieuBanDo {
+  baoBuoc("DOC");
   const doc = ds.map((x) => {
     const ban = docDgn(x.bytes);
     // 0.9.27: số tờ cán bộ nhập cho tệp — dùng cho thửa bản đồ không ghi số tờ (dungThua)
@@ -191,7 +196,9 @@ export function phanTichNhieu(ds: { khoa?: string; ten: string; bytes: Uint8Arra
   });
   const tep = ds.map((x, i) => thongTinTep(x.khoa ?? "", x.ten, x.bytes, doc[i]!.ban));
   const ban = doc.length === 1 ? doc[0]!.ban : ghepBanDo(doc);
+  if (!daChot && goiYSan) baoBuoc("DUNG");
   if (!daChot && goiYSan) return { ...dungLai(ban, goiYSan.cauHinh, true, goiYSan.ghiChu), tep, ...(goiYSan.khung ? { khung: goiYSan.khung } : {}) };
+  if (!daChot) baoBuoc("NHAN_DANG");
   const goiY = daChot ? null : goiYCauHinh(ban, goc, ds[0]?.ten ?? "");
   // 1.3.6: mẫu cấu hình của đơn vị — dùng mẫu cho nhiều thửa đủ số thửa hơn gợi ý tự động (cán bộ vẫn xem, chốt)
   let theoMau: MauCauHinh | undefined;
@@ -208,6 +215,7 @@ export function phanTichNhieu(ds: { khoa?: string; ten: string; bytes: Uint8Arra
   const khop = daChot ? undefined : (theoMau ?? mauKhop(ch, [...mau, ...MAU_CO_SAN]));
   const mk = khop ? { mauKhop: { ten: khop.ten, ...(khop.donVi ? { donVi: khop.donVi } : {}), lech: khop.lechDaXacNhan ?? [] } } : {};
   const khung = goiY ? { soToGoiY: goiY.soToGoiY, dienTichGpmbGhi: goiY.dienTichGpmbGhi, lopThuaNgoai: theoMau ? null : goiY.lopThuaNgoai, ...(theoMau ? { theoMau: theoMau.ten } : {}), ...mk } : { dienTichGpmbGhi: dienTichGpmbGhi(ban) };
+  baoBuoc("DUNG");
   return { ...dungLai(ban, ch, !daChot, ghiChu), tep, khung };
 }
 

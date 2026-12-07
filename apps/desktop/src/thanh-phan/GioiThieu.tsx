@@ -5,10 +5,9 @@ import type { KetQuaKiemTra } from "../cap-nhat";
 import { taiXuong } from "../tai-xuong";
 import { taoBieuMauThu } from "../bieu-mau-thu";
 import { TheGiayPhep } from "./GiayPhep";
-import thayDoiMd from "../../../../docs/nhung-thay-doi.md?raw";
 import { tachThayDoi } from "../nhung-thay-doi";
 import { DsThayDoi } from "./NhungThayDoi";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useUngDung } from "../ung-dung";
 import { docCheDo, laKhoMang } from "../kho-mang";
 import { docLoi, taoTepNhatKy, xoaLoi } from "../nhat-ky-loi";
@@ -46,6 +45,19 @@ function TheNhatKyLoi() {
 }
 
 /** Giới thiệu phần mềm, phiên bản, bản quyền, liên hệ. */
+/** 1.3.13 (K-3): nội dung docs/nhung-thay-doi.md (~30 KB) nạp khi mở hộp Giới thiệu, không nằm trong khối chính. */
+function ThayDoiGanDay() {
+  const [md, setMd] = useState<string | null>(null);
+  useEffect(() => {
+    let huy = false;
+    void import("../../../../docs/nhung-thay-doi.md?raw").then((m) => !huy && setMd(m.default));
+    return () => {
+      huy = true;
+    };
+  }, []);
+  return md === null ? <div className="mo chu-nho">Đang nạp…</div> : <DsThayDoi muc={(tachThayDoi(md) ?? []).slice(0, 5)} />;
+}
+
 export function HopGioiThieu({ dong, kqCapNhat }: { dong: () => void; kqCapNhat?: KetQuaKiemTra | null }) {
   return (
     <HopThoai tieuDe="Giới thiệu, bản quyền" rong={620} dong={dong} chan={<>
@@ -74,7 +86,7 @@ export function HopGioiThieu({ dong, kqCapNhat }: { dong: () => void; kqCapNhat?
       <TheNhatKyLoi />
       <details className="mt-8">
         <summary className="chu-nho">Những thay đổi của các phiên bản gần đây</summary>
-        <DsThayDoi muc={(tachThayDoi(thayDoiMd) ?? []).slice(0, 5)} />
+        <ThayDoiGanDay />
       </details>
       <p className="chu-nho mb-0">
         <b>© {BAN_QUYEN.nam} {BAN_QUYEN.tacGia}. All rights reserved.</b>
