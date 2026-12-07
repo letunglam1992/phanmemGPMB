@@ -68,6 +68,10 @@ liệu mà không chỉ ra chỗ sai.
 | BĐ-12 | **Xuất thửa thu hồi ra DXF / GeoJSON** kèm thuộc tính (mã hồ sơ, DT thu hồi, hiện trạng) qua `taiXuong` | Trả lại đơn vị đo đạc, chồng lên QGIS / MicroStation — hiện chỉ xuất PDF | Nhỏ **1.3.7: đã làm** (docs/09) |
 | BĐ-13 | **Sơ đồ thửa từng hộ** (hình thửa, phần thu hồi, cạnh, diện tích) chèn vào biên bản kiểm đếm, phương án của hộ — ghi rõ "sơ đồ minh họa, không phải trích lục" | Hộ dân dễ đối chiếu khi niêm yết | Vừa **1.3.7: đã làm** (docs/09) |
 | BĐ-14 | **Bộ tệp kiểm thử bản đồ khó** | Đưa các ca B1–B6 thành kiểm thử cố định trong `packages/gis/test` (tệp giả) | Không tái phát khi sửa | Nhỏ **Đã có**: B1 dò lớp tổng quát, B2 ranh hở 2 cm, B3 nút lệch ngoài thửa, B4 chủ thứ hai, B5 loại đất lạ, B6 ranh tuyến hai nét — `packages/gis/test/nhan-dien-1-3-6.test.ts` (1.3.6); B9 màu/kiểu nét — `loc-net.test.ts` (1.3.7). Chưa có: tên tổ chức xuống hai dòng (B4), bảng quy đổi mã loại đất cũ (B5) |
+| BĐ-15 | **Lớp chủ sử dụng khác mặc định** | Lớp chủ mặc định trống → dò lớp có ≥ 60% họ tên nằm trong thửa (bản đồ tổng tuyến: lớp 16) | Không phải chọn lớp chủ tay | Nhỏ **1.3.11: đã làm** (docs/08 §11, QD-54) |
+| BĐ-16 | **Nhãn đặt ngoài thửa** | Gán bộ nhãn cho vùng chưa nhãn khi DT ghi khớp (±2%) đúng một vùng trong 20 m; cờ "Nhãn ngoài thửa (gán theo diện tích khớp)" | +232 / +275 thửa có số thửa trên 2 tệp tổng tuyến thật | Vừa **1.3.11: đã làm** |
+| BĐ-17 | **Số thửa lặp — gán số tờ theo đoạn** | Cảnh báo khi nạp; quét khung thửa của một tờ → "Gán số tờ" (`banDo.soToGan`) | Tổng tuyến ghép nhiều tờ, không ghi số tờ | Vừa **1.3.11: đã làm** — chưa tự nhận ranh giới tờ |
+| BĐ-18 | **Ranh GPMB nét hở trên lớp khác 30** | Ranh GPMB mặc định trống → lớp nét tự khép ≥ 3 vùng, ≥ 60% trong thửa | Tệp tổng tuyến thật: lớp 14, 95 vùng | Nhỏ **1.3.11: đã làm** |
 
 Cần người dùng cung cấp để làm tốt: 2–3 tệp bản đồ thật đang gặp khó (đặt ngoài kho, kiểm qua `GPMB_DGN_MAU`), nói rõ thửa
 nào nhận sai — vì các ca trên là suy từ lỗi vẽ phổ biến, chưa chắc trùng hết với tệp đang vướng.

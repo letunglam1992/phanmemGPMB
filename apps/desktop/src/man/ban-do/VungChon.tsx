@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { D, dinhDang } from "@gpmb/core";
-import type { DienTichThuHoi, ThuaBanDo } from "@gpmb/gis";
+import { soThuaLap, type DienTichThuHoi, type ThuaBanDo } from "@gpmb/gis";
 import { useUngDung } from "../../ung-dung";
 import type { DuAn, Ho } from "../../mo-hinh";
 import { tinhHo } from "../../tinh-ho";
@@ -23,6 +23,8 @@ export function TheVungChon(p: {
   boChon: () => void;
   /** Xóa các thửa đang chọn khỏi bản đồ */
   xoa?: (ds: ThuaBanDo[]) => void;
+  /** 1.3.11 (BĐ-17): gán số tờ cho các thửa đang chọn */
+  ganSoTo?: (ds: ThuaBanDo[], soTo: string) => void;
   thuHoi: Map<string, DienTichThuHoi>;
   khoaThua: (t: ThuaBanDo) => string;
   daLienKet: Map<string, Ho>;
@@ -31,6 +33,8 @@ export function TheVungChon(p: {
   const { chinhSach, quyen, di } = useUngDung();
   const [hop, setHop] = useState<"TAO" | "DOT" | "PC" | null>(null);
   const ds = p.dl.kq.thua.filter((t) => p.chon.has(p.khoaThua(t)));
+  const [soTo, setSoTo] = useState("");
+  const lap = soThuaLap(ds);
   const hos = [...new Map(ds.map((t) => p.daLienKet.get(t.ma)).filter((h): h is Ho => !!h).map((h) => [h.id, h])).values()];
   const chuaHoSo = ds.filter((t) => !p.daLienKet.has(t.ma));
   const tongTien = useMemo(() => hos.reduce((s, h) => s.plus(tinhHo(chinhSach(p.duAn), p.duAn, h).tong.tongLamTron), D(0)), [hos.map((h) => h.id).join("|"), p.duAn, chinhSach]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -63,6 +67,18 @@ export function TheVungChon(p: {
         </div>
         <div>Tổng tiền (tạm tính, {hos.length} hồ sơ): <b>{dinhDang(tongTien, 0)}</b> đ</div>
         {hos.length > 0 && <PhanBoTrangThai dem={dem} tong={ds.length - chuaHoSo.length} donVi="thửa" />}
+        {p.ganSoTo && (
+          <div className="nhom-nut">
+            <label>
+              Số tờ của các thửa này{" "}
+              <input style={{ width: 80 }} value={soTo} onChange={(e) => setSoTo(e.target.value)} aria-label="Số tờ gán cho thửa đang chọn" />
+            </label>
+            <button className="nut nut-nho" disabled={!soTo.trim()} title="Bản đồ tổng tuyến ghép nhiều tờ, không ghi số tờ: quét khung các thửa của một tờ rồi gán số tờ" onClick={() => p.ganSoTo!(ds, soTo)}>
+              Gán số tờ
+            </button>
+            {lap.length > 0 && <span className="nhan nhan-vang" title={`Số thửa lặp: ${lap.slice(0, 10).join(", ")}${lap.length > 10 ? "…" : ""}`}>{lap.length} số thửa lặp trong vùng chọn — có thể gồm nhiều tờ</span>}
+          </div>
+        )}
         <div className="nhom-nut">
           {p.xoa && <button className="nut nut-nho nut-nguy" title="Bỏ các thửa đang chọn khỏi bản đồ của phần mềm — tệp DGN giữ nguyên, khôi phục được" onClick={() => p.xoa!(ds)}>Xóa {ds.length} thửa khỏi bản đồ…</button>}
           {chuaHoSo.length > 0 && <button className="nut nut-nho" disabled={!sua} onClick={() => setHop("TAO")}>Tạo hồ sơ ({chuaHoSo.length} thửa)…</button>}

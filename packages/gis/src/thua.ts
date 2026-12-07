@@ -110,7 +110,9 @@ export type CoThua =
   /** 1.3.6: chữ ở vị trí loại đất không phải ký hiệu loại đất (vd. "Mương", "2L") — giữ nguyên để cán bộ đối chiếu. */
   | "LOAI_DAT_LA"
   /** 1.3.6: nút / nhãn nằm ngoài mọi thửa, gán cho thửa gần nhất chưa có nhãn — cán bộ xác nhận. */
-  | "GAN_THEO_KHOANG_CACH";
+  | "GAN_THEO_KHOANG_CACH"
+  /** BĐ-16: bộ nhãn (số thửa / diện tích) đặt ngoài thửa, gán cho thửa chưa có nhãn có diện tích khớp — cán bộ xác nhận. */
+  | "NHAN_NGOAI_THUA";
 
 export interface NhanDoc {
   lop: number;
@@ -437,11 +439,15 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
     }
   }
 
+  const ganDt = ganNhanTheoDienTich(giuLai, nhanCua, nhan.filter((n) => !daGan.has(n.stt)), ch);
+  ganDt.daGan.forEach((s) => daGan.add(s));
+
   const thua: ThuaBanDo[] = giuLai.map((p, i) => {
     const vong = vongCua(p);
     const nhanTrong = nhanCua[i]!;
     const dtHinhHoc = p.getArea();
     const co: CoThua[] = ganKc.has(i) ? ["GAN_THEO_KHOANG_CACH"] : [];
+    if (ganDt.thua.has(i)) co.push("NHAN_NGOAI_THUA");
 
     // Nhãn thửa: dạng gộp "LOẠI SỐ/DT" hoặc tách rời (loại, số, diện tích là 3 nhãn riêng)
     const gop: { loai: string; so: string; dt: number; n: NhanDoc }[] = [];
@@ -605,6 +611,98 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
     thongKe: { soDuongRanh: duongRanh.length, soVungTruocLoc: vung.length, soVungBiLoai: vung.length - giuLai.length, soVungNhoGiuLai: soNhoGiu, soNoi: noi.soNoi },
     dauTreo,
   };
+}
+
+/**
+ * BĐ-16 (1.3.11) — Bộ nhãn (số thửa / diện tích, kèm loại đất) đặt ngoài thửa của nó: thường gặp ở bản đồ tổng tuyến, thửa hẹp
+ * nằm trong phạm vi GPMB nên nhãn đặt sang thửa bên cạnh hoặc ra ngoài. Chỉ gán khi diện tích ghi KHÔNG khớp vùng đang chứa nhãn
+ * nhưng khớp (±2%, tối thiểu 0,5 m²) đúng MỘT vùng chưa có nhãn khớp trong bán kính 20 m, và vùng đó chỉ nhận một bộ nhãn.
+ * Nhãn không có diện tích hoặc không có số thửa đi cặp (vd. kích thước cạnh) không gán. Thửa được gán mang cờ NHAN_NGOAI_THUA.
+ */
+function ganNhanTheoDienTich(vung: Polygon[], nhanCua: NhanDoc[][], ngoai: NhanDoc[], ch: CauHinhLop): { thua: Set<number>; daGan: Set<number> } {
+  const kq = { thua: new Set<number>(), daGan: new Set<number>() };
+  const BAN_KINH = 20;
+  const lopDt = ch.dienTich ?? [];
+  const lopNhan = (n: NhanDoc) => !n.truongNut && [ch.nhanThua, ch.soThua, lopDt, ch.loaiDat ?? []].some((ds) => ds.includes(n.lop));
+  const giaTriDt = (n: NhanDoc): number | null => {
+    const s = n.chu.trim();
+    if (n.truongNut === "dienTich") return RE_DT.test(s) || RE_DT_VN.test(s) || RE_SO.test(s) ? soThuc(s) : null;
+    if (!lopNhan(n)) return null;
+    const m = RE_GOP.exec(s);
+    if (m) return soThuc(m[3]!);
+    if (RE_DT.test(s) || RE_DT_VN.test(s)) return soThuc(s);
+    return lopDt.includes(n.lop) && !ch.soThua.includes(n.lop) && RE_SO.test(s) ? soThuc(s) : null;
+  };
+  const khop = (dt: number, s: number) => Math.abs(dt - s) <= Math.max(0.5, dt * 0.02);
+  const dienTich = vung.map((p) => p.getArea());
+  const daKhop = nhanCua.map((ds, i) => ds.some((n) => {
+    const v = giaTriDt(n);
+    return v !== null && khop(v, dienTich[i]!);
+  }));
+  type Muc = { n: NhanDoc; tu: number; dt: number | null };
+  const nguon: Muc[] = [...ngoai.map((n) => ({ n, tu: -1 })), ...nhanCua.flatMap((ds, i) => ds.map((n) => ({ n, tu: i })))]
+    .filter((x) => lopNhan(x.n))
+    .map((x) => ({ ...x, dt: giaTriDt(x.n) }));
+  const kc = (a: Diem, b: Diem) => Math.hypot(a.x - b.x, a.y - b.y);
+  const coDt = nguon.filter((x) => x.dt !== null);
+  const so = nguon.filter((x) => x.dt === null && RE_SO.test(x.n.chu.trim()));
+  const loai = nguon.filter((x) => x.dt === null && RE_LOAI.test(x.n.chu.trim()));
+  const ganNhat = (ds: Muc[], x: Muc, r: number) =>
+    ds.reduce<Muc | null>((a, b) => {
+      if (b.tu !== x.tu) return a;
+      const k = kc(b.n.diem, x.n.diem);
+      return k <= r && (!a || k < kc(a.n.diem, x.n.diem)) ? b : a;
+    }, null);
+  const de: { bo: Muc[]; dich: number }[] = [];
+  const soLan = new Map<number, number>();
+  for (const x of coDt) {
+    if (x.tu >= 0 && khop(x.dt!, dienTich[x.tu]!)) continue;
+    const bo = [x];
+    if (!RE_GOP.test(x.n.chu.trim())) {
+      // bộ nhãn phải có số thửa đi cặp với diện tích (gần nhau, chọn lẫn nhau) — loại chữ kích thước cạnh, ghi chú số
+      const s = ganNhat(so, x, 5);
+      if (!s || ganNhat(coDt, s, 5) !== x) continue;
+      bo.push(s);
+      const l = ganNhat(loai, x, 5);
+      if (l) bo.push(l);
+    }
+    const d = x.n.diem;
+    const pt = gf.createPoint(new Coordinate(d.x, d.y));
+    const ung: number[] = [];
+    vung.forEach((p, j) => {
+      if (j === x.tu || daKhop[j] || !khop(x.dt!, dienTich[j]!)) return;
+      const e = p.getEnvelopeInternal();
+      if (d.x < e.getMinX() - BAN_KINH || d.x > e.getMaxX() + BAN_KINH || d.y < e.getMinY() - BAN_KINH || d.y > e.getMaxY() + BAN_KINH) return;
+      if (DistanceOp.distance(p, pt) <= BAN_KINH) ung.push(j);
+    });
+    if (ung.length !== 1) continue;
+    de.push({ bo, dich: ung[0]! });
+    soLan.set(ung[0]!, (soLan.get(ung[0]!) ?? 0) + 1);
+  }
+  for (const { bo, dich } of de) {
+    if (soLan.get(dich) !== 1) continue;
+    for (const { n, tu } of bo) {
+      if (kq.daGan.has(n.stt)) continue;
+      if (tu >= 0) {
+        const k = nhanCua[tu]!.indexOf(n);
+        if (k >= 0) nhanCua[tu]!.splice(k, 1);
+      }
+      nhanCua[dich]!.push(n);
+      kq.daGan.add(n.stt);
+    }
+    kq.thua.add(dich);
+  }
+  return kq;
+}
+
+/**
+ * BĐ-17 (1.3.11) — Số thửa lặp lại trong cùng một tờ (hoặc thửa chưa có số tờ): bản đồ tổng tuyến ghép nhiều tờ mà không ghi số tờ.
+ * Trả các số thửa xuất hiện từ hai lần trở lên, nhiều lần nhất trước.
+ */
+export function soThuaLap(thua: Pick<ThuaBanDo, "soTo" | "soThua">[]): string[] {
+  const dem = new Map<string, number>();
+  for (const t of thua) if (t.soThua) dem.set(`${t.soTo ?? ""}|${t.soThua}`, (dem.get(`${t.soTo ?? ""}|${t.soThua}`) ?? 0) + 1);
+  return [...dem].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([k]) => k.split("|")[1]!);
 }
 
 const dai = (d: Diem[]) => d.reduce((a, p, i) => (i ? a + Math.hypot(p.x - d[i - 1]!.x, p.y - d[i - 1]!.y) : 0), 0);

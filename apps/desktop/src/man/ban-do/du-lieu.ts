@@ -1,5 +1,5 @@
 import { CAU_HINH_MAC_DINH, dienTichGpmbGhi, docDgn, dungThua, ghepBanDo, goiYCauHinh, timThamChieu, type CauHinhLop, type GoiYCauHinh, type KetQuaDocDgn, type KetQuaDungThua } from "@gpmb/gis";
-import { type DuAn, type ThuaXoa } from "../../mo-hinh";
+import { type DuAn, type SoToGan, type ThuaXoa } from "../../mo-hinh";
 import { phanTichNen } from "./phan-tich-nen";
 import type { ThuaBanDo } from "@gpmb/gis";
 
@@ -64,7 +64,7 @@ function thongTinTep(khoa: string, ten: string, bytes: Uint8Array, ban: KetQuaDo
 export const boNho = new Map<string, { ngayNhap: string; d: DuLieuBanDo }>();
 
 /** Khóa lần nạp: tệp chính + các tệp ghép và trạng thái bật/tắt từng tờ (thêm/bỏ/bật/tắt thì dựng lại). */
-export const khoaNapBanDo = (b: NonNullable<DuAn["banDo"]>) => [b.ngayNhap + (b.anTepChinh ? "~" : "") + (b.soTo ? `@${b.soTo}` : ""), ...(b.tepGhep ?? []).map((t) => t.id + (t.an ? "~" : "") + (t.soTo ? `@${t.soTo}` : "")), ...(b.thuaXoa?.length ? [`x:${b.thuaXoa.map((t) => t.ma).join(",")}`] : [])].join("|");
+export const khoaNapBanDo = (b: NonNullable<DuAn["banDo"]>) => [b.ngayNhap + (b.anTepChinh ? "~" : "") + (b.soTo ? `@${b.soTo}` : ""), ...(b.tepGhep ?? []).map((t) => t.id + (t.an ? "~" : "") + (t.soTo ? `@${t.soTo}` : "")), ...(b.thuaXoa?.length ? [`x:${b.thuaXoa.map((t) => t.ma).join(",")}`] : []), ...(b.soToGan?.length ? [`g:${b.soToGan.map((t) => t.soTo).join(",")}`] : [])].join("|");
 
 /** Thửa bản đồ trùng một thửa đã xóa: cùng mã (hoặc cùng số tờ, số thửa) và tâm nhãn lệch < 1 m. */
 export const laThuaXoa = (t: ThuaBanDo, x: ThuaXoa) => Math.hypot(t.tamNhan.x - x.tam.x, t.tamNhan.y - x.tam.y) < 1 && (t.ma === x.ma || (!!x.soTo && !!x.soThua && t.soTo === x.soTo && t.soThua === x.soThua));
@@ -74,6 +74,20 @@ export function locThuaXoa(d: DuLieuBanDo, ds: ThuaXoa[] | undefined): DuLieuBan
   if (!ds?.length) return d;
   return { ...d, kq: { ...d.kq, thua: d.kq.thua.filter((t) => !ds.some((x) => laThuaXoa(t, x))) } };
 }
+
+/** 1.3.11 (BĐ-17): áp số tờ cán bộ gán theo đoạn (quét khung) — thửa trùng số thửa, tâm nhãn lệch < 1 m. */
+export function apSoToGan(d: DuLieuBanDo, ds: SoToGan[] | undefined): DuLieuBanDo {
+  if (!ds?.length) return d;
+  const thua = d.kq.thua.map((t) => {
+    const g = ds.find((x) => x.soThua === t.soThua && Math.hypot(t.tamNhan.x - x.tam.x, t.tamNhan.y - x.tam.y) < 1);
+    if (!g || g.soTo === t.soTo) return t;
+    return { ...t, soTo: g.soTo, soToNhapTay: true, ma: t.soThua ? `T${g.soTo}-${t.soThua}` : t.ma, co: t.co.filter((c) => c !== "THIEU_SO_TO" && c !== "NHIEU_SO_TO") };
+  });
+  return { ...d, kq: { ...d.kq, thua } };
+}
+
+/** Dữ liệu dựng từ tệp + điều chỉnh của cán bộ (thửa đã xóa, số tờ gán theo đoạn). */
+export const apDieuChinh = (d: DuLieuBanDo, b: NonNullable<DuAn["banDo"]>) => locThuaXoa(apSoToGan(d, b.soToGan), b.thuaXoa);
 
 /** Có ít nhất một tờ đang bật — tắt hết thì vẫn dựng tệp chính. */
 export const tepDangBat = (b: NonNullable<DuAn["banDo"]>) => ({ chinh: !b.anTepChinh || !(b.tepGhep ?? []).some((t) => !t.an), ghep: (b.tepGhep ?? []).filter((t) => !t.an) });
@@ -100,7 +114,7 @@ export async function napTatCa(kho: { docBanDo(id: string): Promise<Uint8Array |
   }
   if (!ds.length) ds.push({ khoa: "", ten: duAn.banDo.tenTep, bytes: chinh, soTo });
   // 1.3.6: dựng ở luồng nền (gợi ý cấu hình trên tệp lớn mất vài giây)
-  return locThuaXoa(await phanTichNen(ds, duAn.banDo.cauHinh), duAn.banDo.thuaXoa);
+  return apDieuChinh(await phanTichNen(ds, duAn.banDo.cauHinh), duAn.banDo);
 }
 
 /** Dựng thửa từ một hay nhiều tệp (tờ bản đồ) cùng hệ VN-2000. */
@@ -168,6 +182,7 @@ export const TEN_CO: Record<string, string> = {
   THIEU_CHU: "Thiếu chủ",
   LOAI_DAT_LA: "Loại đất lạ",
   GAN_THEO_KHOANG_CACH: "Nút ngoài thửa (gán gần nhất)",
+  NHAN_NGOAI_THUA: "Nhãn ngoài thửa (gán theo diện tích khớp)",
 };
 
 /** Đọc tệp và dựng thửa; không có cấu hình đã chốt thì dùng cấu hình gợi ý từ cấu trúc tệp. */

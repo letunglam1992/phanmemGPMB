@@ -11,7 +11,7 @@ import { THU_TU_TRANG_THAI, TT_GPMB, homNayIso, trangThaiHo, type TrangThaiGpmb 
 import { dxfThuHoi, geoJsonThuHoi, locThuHoi, type ThuaXuat } from "./ban-do/xuat-thu-hoi";
 import { PhanBoTrangThai } from "../thanh-phan/BieuDo";
 import { Chon } from "../thanh-phan/Chon";
-import { type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_CO, dungLai, khoaNapBanDo, khoaTepGhep, napTatCa, thamChieuThieu, locThuaXoa } from "./ban-do/du-lieu";
+import { type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_CO, dungLai, khoaNapBanDo, khoaTepGhep, napTatCa, thamChieuThieu, locThuaXoa, apDieuChinh, apSoToGan } from "./ban-do/du-lieu";
 import { phanTichNen } from "./ban-do/phan-tich-nen";
 import { HopNhanDien, type KetQuaNhanDien } from "./ban-do/NhanDien";
 import { RaLoiNhanDien } from "./ban-do/RaLoi";
@@ -208,6 +208,21 @@ export function BanDo({ duAnId }: { duAnId: string }) {
     await luuDuAn({ ...duAn, banDo });
     bao(`Đã xóa ${ds.length} thửa khỏi bản đồ`);
   };
+  // 1.3.11 (BĐ-17): gán số tờ cho các thửa quét khung (bản đồ tổng tuyến ghép nhiều tờ, không ghi số tờ)
+  const ganSoTo = async (ds: ThuaBanDo[], soTo: string) => {
+    const v = soTo.trim();
+    if (!dl || !duAn?.banDo || !ds.length || !v) return;
+    if (!quyen("SUA_HO_SO")) return bao("Tài khoản không có quyền sửa bản đồ", "loi");
+    const gan = ds.filter((t) => daLienKet.has(t.ma));
+    if (gan.length && !confirm(`${gan.length} thửa đang gắn hồ sơ hộ — đổi số tờ làm đổi mã thửa bản đồ, các hồ sơ này sẽ mất liên kết vị trí (cần gắn lại). Tiếp tục?`)) return;
+    const moi = [...(duAn.banDo.soToGan ?? []).filter((x) => !ds.some((t) => t.soThua === x.soThua && Math.hypot(t.tamNhan.x - x.tam.x, t.tamNhan.y - x.tam.y) < 1)), ...ds.map((t) => ({ tam: t.tamNhan, soThua: t.soThua, soTo: v }))];
+    const banDo = { ...duAn.banDo, soToGan: moi };
+    boNho.set(duAnId, { ngayNhap: khoaNapBanDo(banDo), d: apSoToGan(dl, moi) });
+    setChon(null);
+    setQuet(new Set());
+    await luuDuAn({ ...duAn, banDo });
+    bao(`Đã gán số tờ ${v} cho ${ds.length} thửa`);
+  };
   const khoiPhucThua = async (giu: (x: import("../mo-hinh").ThuaXoa) => boolean) => {
     if (!duAn?.banDo) return;
     boNho.delete(duAnId); // dựng lại từ tệp để có lại thửa
@@ -331,7 +346,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
       bao("Đã quay về cấu hình gợi ý — đang dựng lại thửa");
       return;
     }
-    const d = locThuaXoa({ ...dungLai(dl.ban, ch, false, []), tep: dl.tep, khung: dl.khung }, duAn.banDo.thuaXoa);
+    const d = apDieuChinh({ ...dungLai(dl.ban, ch, false, []), tep: dl.tep, khung: dl.khung }, duAn.banDo);
     boNho.set(duAnId, { ngayNhap: khoaNapBanDo(duAn.banDo), d });
     veLai();
     setChon(null);
@@ -476,7 +491,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
             luuDo={quyen("SUA_HO_SO") ? (loai, diem, giaTri) => void luuBanDoDa({ ketQuaDo: [...lopPhu.ketQuaDo, taoKetQuaDo(lopPhu.ketQuaDo, loai, diem, giaTri, nguoiDung)] }) : undefined} />
           <div className="ben-phai">
             <div className="nhom-nut"><TimThua dl={dl} daLienKet={daLienKet} chon={(t) => { setChon(t); setPhongToi({ vong: t.vong, n: Date.now() }); }} /></div>
-            {quet.size > 0 && <TheVungChon xoa={quyen("SUA_HO_SO") ? (ds) => void xoaThua(ds) : undefined} duAn={duAn} dl={dl} chon={quet} boChon={() => setQuet(new Set())} thuHoi={thuHoi} khoaThua={khoaThua} daLienKet={daLienKet} ttThua={ttThua} />}
+            {quet.size > 0 && <TheVungChon xoa={quyen("SUA_HO_SO") ? (ds) => void xoaThua(ds) : undefined} ganSoTo={quyen("SUA_HO_SO") ? (ds, v) => void ganSoTo(ds, v) : undefined} duAn={duAn} dl={dl} chon={quet} boChon={() => setQuet(new Set())} thuHoi={thuHoi} khoaThua={khoaThua} daLienKet={daLienKet} ttThua={ttThua} />}
             {(duAn.banDo?.thuaXoa?.length ?? 0) > 0 && <TheThuaXoa ds={duAn.banDo!.thuaXoa!} sua={quyen("SUA_HO_SO")} khoiPhuc={(id) => void khoiPhucThua(id === null ? () => false : (x) => x.ma + x.ngay !== id)} />}
             {quyen("SUA_HO_SO") && (
               <div className="the co-dinh" aria-label="Tim tuyến">

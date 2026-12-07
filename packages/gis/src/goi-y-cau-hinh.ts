@@ -5,7 +5,7 @@
 import type { Diem, KetQuaDocDgn, PhanTuChu } from "./dgn.js";
 import { phanTuGoc } from "./dgn.js";
 import { dienTichGpmbGhi, goiYSoTo, lopKhopDienTich, lopThuaNgoaiPhamVi, type DienTichGhi } from "./khung-to.js";
-import { CAU_HINH_MAC_DINH, diemTrongThua, dungThua, giaiMaNhan, loaiHienTrangBanDo, type CauHinhLop, type CauHinhNut, type TruongNut } from "./thua.js";
+import { CAU_HINH_MAC_DINH, diemTrongThua, dungThua, soThuaLap, giaiMaNhan, loaiHienTrangBanDo, type CauHinhLop, type CauHinhNut, type TruongNut } from "./thua.js";
 
 export interface ThongKeLop {
   lop: number;
@@ -264,18 +264,27 @@ export function goiYCauHinh(ban: KetQuaDocDgn, goc: CauHinhLop = CAU_HINH_MAC_DI
       }
     }
   }
-  // 1.3.5: nhãn kép không có chủ — tìm lớp tên chủ sử dụng đứng riêng trong thửa (sau khi đã ghép lớp ranh thửa)
-  if (nhanKep && !cauHinh.chuSuDung.length) {
-    const ungVien = [...tk.values()].filter((x) => x.soChu >= 3 && x.mau.length && x.mau.filter((m) => RE_NHIEU_TU.test(m)).length / x.mau.length >= 0.8);
-    let tot: { lop: number; n: number; tong: number } | null = null;
+  // 1.3.5: nhãn kép không có chủ — tìm lớp tên chủ sử dụng đứng riêng trong thửa (sau khi đã ghép lớp ranh thửa).
+  // BĐ-15 (1.3.11): cũng dò khi lớp chủ sử dụng đang cấu hình không có chữ (bản đồ tổng tuyến: tên chủ ở lớp 16) — lớp nhận
+  // khi ≥ 60% dòng tên của lớp nằm trong thửa; có nút thuộc tính thì lớp này dùng để đối chiếu như lopChuDoiChieu.
+  if ((nhanKep && !cauHinh.chuSuDung.length) || (goc.chuSuDung === CAU_HINH_MAC_DINH.chuSuDung && !co(cauHinh.chuSuDung, (x) => x.soChu))) {
+    const loaiTru = new Set([...(cauHinh.nutThuocTinh?.lop ?? []), ...cauHinh.soThua, ...cauHinh.nhanThua, ...(cauHinh.dienTich ?? []), ...(cauHinh.nhanHienTrang ?? [])]);
+    const ungVien = [...tk.values()].filter((x) => !loaiTru.has(x.lop) && x.soChu >= 3 && x.mau.length && x.mau.filter((m) => RE_NHIEU_TU.test(m)).length / x.mau.length >= 0.8);
+    let tot: { lop: number; n: number; tong: number; trong: number } | null = null;
     for (const x of ungVien) {
-      const ds = dungThua(ban, { ...cauHinh, chuSuDung: [x.lop] }).thua.filter((t) => t.soThua);
+      const kq = dungThua(ban, { ...cauHinh, chuSuDung: [x.lop] });
+      const ngoai = kq.nhanNgoaiThua.filter((n) => n.lop === x.lop).length;
+      const trong = 1 - ngoai / x.soChu;
+      const ds = kq.thua.filter((t) => t.soThua);
       const n = ds.filter((t) => t.chuSuDung && !t.co.includes("NHIEU_CHU")).length;
-      if (ds.length && n / ds.length >= 0.7 && (!tot || n > tot.n)) tot = { lop: x.lop, n, tong: ds.length };
+      const dat = nhanKep ? ds.length && n / ds.length >= 0.7 : trong >= 0.6 && n >= 3;
+      if (dat && (!tot || n > tot.n)) tot = { lop: x.lop, n, tong: ds.length, trong };
     }
     if (tot) {
       cauHinh.chuSuDung = [tot.lop];
-      ghiChu.push(`Lớp ${tot.lop} là tên chủ sử dụng ghi riêng trong thửa (${tot.n}/${tot.tong} thửa có đúng một tên) — cán bộ xác nhận.`);
+      ghiChu.push(
+        `Lớp ${tot.lop} là tên chủ sử dụng ghi riêng trong thửa (${tot.n}/${tot.tong} thửa có đúng một tên; ${Math.round(tot.trong * 100)}% dòng tên của lớp nằm trong thửa)${cauHinh.nutThuocTinh ? " — đối chiếu với tên trong nút thuộc tính, tên khác nhau sẽ gắn cờ “Nhiều chủ”" : ""} — cán bộ xác nhận.`,
+      );
     }
   }
   // 1.3.6: diện tích trong phạm vi GPMB ghi ở khung tờ → lớp khép đúng diện tích đó là ranh GPMB (TD74 thật: lớp 30 khớp 0,00%)
@@ -306,14 +315,22 @@ export function goiYCauHinh(ban: KetQuaDocDgn, goc: CauHinhLop = CAU_HINH_MAC_DI
   }
   if (!daCoRanhTheoDt && !co(cauHinh.ranhGpmb, (x) => x.soDuong + x.soVung)) {
     const vt = lopVungThuaThuHoi(ban, cauHinh);
+    let vd: ReturnType<typeof lopDuongThuHoi> = null;
     if (vt) {
       cauHinh.ranhGpmb = [vt.lop];
       ghiChu.push(`Lớp ranh GPMB mặc định (${goc.ranhGpmb.join(", ")}) trống; lớp ${vt.lop} có ${vt.soVung} vùng khép kín trùng thửa đất (${vt.soTrung}/${vt.soVung}) — dùng làm phạm vi thu hồi (chọn các vùng cần tính ở mục Phạm vi thu hồi). Cán bộ xác nhận lớp này đúng là thửa thu hồi.`);
+    } else if ((vd = lopDuongThuHoi(ban, cauHinh))) {
+      cauHinh.ranhGpmb = [vd.lop];
+      ghiChu.push(`Lớp ranh GPMB mặc định (${goc.ranhGpmb.join(", ")}) trống; các nét hở trên lớp ${vd.lop} khép được ${vd.soVung} vùng (${vd.soTrung} vùng nằm trong thửa đất, tổng ${vd.dienTich.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} m²) — dùng làm ranh GPMB. Cán bộ xác nhận lớp này đúng là ranh GPMB.`);
     } else ghiChu.push(`${cauHinh.ranhGpmb.length ? `Lớp ranh GPMB (${cauHinh.ranhGpmb.join(", ")}) không có đường nào` : "Chưa xác định được lớp ranh GPMB"} — chọn lớp ranh GPMB trong cấu hình lớp, hoặc chọn thửa thu hồi trực tiếp trên bản đồ.`);
   }
   // 1.3.6: số tờ — chỉ gợi ý khi phần lớn thửa không đọc được số tờ (nút thuộc tính không có dòng số tờ)
   let soToGoiY: GoiYCauHinh["soToGoiY"] = null;
   const ds = dungThua(ban, cauHinh).thua;
+  // BĐ-17: số thửa lặp nhiều lần (tổng tuyến ghép nhiều tờ, không ghi số tờ) — cảnh báo, cán bộ gán số tờ theo đoạn
+  const lap = soThuaLap(ds);
+  if (lap.length >= 3)
+    ghiChu.push(`${lap.length} số thửa lặp lại trên bản vẽ (vd. ${lap.slice(0, 5).join(", ")}) — bản đồ có thể ghép nhiều tờ (tổng tuyến) mà không ghi số tờ. Sau khi nạp, quét khung các thửa của từng tờ ở màn Bản đồ rồi “Gán số tờ”; chưa gán thì mã thửa trùng nhau.`);
   if (ds.length && ds.filter((t) => !t.soTo).length >= ds.length * 0.8) {
     soToGoiY = goiYSoTo(ban, tenTep);
     if (soToGoiY) ghiChu.push(`Thửa không ghi số tờ; gợi ý số tờ của tệp: “${soToGoiY.soTo}” (${soToGoiY.nguon}) — cán bộ xác nhận ở ô “Số tờ bản đồ của tệp”.`);
@@ -495,6 +512,29 @@ function lopVungThuaThuHoi(ban: KetQuaDocDgn, ch: CauHinhLop): { lop: number; so
       return !!t && g.dienTich <= t.dienTichHinhHoc * 1.02;
     }).length;
     if (trung / v.length >= 0.6 && (!tot || trung > tot.soTrung)) tot = { lop: x.lop, soVung: v.length, soTrung: trung };
+  }
+  return tot;
+}
+
+/**
+ * BĐ-18 (1.3.11) — Lớp ranh GPMB vẽ bằng nét hở (bản đồ tổng tuyến: lớp 14 gồm các đoạn thẳng, không phải vùng khép kín):
+ * lớp đường (không phải ranh thửa, không phải lớp nhãn) mà các nét tự khép được ≥ 3 vùng, ≥ 60% vùng nằm trong thửa đất.
+ */
+function lopDuongThuHoi(ban: KetQuaDocDgn, ch: CauHinhLop): { lop: number; soVung: number; soTrung: number; dienTich: number } | null {
+  const kq = dungThua(ban, { ...ch, ranhGpmb: [] });
+  if (!kq.thua.length) return null;
+  const loaiTru = new Set([...ch.ranhThua, ...ch.nhanThua, ...ch.soThua, ...(ch.dienTich ?? []), ...(ch.loaiDat ?? []), ...(ch.nutThuocTinh?.lop ?? [])]);
+  const tk = thongKeLop(ban).filter((x) => x.soDuong >= 3 && !loaiTru.has(x.lop));
+  let tot: { lop: number; soVung: number; soTrung: number; dienTich: number } | null = null;
+  for (const x of tk) {
+    const v = dungThua(ban, { ...ch, ranhGpmb: [x.lop] }).vungGpmb.filter((g) => g.nguon === "KHEP_TU_DUONG");
+    if (v.length < 3) continue;
+    const trung = v.filter((g) => {
+      const d = g.vong[0]!;
+      const tam = { x: d.reduce((s, p) => s + p.x, 0) / d.length, y: d.reduce((s, p) => s + p.y, 0) / d.length };
+      return kq.thua.some((t) => diemTrongThua(tam, t.vong));
+    }).length;
+    if (trung / v.length >= 0.6 && (!tot || trung > tot.soTrung)) tot = { lop: x.lop, soVung: v.length, soTrung: trung, dienTich: v.reduce((a, g) => a + g.dienTich, 0) };
   }
   return tot;
 }

@@ -539,6 +539,17 @@ export interface BanDoDuAn {
    * khôi phục được. Nhận lại thửa theo mã + tâm nhãn (lệch < 1 m).
    */
   thuaXoa?: ThuaXoa[];
+  /**
+   * 1.3.11 (BĐ-17): số tờ cán bộ gán cho từng đoạn của bản đồ tổng tuyến (ghép nhiều tờ, không ghi số tờ, số thửa lặp lại) —
+   * quét khung các thửa của một tờ rồi gán. Nhận lại thửa theo số thửa + tâm nhãn (lệch < 1 m).
+   */
+  soToGan?: SoToGan[];
+}
+
+export interface SoToGan {
+  tam: import("@gpmb/gis").Diem;
+  soThua: string | null;
+  soTo: string;
 }
 
 export interface ThuaXoa {

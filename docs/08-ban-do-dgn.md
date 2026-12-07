@@ -214,3 +214,50 @@ vào kho**. Các ca dưới đây đã dựng lại bằng tệp tổng hợp tr
 11. Tệp không theo số lớp mặc định, không có nút: dò lớp nhãn (chữ dạng số thửa / DT / ký hiệu / nhãn gộp), lớp ranh (chấm như
     mục 1, cộng điểm tên lớp DXF "ranh", "thua"), lớp chủ (≥ 60% họ tên), lớp ranh GPMB theo tên lớp ("gpmb", "thu hoi").
 12. Mẫu cấu hình của đơn vị (lưu ở bước 4) được thử khi nạp tệp mới; mẫu dựng được không ít thửa có số thửa hơn gợi ý thì dùng mẫu.
+
+## 11. Bản đồ GPMB tổng tuyến — đối chiếu 2 tệp thật (1.3.11, 07/12/2026)
+
+Hai tệp DGN V7 "tổng tuyến" (một bản vẽ ghép nhiều tờ dọc tuyến) người dùng gửi; đọc tại chỗ, **không đưa vào kho**, không in họ
+tên. Kiểm thử cố định bằng bản vẽ tổng hợp: `packages/gis/test/tong-tuyen-1-3-11.test.ts`.
+
+### 11.1 Cách thể hiện (người dùng xác nhận các lớp 9, 23, 46, 52 — QD-54)
+
+| Lớp | Nội dung |
+|---|---|
+| 10 | Ranh thửa |
+| 13 | Nhãn: loại đất · số thửa trên gạch ngang · diện tích dưới; số đo cạnh (chữ xoay, mũi tên hai đầu) ở vài thửa; vài mũi tên dẫn nhãn |
+| 16 | Họ tên chủ sử dụng trong thửa (lớp chủ mặc định 6 trống) |
+| 14 (màu 5) | Ranh GPMB: tệp A là vùng khép kín; tệp B là **đoạn thẳng rời** (lớp ranh GPMB mặc định 30 trống) |
+| 12 | (tệp B) nút thuộc tính gCadas, một phần thửa |
+| 9, 23, 46 | Nét ranh thửa kéo dài ra ngoài phạm vi GPMB (phần đo thừa) — **không** thêm vào ranh thửa |
+| 52 | Trống |
+
+Không có số tờ trên bản vẽ; số thửa lặp lại nhiều lần (tệp A: 93 số, có số lặp 10 lần; tệp B: 139 số, lặp tới 13 lần). Khoảng 30%
+bộ nhãn đặt ngoài thửa của nó (thửa hẹp trong hành lang GPMB): sang thửa bên cạnh hoặc ra ngoài, cách thửa trung vị 9–10 m, 90% ≤
+14,5 m; trong vùng chứa từ hai bộ nhãn, đúng một bộ có diện tích ghi khớp vùng.
+
+### 11.2 Kết quả gợi ý tự động (trước → sau 1.3.11)
+
+| | Tệp A (779 thửa) | Tệp B (1.276 thửa) |
+|---|---|---|
+| Thửa có số thửa | 536 → **768** (232 gán theo DT khớp) | 990 → **1.262** (275) |
+| Thửa có chủ | 0 → **522** (lớp 16) | 245 → **941** (lớp 16 đối chiếu nút) |
+| Ranh GPMB | lớp 14, 121 vùng khép kín (đã có) | không có → **lớp 14 nét hở: 95 vùng, 7.027,8 m²** |
+| Cảnh báo số thửa lặp | có | có |
+
+Còn lại: 11 / 14 thửa không có số thửa (bộ nhãn không ghi DT, hoặc DT không khớp vùng nào); số tờ do cán bộ gán.
+
+### 11.3 Quy tắc (QD-54)
+
+1. **BĐ-16**: bộ nhãn (DT + số thửa đi cặp trong 5 m, chọn lẫn nhau; kèm loại đất gần nhất) có DT không khớp vùng chứa nó → tìm
+   vùng chưa có nhãn khớp, DT khớp (±2%, ≥ 0,5 m²) trong 20 m; đúng một vùng và vùng đó chỉ nhận một bộ → gán, cờ "Nhãn ngoài thửa
+   (gán theo diện tích khớp)". DT không có số thửa đi cặp (số đo cạnh) không gán. Nhãn không khớp DT không gán theo khoảng cách.
+2. **BĐ-15**: lớp chủ mặc định không có chữ → lớp có ≥ 80% chữ mẫu là họ tên, ≥ 60% dòng tên nằm trong thửa, nhiều thửa có đúng
+   một tên nhất. Có nút thuộc tính thì dùng để đối chiếu (tên khác → cờ "Nhiều chủ").
+3. **BĐ-18**: ranh GPMB mặc định trống, không lớp vùng khép kín nào trùng thửa → lớp đường (không phải ranh thửa, lớp nhãn) mà các
+   nét tự khép được ≥ 3 vùng, ≥ 60% vùng có tâm trong thửa; nhiều lớp → lớp có nhiều vùng trong thửa nhất.
+4. **BĐ-17**: ≥ 3 số thửa lặp trong cùng tờ → ghi chú cảnh báo khi nạp. Màn Bản đồ: công cụ quét khung chọn thửa của một tờ → thẻ
+   Vùng chọn "Số tờ của các thửa này" → **Gán số tờ** (lưu `banDo.soToGan`: số thửa + tâm nhãn, áp lại mỗi lần dựng; mã thửa đổi
+   thành T{tờ}-{thửa}). Thẻ báo số thửa lặp ngay trong vùng chọn (vùng chọn trùm hai tờ). Thửa đã gắn hồ sơ: hỏi lại trước khi đổi
+   (đổi mã làm mất liên kết vị trí).
+

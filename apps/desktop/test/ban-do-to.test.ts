@@ -68,3 +68,24 @@ describe("1.0.5: kiểm tra vị trí tờ ghép (tham chiếu ngoài)", () => {
     expect(r[1]!.noiDung).toMatch(/cách tờ chính khoảng 59,5 km/);
   });
 });
+
+import { apDieuChinh } from "../src/man/ban-do/du-lieu";
+describe("1.3.11 (BĐ-17): gán số tờ theo đoạn cho bản đồ tổng tuyến", () => {
+  it("thửa đã gán nhận số tờ mới, mã T{tờ}-{thửa}, bỏ cờ thiếu số tờ; khóa nạp đổi; thửa khác giữ nguyên", () => {
+    const v = new VietDgn(100, 1, [0, 0]);
+    for (let i = 0; i < 3; i++) {
+      const x = 500000 + i * 20;
+      v.duongGap({ lop: 10 }, [[x, 2350000], [x + 20, 2350000], [x + 20, 2350020], [x, 2350020], [x, 2350000]], 6).chu({ lop: 4 }, [x + 5, 2350008], "1");
+    }
+    const goc = phanTichNhieu([{ ten: "tong-tuyen.dgn", bytes: v.xuat() }]);
+    expect(goc.kq.thua.every((t) => !t.soTo && t.co.includes("THIEU_SO_TO"))).toBe(true);
+    const [a, b] = goc.kq.thua;
+    const bd = banDo({ tepGhep: [], soToGan: [{ tam: a!.tamNhan, soThua: "1", soTo: "12" }, { tam: b!.tamNhan, soThua: "1", soTo: "13" }] });
+    const sau = apDieuChinh(goc, bd).kq.thua;
+    expect(sau.map((t) => t.ma)).toEqual(["T12-1", "T13-1", goc.kq.thua[2]!.ma]);
+    expect(sau[0]).toMatchObject({ soTo: "12", soToNhapTay: true });
+    expect(sau[0]!.co).not.toContain("THIEU_SO_TO");
+    expect(sau[2]!.soTo).toBeNull();
+    expect(khoaNapBanDo(bd)).not.toBe(khoaNapBanDo(banDo({ tepGhep: [] })));
+  });
+});

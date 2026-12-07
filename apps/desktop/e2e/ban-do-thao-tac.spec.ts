@@ -87,6 +87,11 @@ test("quét khung chọn nhiều thửa, mở danh sách hộ đã lọc; tìm t
   await expect(vc).toContainText("Vùng chọn: 4 thửa");
   await expect(vc).toContainText("3 hồ sơ · 1 thửa chưa có hồ sơ");
   await expect(vc.getByRole("button", { name: "Tạo hồ sơ (1 thửa)…" })).toBeVisible();
+  // 1.3.11 (BĐ-17): ô gán số tờ cho các thửa quét khung — trống thì nút khóa
+  await expect(vc.getByLabel("Số tờ gán cho thửa đang chọn")).toBeVisible();
+  await expect(vc.getByRole("button", { name: "Gán số tờ" })).toBeDisabled();
+  await vc.getByLabel("Số tờ gán cho thửa đang chọn").fill("7");
+  await expect(vc.getByRole("button", { name: "Gán số tờ" })).toBeEnabled();
   await vc.getByRole("button", { name: "Mở danh sách 3 hộ" }).click();
   await expect(p.getByLabel("Lọc theo vùng chọn trên bản đồ")).toContainText("3 hộ chọn trên bản đồ");
   await expect(p.locator("tr[data-ho-id]")).toHaveCount(3);

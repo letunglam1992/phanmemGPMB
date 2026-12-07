@@ -4,6 +4,12 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.3.11
+
+- Bản đồ GPMB tổng tuyến: nhãn số thửa / diện tích đặt ngoài thửa được gán cho thửa có diện tích khớp (cờ "Nhãn ngoài thửa"
+  để cán bộ xác nhận); tự nhận lớp tên chủ sử dụng và lớp ranh GPMB vẽ bằng nét hở khi lớp mặc định trống.
+- Cảnh báo số thửa lặp (bản đồ ghép nhiều tờ không ghi số tờ); quét khung các thửa của một tờ rồi bấm "Gán số tờ".
+
 ## 1.3.10
 
 - Mở phần mềm nhanh hơn: thư viện hình học của bản đồ chỉ nạp khi mở thẻ Bản đồ, xem thửa trên bản đồ hoặc kèm sơ đồ thửa vào
