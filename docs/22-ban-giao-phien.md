@@ -5,9 +5,8 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 ## 1. Trạng thái
 
 - **Nhánh làm việc**: `claude/token-saving-rules-summary-g9xh6e` = `claude/great-rubin-4x4alw` (1.3.6) + các commit 1.3.7 của phiên
-  28/11/2026. **Nhánh mặc định trên GitHub (`claude/gallant-shannon-g30812`) vẫn là 0.9.0** — phiên mới mở từ nhánh mặc định sẽ thấy
-  bản cũ: đổi nhánh mặc định trong GitHub → Settings (K-7, người dùng làm) hoặc chuyển nhánh ngay đầu phiên.
-- **Phiên bản trong kho**: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
+  28/11/2026. Nhánh mặc định trên GitHub đã là nhánh làm việc (K-7 xong).
+- **Phiên bản trong kho**: 1.3.13 (đã phát hành). Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
   nội dung 1.3.6 nằm trong 1.3.7. **Đã phát hành 1.3.9 (06/12/2026)**; 1.3.8 (29/11/2026, QD-53: bỏ dùng thử, khóa hoàn toàn khi chưa kích hoạt); 1.3.7 (28/11/2026); 1.3.5 (08/11/2026). Phiên bản trong kho: 1.3.9.
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
@@ -105,14 +104,8 @@ Kết quả kiểm thử cuối phiên: xem mục 1 (đã cập nhật số li�
 
 ## 3. Việc còn mở (cập nhật 06/12/2026)
 
-1. **K-7 — đổi nhánh mặc định** (tác giả làm trên GitHub). Nhánh mặc định hiện là `claude/gallant-shannon-g30812`
-   (dừng ở 15/11/2026); nhánh làm việc là `claude/token-saving-rules-summary-g9xh6e`.
-   - Bước 1 (phiên làm): gộp 3 commit tác giả sửa trên web ở nhánh mặc định (CLAUDE.md mục "Tiết kiệm token",
-     `.claude/settings.json`, ghim `ubuntu-24.04`) vào nhánh làm việc — để đổi nhánh không mất nội dung nào.
-   - Bước 2 (tác giả): GitHub → kho → **Settings** → **General** → mục **Default branch** → bấm biểu tượng hai mũi tên
-     (Switch to another branch) → chọn `claude/token-saving-rules-summary-g9xh6e` → **Update** → xác nhận.
-   - Sau đó: phiên mới clone đúng nhánh, có CLAUDE.md mới nhất; nút **Run workflow** mặc định chọn đúng nhánh.
-     Không cần xóa nhánh cũ (giữ làm lịch sử); nhánh đã đổi tên hay xóa thì không ảnh hưởng bản đã phát hành.
+1. **K-7 — xong**: 3 commit của nhánh cũ `claude/gallant-shannon-g30812` đã gộp (commit `5b8ebd4`, 06/12/2026); nhánh mặc
+   định trên GitHub đã là `claude/token-saving-rules-summary-g9xh6e` (kiểm 07/12/2026). Giữ nhánh cũ làm lịch sử.
 2. **K-3 phần còn lại**: khối chính 1,68 MB (1.3.13) chủ yếu là mã các màn hình + React, decimal.js, pizzip — tách tiếp
    theo màn (Văn bản, Nhập Excel) nếu cần. K-4 xong (1.3.10); tệp dài còn lại: `may_chu.rs`, `giao-dien.css`, `ung-dung.tsx`.
 3. **Cần người dùng cung cấp**: tệp Excel phương án thật của xã (K-5; bảng thứ hai trên cùng trang mới chỉ báo, chưa điền);

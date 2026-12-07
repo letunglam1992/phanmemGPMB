@@ -318,15 +318,21 @@ function khepVung(duong: Geometry[], treo?: Diem[]): Polygon[] {
  */
 export function noiDauMut(ds: Diem[][], dungSai: number): { duong: Diem[][]; soNoi: number; diemNoi: Diem[]; diemVuot: Diem[] } {
   if (!(dungSai > 0)) return { duong: ds, soNoi: 0, diemNoi: [], diemVuot: [] };
-  const o = Math.max(1, dungSai * 4);
-  const luoi = new Map<string, number[]>();
-  const khoa = (x: number, y: number) => `${Math.floor(x / o)},${Math.floor(y / o)}`;
+  // Ô lưới không nhỏ hơn độ dài đoạn trung bình: đoạn chéo dài không phải ghi vào hàng nghìn ô. Danh sách ứng viên vẫn đủ
+  // (mọi đoạn cách đầu mút ≤ dungSai đều phủ ô của đầu mút) và giữ thứ tự (i, j) tăng dần, nên kết quả không đổi.
+  let tong = 0, soDoan = 0;
+  for (const l of ds) for (let j = 0; j + 1 < l.length; j++) { tong += Math.abs(l[j + 1]!.x - l[j]!.x) + Math.abs(l[j + 1]!.y - l[j]!.y); soDoan++; }
+  const o = Math.max(1, dungSai * 4, soDoan ? tong / soDoan : 0);
+  const luoi = new Map<number, number[]>();
+  // khóa số (trùng khóa chỉ gộp thêm ứng viên, vẫn lọc theo khoảng cách)
+  const k2 = (x: number, y: number) => x * 67108864 + y;
+  const khoa = (x: number, y: number) => k2(Math.floor(x / o), Math.floor(y / o));
   ds.forEach((l, i) => {
     for (let j = 0; j + 1 < l.length; j++) {
       const a = l[j]!, b = l[j + 1]!;
       for (let x = Math.floor((Math.min(a.x, b.x) - dungSai) / o); x <= Math.floor((Math.max(a.x, b.x) + dungSai) / o); x++)
         for (let y = Math.floor((Math.min(a.y, b.y) - dungSai) / o); y <= Math.floor((Math.max(a.y, b.y) + dungSai) / o); y++) {
-          const k = `${x},${y}`;
+          const k = k2(x, y);
           const v = luoi.get(k);
           if (v) v.push(i, j);
           else luoi.set(k, [i, j]);
@@ -440,6 +446,32 @@ function khepRanhThua(ban: KetQuaDocDgn, ch: CauHinhLop, duongRanhDiem: Diem[][]
   return kq;
 }
 
+/**
+ * Lưới tra điểm theo khung bao: trả chỉ số các điểm có thể nằm trong khung, tăng dần (giữ đúng thứ tự như duyệt cả danh sách).
+ * Người gọi vẫn kiểm tra chính xác từng điểm.
+ */
+function luoiDiem(ds: Diem[]): { trong(e: { getMinX(): number; getMaxX(): number; getMinY(): number; getMaxY(): number }): number[] } {
+  if (ds.length < 64) { const tat = ds.map((_, i) => i); return { trong: () => tat }; }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const d of ds) { if (d.x < x0) x0 = d.x; if (d.x > x1) x1 = d.x; if (d.y < y0) y0 = d.y; if (d.y > y1) y1 = d.y; }
+  const n = Math.max(1, Math.ceil(Math.sqrt(ds.length / 4)));
+  const ox = (x1 - x0) / n || 1, oy = (y1 - y0) / n || 1;
+  const cot = (x: number) => Math.min(n - 1, Math.max(0, Math.floor((x - x0) / ox)));
+  const hang = (y: number) => Math.min(n - 1, Math.max(0, Math.floor((y - y0) / oy)));
+  const o: number[][] = Array.from({ length: n * n }, () => []);
+  ds.forEach((d, i) => o[hang(d.y) * n + cot(d.x)]!.push(i));
+  return {
+    trong(e) {
+      if (e.getMaxX() < x0 || e.getMinX() > x1 || e.getMaxY() < y0 || e.getMinY() > y1) return [];
+      const a = cot(e.getMinX()), b = cot(e.getMaxX()), c = hang(e.getMinY()), d = hang(e.getMaxY());
+      if (a === b && c === d) return o[c * n + a]!;
+      const kq: number[] = [];
+      for (let r = c; r <= d; r++) for (let q = a; q <= b; q++) for (const i of o[r * n + q]!) kq.push(i);
+      return kq.sort((u, v) => u - v);
+    },
+  };
+}
+
 export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH): KetQuaDungThua {
   const thuoc = (ds: number[], lop: number) => ds.includes(lop);
 
@@ -480,10 +512,11 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
   const { noi, duongRanh, vung, dauTreo } = khepRanhThua(ban, ch, duongRanhDiem);
   // 1.3.6: vùng nhỏ hơn ngưỡng vẫn giữ nếu có nút thuộc tính / nhãn số thửa (thửa nhỏ thật: 0,1–4,7 m² ở tệp trích đo thật)
   const neoThua = nhan.filter((n) => n.neoNut ? n.truongNut === "soThua" : thuoc(ch.soThua, n.lop) || thuoc(ch.nhanThua, n.lop)).map((n) => n.neoNut ?? n.diem);
+  const luoiNeo = luoiDiem(neoThua);
   const coNeo = (p: Polygon) => {
     const env = p.getEnvelopeInternal();
     const v = vongCua(p);
-    return neoThua.some((d) => env.contains(d.x, d.y) && diemTrongThua(d, v));
+    return luoiNeo.trong(env).some((i) => env.contains(neoThua[i]!.x, neoThua[i]!.y) && diemTrongThua(neoThua[i]!, v));
   };
   let soNhoGiu = 0;
   const giuLai = vung.filter((p) => {
@@ -494,10 +527,12 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
   const daGan = new Set<number>();
 
   // Nhãn đơn: theo vị trí của chính nhãn; dòng của nút thuộc tính: theo vị trí dòng đầu của nút
-  const nhanCua = giuLai.map((p) => {
-    const vong = vongCua(p);
+  const vongGiu = giuLai.map(vongCua);
+  const luoiNhan = luoiDiem(nhan.map((n) => n.neoNut ?? n.diem));
+  const nhanCua = giuLai.map((p, i) => {
+    const vong = vongGiu[i]!;
     const env = p.getEnvelopeInternal();
-    const ds = nhan.filter((n) => {
+    const ds = luoiNhan.trong(env).map((k) => nhan[k]!).filter((n) => {
       const d = n.neoNut ?? n.diem;
       return d.x >= env.getMinX() && d.x <= env.getMaxX() && d.y >= env.getMinY() && d.y <= env.getMaxY() && diemTrongThua(d, vong);
     });
@@ -557,7 +592,7 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
   ganDt.daGan.forEach((s) => daGan.add(s));
 
   const thua: ThuaBanDo[] = giuLai.map((p, i) => {
-    const vong = vongCua(p);
+    const vong = vongGiu[i]!;
     const nhanTrong = nhanCua[i]!;
     const dtHinhHoc = p.getArea();
     const co: CoThua[] = ganKc.has(i) ? ["GAN_THEO_KHOANG_CACH"] : [];
