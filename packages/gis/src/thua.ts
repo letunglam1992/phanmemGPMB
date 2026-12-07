@@ -58,6 +58,13 @@ export interface CauHinhLop {
    */
   locRanhThua?: LocNet | null;
   locRanhGpmb?: LocNet | null;
+  /**
+   * 1.3.11 (BĐ-22): mẫu số tỷ lệ bản đồ (1000 = 1/1000) — tính độ dài "đo vượt ranh thu hồi 1,5–2,0 cm trên bản đồ"
+   * (khoản 3 Điều 15 TT 26/2024). Bỏ trống = 1000 (tỷ lệ thường dùng, người dùng xác nhận 07/12/2026).
+   */
+  tyLeBanDo?: number;
+  /** 1.3.11 (BĐ-22): lớp nét đo vượt ra ngoài ranh thu hồi (đo không trọn thửa) — không dùng làm ranh thửa. */
+  doVuotRanh?: number[];
 }
 
 /** BĐ-11: điều kiện màu (chỉ số màu của tệp), kiểu nét (line style) của phần tử. */
@@ -83,10 +90,30 @@ export interface CauHinhNut {
 }
 
 /**
- * Cấu hình mặc định suy ra từ tệp mẫu GPMB.dgn do người dùng cung cấp
- * (bản đồ địa chính MicroStation V7, chữ TCVN3). Người dùng chỉnh được cho tệp khác.
+ * 1.3.11 (BĐ-19, QD-55) — Cấu hình mặc định theo mục I Phụ lục số 21 Thông tư số 26/2024/TT-BTNMT (điểm d khoản 1 Điều 16):
+ * 10 ranh giới thửa hiện trạng, 13 số thứ tự thửa và đường kẻ nhãn, 2 loại đất hiện trạng, 4 diện tích. Phụ lục 21 không có lớp
+ * số tờ (ghi ở khung — lớp 63), tên chủ sử dụng (thuộc sổ mục kê — điểm b khoản 6 Điều 13) và ranh thu hồi (khoản 7 Điều 13)
+ * → để trống, gợi ý cấu hình dò theo nội dung / mẫu của đơn vị, cán bộ xác nhận.
  */
 export const CAU_HINH_MAC_DINH: CauHinhLop = {
+  ranhThua: [10],
+  nhanThua: [13],
+  soThua: [],
+  soTo: [],
+  chuSuDung: [],
+  ranhGpmb: [],
+  loaiDat: [2],
+  dienTich: [4],
+  dienTichToiThieu: 5,
+  lechDienTichChoPhep: 0.05,
+  tyLeBanDo: 1000,
+};
+
+/**
+ * Cấu hình mặc định trước 1.3.11 (suy ra từ tệp mẫu GPMB.dgn đầu tiên: số thửa lớp 4, số tờ 5, chủ 6, ranh GPMB 30 — lệch
+ * Phụ lục 21). Chỉ dùng cho bản đồ đã nạp vào dự án trước 1.3.11 (`banDo.chuanLop` trống) để thửa, liên kết hồ sơ không đổi.
+ */
+export const CAU_HINH_CU: CauHinhLop = {
   ranhThua: [10],
   nhanThua: [13],
   soThua: [4],
@@ -112,7 +139,9 @@ export type CoThua =
   /** 1.3.6: nút / nhãn nằm ngoài mọi thửa, gán cho thửa gần nhất chưa có nhãn — cán bộ xác nhận. */
   | "GAN_THEO_KHOANG_CACH"
   /** BĐ-16: bộ nhãn (số thửa / diện tích) đặt ngoài thửa, gán cho thửa chưa có nhãn có diện tích khớp — cán bộ xác nhận. */
-  | "NHAN_NGOAI_THUA";
+  | "NHAN_NGOAI_THUA"
+  /** BĐ-22: thửa có nét đo vượt ra ngoài ranh thu hồi (đo không trọn thửa — khoản 3 Điều 15 TT 26/2024); thay cờ lệch DT. */
+  | "DO_KHONG_TRON";
 
 export interface NhanDoc {
   lop: number;
@@ -439,6 +468,16 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
     }
   }
 
+  // BĐ-22: đầu mút các nét đo vượt ranh thu hồi — thửa có đỉnh trùng đầu mút là thửa đo không trọn
+  const dauVuot: Diem[] = [];
+  if (ch.doVuotRanh?.length)
+    for (const pt of phanTuGoc(ban)) if (thuoc(ch.doVuotRanh, pt.lop) && laHinhTuyen(pt) && pt.diem.length >= 2) dauVuot.push(pt.diem[0]!, pt.diem[pt.diem.length - 1]!);
+  const doKhongTron = (p: Polygon) => {
+    if (!dauVuot.length) return false;
+    const e = p.getEnvelopeInternal();
+    const vien = p.getExteriorRing();
+    return dauVuot.some((d) => d.x >= e.getMinX() - 0.05 && d.x <= e.getMaxX() + 0.05 && d.y >= e.getMinY() - 0.05 && d.y <= e.getMaxY() + 0.05 && DistanceOp.distance(vien, gf.createPoint(new Coordinate(d.x, d.y))) <= 0.05);
+  };
   const ganDt = ganNhanTheoDienTich(giuLai, nhanCua, nhan.filter((n) => !daGan.has(n.stt)), ch);
   ganDt.daGan.forEach((s) => daGan.add(s));
 
@@ -490,7 +529,7 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
     for (const c of tatCaDt) if (!chon || Math.abs(c.dt - dtHinhHoc) < Math.abs(chon.dt - dtHinhHoc)) chon = c;
     const dienTichGhi = chon ? chon.dt : null;
     if (dienTichGhi === null) co.push("THIEU_DIEN_TICH_GHI");
-    else if (Math.abs(dienTichGhi - dtHinhHoc) / dtHinhHoc > ch.lechDienTichChoPhep) co.push("LECH_DIEN_TICH");
+    else if (Math.abs(dienTichGhi - dtHinhHoc) / dtHinhHoc > ch.lechDienTichChoPhep) co.push(doKhongTron(p) ? "DO_KHONG_TRON" : "LECH_DIEN_TICH");
     const gopKhop = chon ? gop.find((g) => g.n === chon!.n) : undefined;
     // Nhãn tách rời: lấy nhãn gần nhãn diện tích đã chọn nhất
     const ganNhat = (ds: NhanDoc[]): NhanDoc | undefined => {
@@ -703,6 +742,77 @@ export function soThuaLap(thua: Pick<ThuaBanDo, "soTo" | "soThua">[]): string[] 
   const dem = new Map<string, number>();
   for (const t of thua) if (t.soThua) dem.set(`${t.soTo ?? ""}|${t.soThua}`, (dem.get(`${t.soTo ?? ""}|${t.soThua}`) ?? 0) + 1);
   return [...dem].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([k]) => k.split("|")[1]!);
+}
+
+/**
+ * BĐ-22 (1.3.11, QD-55) — Lớp nét "đo vượt ranh thu hồi": khoản 3 Điều 15 TT 26/2024 cho phép đo không trọn thửa nhưng "đo chi
+ * tiết vượt ra ngoài ranh giới thu hồi đất từ 1,5 cm đến 2,0 cm trên bản đồ" (1/1000: 15–20 m). Trên bản đồ thật (2 tệp tổng
+ * tuyến) các nét này là đoạn hở nối từ ranh thửa đã đo ra ngoài. Lớp đường (không phải ranh thửa, ranh GPMB, nhãn) có ≥ 3 nét hở,
+ * ≥ 60% nét (đã nối các đoạn liền nhau) có đúng một đầu nằm trên ranh thửa (≤ 0,05 m) và dài không quá 2,0 cm × tỷ lệ (+10%).
+ */
+export function lopDoVuotRanh(ban: KetQuaDocDgn, ch: CauHinhLop, thua: Pick<ThuaBanDo, "vong">[]): { lop: number; soNet: number; dat: number; daiNhat: number }[] {
+  if (!thua.length) return [];
+  const tyLe = ch.tyLeBanDo ?? 1000;
+  const gioiHan = 0.02 * tyLe * 1.1;
+  const vien = thua.map((t) => gf.createLinearRing(t.vong[0]!.map((d) => new Coordinate(d.x, d.y))));
+  const env = vien.map((v) => v.getEnvelopeInternal());
+  const tren = (d: Diem) =>
+    vien.some((v, i) => {
+      const e = env[i]!;
+      return d.x >= e.getMinX() - 0.05 && d.x <= e.getMaxX() + 0.05 && d.y >= e.getMinY() - 0.05 && d.y <= e.getMaxY() + 0.05 && DistanceOp.distance(v, gf.createPoint(new Coordinate(d.x, d.y))) <= 0.05;
+    });
+  const boQua = new Set([...ch.ranhThua, ...ch.ranhGpmb, ...ch.nhanThua, ...ch.soThua, ...(ch.dienTich ?? []), ...(ch.loaiDat ?? []), ...ch.soTo, ...ch.chuSuDung, ...(ch.nutThuocTinh?.lop ?? [])]);
+  const theoLop = new Map<number, Diem[][]>();
+  for (const pt of phanTuGoc(ban)) {
+    if (boQua.has(pt.lop) || !laHinhTuyen(pt) || pt.loai === "VUNG" || pt.loai === "VUNG_PHUC" || pt.loai === "ELIP" || pt.diem.length < 2) continue;
+    const a = pt.diem[0]!, b = pt.diem[pt.diem.length - 1]!;
+    if (a.x === b.x && a.y === b.y) continue;
+    theoLop.set(pt.lop, [...(theoLop.get(pt.lop) ?? []), pt.diem]);
+  }
+  const out: { lop: number; soNet: number; dat: number; daiNhat: number }[] = [];
+  for (const [lop, roi] of theoLop) {
+    const ds = noiChuoi(roi);
+    if (ds.length < 3) continue;
+    let dat = 0, daiNhat = 0;
+    for (const net of ds) {
+      const l = dai(net);
+      if (l > gioiHan) continue;
+      if (tren(net[0]!) === tren(net[net.length - 1]!)) continue; // cần đúng một đầu nối ranh thửa, đầu kia tự do
+      dat++;
+      daiNhat = Math.max(daiNhat, l);
+    }
+    if (dat / ds.length >= 0.6) out.push({ lop, soNet: ds.length, dat, daiNhat });
+  }
+  return out.sort((a, b) => a.lop - b.lop);
+}
+
+/** Nối các đoạn có chung đầu mút (≤ 1 cm) và chỉ hai đoạn gặp nhau tại đó thành một chuỗi — nét gấp khúc vẽ bằng nhiều đoạn rời. */
+function noiChuoi(ds: Diem[][]): Diem[][] {
+  const k = (d: Diem) => `${Math.round(d.x * 100)},${Math.round(d.y * 100)}`;
+  const bac = new Map<string, number[]>();
+  ds.forEach((n, i) => [n[0]!, n[n.length - 1]!].forEach((d) => bac.set(k(d), [...(bac.get(k(d)) ?? []), i])));
+  const daDung = new Set<number>();
+  const out: Diem[][] = [];
+  for (let i = 0; i < ds.length; i++) {
+    if (daDung.has(i)) continue;
+    daDung.add(i);
+    let chuoi = [...ds[i]!];
+    for (const dau of [true, false]) {
+      for (;;) {
+        const d = dau ? chuoi[0]! : chuoi[chuoi.length - 1]!;
+        const ke = bac.get(k(d))!;
+        if (ke.length !== 2) break;
+        const j = ke.find((x) => !daDung.has(x));
+        if (j === undefined) break;
+        daDung.add(j);
+        const n = ds[j]!;
+        const thuan = k(n[0]!) === k(d) ? n : [...n].reverse();
+        chuoi = dau ? [...[...thuan].reverse(), ...chuoi.slice(1)] : [...chuoi, ...thuan.slice(1)];
+      }
+    }
+    out.push(chuoi);
+  }
+  return out;
 }
 
 const dai = (d: Diem[]) => d.reduce((a, p, i) => (i ? a + Math.hypot(p.x - d[i - 1]!.x, p.y - d[i - 1]!.y) : 0), 0);

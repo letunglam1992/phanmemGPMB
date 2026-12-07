@@ -74,6 +74,11 @@ test("ranh từ tọa độ mốc → DT thu hồi từng thửa; tạo hồ sơ
   await expect(cl).toContainText("Không dựng được hình chữ nhật có cạnh chiều rộng 4 m");
 
   // Tạo hồ sơ cho 3 thửa trong ranh, rồi thu hẹp ranh (vẽ) → cập nhật DT vào hồ sơ
+  // 1.3.11 (BĐ-20): bản vẽ theo bố cục lớp cũ — xác nhận các lớp lệch Phụ lục 21 trước khi tạo hồ sơ
+  const pl21 = p.getByLabel("Đối chiếu Phụ lục 21");
+  await pl21.getByRole("button", { name: "Xem" }).click();
+  await pl21.getByRole("button", { name: "Xác nhận các lớp lệch là quy ước của đơn vị đo đạc" }).click();
+  await expect(pl21).toContainText("Lớp lệch đã xác nhận");
   await p.getByRole("button", { name: "Tạo hồ sơ từ thửa thu hồi" }).click();
   await p.locator(".hop-thoai input[type=checkbox]").check(); // xác nhận đã kiểm tra thửa nghi vấn (thiếu nhãn DT)
   await p.locator(".hop-thoai").getByRole("button", { name: /Tạo \d+ hồ sơ/ }).click();

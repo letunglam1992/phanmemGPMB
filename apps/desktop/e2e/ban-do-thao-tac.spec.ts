@@ -67,6 +67,11 @@ test("quét khung chọn nhiều thửa, mở danh sách hộ đã lọc; tìm t
   await p.getByRole("button", { name: "Nạp tọa độ mốc…" }).click();
   await p.getByLabel("Tệp tọa độ mốc").setInputFiles({ name: "moc.csv", mimeType: "text/csv", buffer: Buffer.from("X,Y\n1350000,500000\n1350000,500060\n1350020,500060\n1350020,500000\n") });
   await p.locator(".hop-thoai").getByRole("button", { name: "Thêm 1 ranh hợp lệ" }).click();
+  // 1.3.11 (BĐ-20): bản vẽ theo bố cục lớp cũ — xác nhận các lớp lệch Phụ lục 21 trước khi tạo hồ sơ
+  const pl21 = p.getByLabel("Đối chiếu Phụ lục 21");
+  await pl21.getByRole("button", { name: "Xem" }).click();
+  await pl21.getByRole("button", { name: "Xác nhận các lớp lệch là quy ước của đơn vị đo đạc" }).click();
+  await expect(pl21).toContainText("Lớp lệch đã xác nhận");
   await p.getByRole("button", { name: "Tạo hồ sơ từ thửa thu hồi" }).click();
   await p.locator(".hop-thoai input[type=checkbox]").check();
   await p.locator(".hop-thoai").getByRole("button", { name: /Tạo \d+ hồ sơ/ }).click();

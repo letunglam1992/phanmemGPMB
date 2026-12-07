@@ -7,7 +7,7 @@
  * Mọi giá trị là gợi ý; cán bộ xem rồi chốt. Thiết kế theo 4 tệp trích đo gCadas V8 thật (đọc tại chỗ, không lưu vào kho).
  */
 import { useMemo, useState } from "react";
-import { nutTheoLop, tenLopPl21, thuaPhuBoiLop, type CauHinhLop, type TruongNut } from "@gpmb/gis";
+import { doiChieuPl21, nutTheoLop, tenLopPl21, thuaPhuBoiLop, type CauHinhLop, type TruongNut } from "@gpmb/gis";
 import { HopThoai, O } from "../../thanh-phan/chung";
 import { type DuLieuBanDo, TEN_CO } from "./du-lieu";
 import { TEN_TRUONG_NUT, loiSoToTep } from "./CauHinhLop";
@@ -20,6 +20,8 @@ export interface KetQuaNhanDien {
   thuaNgoaiTheoLop?: number;
   /** Lưu cấu hình thành mẫu của đơn vị */
   tenMau?: string;
+  /** BĐ-23 (1.3.11): đơn vị tư vấn đo đạc của mẫu */
+  donVi?: string;
 }
 
 const so = (n: number, le = 1) => n.toLocaleString("vi-VN", { maximumFractionDigits: le });
@@ -62,13 +64,15 @@ export function HopNhanDien(p: { dl: DuLieuBanDo; tep: string; soTo: string; sua
   const loiTo = loiSoToTep(soTo);
   const [luuMau, setLuuMau] = useState(false);
   const [tenMau, setTenMau] = useState(() => `Mẫu theo ${p.tep.replace(/\.(dgn|dxf)$/i, "")}`);
+  const [donVi, setDonVi] = useState("");
 
+  const lechMau = doiChieuPl21(nut ? { ...ch0, nutThuocTinh: { ...nut, dong } } : ch0).filter((d) => d.trangThai === "LECH");
   const ketQua = (): KetQuaNhanDien => ({
     cauHinh: nut ? { ...ch0, nutThuocTinh: { ...nut, dong } } : ch0,
     soTo,
     ...(chonPhamVi && vungKhop ? { vungChon: [vungKhop.ma] } : {}),
     ...(chonPhamVi && !vungKhop && lopNgoai ? { thuaNgoaiTheoLop: lopNgoai.lop } : {}),
-    ...(luuMau && tenMau.trim() ? { tenMau: tenMau.trim() } : {}),
+    ...(luuMau && tenMau.trim() ? { tenMau: tenMau.trim(), ...(donVi.trim() ? { donVi: donVi.trim() } : {}) } : {}),
   });
 
   const ghiChuTheo = (re: RegExp) => dl.ghiChuGoiY.filter((g) => re.test(g));
@@ -193,6 +197,8 @@ export function HopNhanDien(p: { dl: DuLieuBanDo; tep: string; soTo: string; sua
             <span>Lưu cấu hình lớp này thành mẫu của đơn vị (lần sau nạp bản đồ cùng kiểu, phần mềm thử mẫu trước)</span>
           </label>
           {luuMau && <O nhan="Tên mẫu" className="mt-10"><input value={tenMau} aria-label="Tên mẫu cấu hình" maxLength={60} onChange={(e) => setTenMau(e.target.value)} /></O>}
+          {luuMau && <O nhan="Đơn vị tư vấn đo đạc" className="mt-10" goiY="đơn vị lập bản đồ theo kiểu này — để nhận lại mẫu khi nạp bản đồ của đơn vị"><input value={donVi} aria-label="Đơn vị tư vấn đo đạc" maxLength={120} onChange={(e) => setDonVi(e.target.value)} /></O>}
+          {luuMau && lechMau.length > 0 && <div className="thong-bao chu-nho mt-10">Mẫu ghi nhận {lechMau.length} lớp lệch Phụ lục 21 là quy ước của đơn vị: {lechMau.map((d) => `lớp ${d.lop} (${d.ghiChu})`).join("; ")}.</div>}
           <div className="mo chu-nho" style={{ marginTop: 10 }}>Chốt: lưu cấu hình lớp (và phạm vi thu hồi đã tích ở bước 3) cho tệp này; sửa lại được ở “Cấu hình lớp”, mục “Phạm vi thu hồi”. Dữ liệu bản đồ là đề xuất — đối chiếu hồ sơ đo đạc trước khi lập phương án.</div>
         </div>
       )}

@@ -544,6 +544,21 @@ export interface BanDoDuAn {
    * quét khung các thửa của một tờ rồi gán. Nhận lại thửa theo số thửa + tâm nhãn (lệch < 1 m).
    */
   soToGan?: SoToGan[];
+  /**
+   * 1.3.11 (BĐ-19): chuẩn phân lớp dùng khi gợi ý cấu hình. "PL21" = Phụ lục 21 TT 26/2024 (bản đồ nạp từ 1.3.11). Trống =
+   * bản đồ nạp trước 1.3.11 — giữ cấu hình mặc định cũ để thửa, liên kết hồ sơ không đổi.
+   */
+  chuanLop?: "PL21";
+  /** 1.3.11 (BĐ-20): cán bộ xác nhận các lớp lệch Phụ lục 21 (khóa lệch đã xác nhận) — điều kiện tạo hồ sơ từ bản đồ. */
+  xacNhanPl21?: { lech: string[]; ngay: string; nguoi: string };
+  /** 1.3.11 (BĐ-23): mẫu của đơn vị tư vấn khớp với bản đồ khi nạp (tên, đơn vị, lớp lệch đã xác nhận trong mẫu). */
+  mauNhanDang?: MauNhanDang;
+}
+
+export interface MauNhanDang {
+  ten: string;
+  donVi?: string;
+  lech: string[];
 }
 
 export interface SoToGan {

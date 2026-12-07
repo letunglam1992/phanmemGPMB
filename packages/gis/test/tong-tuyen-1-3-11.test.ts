@@ -3,7 +3,7 @@
  * kho), dựng lại bằng bản vẽ tổng hợp (họ tên, số liệu giả).
  */
 import { describe, expect, test } from "vitest";
-import { docDgn, dungThua, goiYCauHinh, soThuaLap, CAU_HINH_MAC_DINH } from "../src/index.js";
+import { docDgn, doiChieuPl21, dungThua, goiYCauHinh, lechChuaXacNhan, lopDoVuotRanh, soThuaLap, CAU_HINH_MAC_DINH } from "../src/index.js";
 import { ptChu, ptDuong, vietDgnV8 } from "./viet-dgn-v8.js";
 
 const X0 = 500000, Y0 = 2350000;
@@ -102,4 +102,74 @@ describe("BĐ-17: số thửa lặp (tổng tuyến ghép nhiều tờ)", () => 
     const g = goiYCauHinh(docDgn(vietDgnV8([luoi(), chu])));
     expect(g.ghiChu.join("\n")).toMatch(/3 số thửa lặp lại trên bản vẽ/);
   });
+});
+
+describe("BĐ-19…22: mặc định theo Phụ lục 21 TT 26/2024, đối chiếu, nét đo vượt ranh (k3 Đ15)", () => {
+  const nhanDu = () => DT.flatMap((dt, i) => nhan(String(i + 1), dt, tam(i).x - 2, tam(i).y + 2));
+
+  test("mặc định PL 21: ranh lớp 10, nhãn 3 yếu tố lớp 13 → dựng đủ 6 thửa có số thửa, DT ghi, loại đất", () => {
+    const ban = docDgn(vietDgnV8([luoi(), nhanDu()]));
+    expect(CAU_HINH_MAC_DINH).toMatchObject({ ranhThua: [10], nhanThua: [13], loaiDat: [2], dienTich: [4], tyLeBanDo: 1000 });
+    const t = dungThua(ban, goiYCauHinh(ban).cauHinh).thua;
+    expect(t).toHaveLength(6);
+    expect(t.every((x) => x.soThua && x.dienTichGhi && x.loaiDatBanDo === "LUC")).toBe(true);
+  });
+
+  test("bản đồ bố trí lớp cũ (số thửa lớp 4, DT lớp 5) vẫn nạp được: chấm điểm PL 21 với bố trí cũ", () => {
+    const chu: Uint8Array[] = [];
+    DT.forEach((dt, i) => {
+      chu.push(ptChu(String(i + 1), X0 + tam(i).x, Y0 + tam(i).y + 1, { lop: 4 }));
+      chu.push(ptChu(dt.toFixed(1), X0 + tam(i).x, Y0 + tam(i).y - 1, { lop: 5 }));
+    });
+    const g = goiYCauHinh(docDgn(vietDgnV8([luoi(), chu])));
+    expect(dungThua(docDgn(vietDgnV8([luoi(), chu])), g.cauHinh).thua.filter((x) => x.soThua).length).toBeGreaterThanOrEqual(5);
+  });
+
+  test("doiChieuPl21: đúng chuẩn / tận dụng lớp trống / lệch; lớp 24, 33 làm ranh thửa là lệch", () => {
+    const ds = doiChieuPl21({ ...CAU_HINH_MAC_DINH, ranhThua: [10, 24], chuSuDung: [16], ranhGpmb: [14] });
+    const tt = (k: string) => ds.find((d) => d.khoa === k)?.trangThai;
+    expect(tt("RANH_THUA:10")).toBe("DUNG");
+    expect(tt("RANH_THUA:24")).toBe("LECH");
+    expect(tt("CHU_SU_DUNG:16")).toBe("LECH"); // lớp 16 PL 21 là ký hiệu tường / ghi chú nhà
+    expect(tt("RANH_GPMB:14")).toBe("LECH");
+    expect(lechChuaXacNhan(ds, ["RANH_THUA:24", "CHU_SU_DUNG:16"]).map((d) => d.khoa)).toEqual(["RANH_GPMB:14"]);
+  });
+
+  test("lớp 24, 33 (không là ranh giới thửa) không được gợi ý bổ sung làm ranh thửa", () => {
+    // tách thửa 1 bằng nét lớp 24 — không được nhận thành ranh thửa
+    const ban = docDgn(vietDgnV8([luoi(), [ptDuong(3, [d(5, 0), d(5, 10)], { lop: 24 }), ptDuong(3, [d(15, 0), d(15, 10)], { lop: 33 })], nhanDu()]));
+    const g = goiYCauHinh(ban);
+    expect(g.cauHinh.ranhThua).not.toContain(24);
+    expect(g.cauHinh.ranhThua).not.toContain(33);
+  });
+
+  test("nét đo vượt ranh thu hồi (≤ 2 cm trên bản đồ 1/1000, treo một đầu trên ranh thửa) → nhận lớp, cờ DO_KHONG_TRON thay LECH_DIEN_TICH", () => {
+    // thửa 3 (x 25–45, y 0–10) chỉ đo phần trong ranh: ranh thật tiếp ra ngoài bằng các nét đo vượt lớp 23 (mỗi nét 2 đoạn nối)
+    const vuot: Uint8Array[] = [];
+    for (const [x, y, dx, dy] of [[45, 2, 1, 0], [45, 5, 1, 0], [45, 8, 1, 0], [45, 12, 1, 0], [45, 18, 1, 0], [30, 22, 0, 1]] as const) {
+      vuot.push(ptDuong(3, [d(x, y), d(x + dx * 8, y + dy * 8)], { lop: 23 }), ptDuong(3, [d(x + dx * 8, y + dy * 8), d(x + dx * 15, y + dy * 15)], { lop: 23 }));
+    }
+    const chu = DT.flatMap((dt, i) => nhan(String(i + 1), i === 2 ? 260 : dt, tam(i).x - 2, tam(i).y + 2)); // thửa 3 ghi DT cả thửa
+    const ban = docDgn(vietDgnV8([luoi(), vuot, chu]));
+    const g = goiYCauHinh(ban);
+    expect(g.cauHinh.doVuotRanh).toEqual([23]);
+    expect(g.ghiChu.join("\n")).toMatch(/khoản 3 Điều 15/);
+    const t3 = dungThua(ban, g.cauHinh).thua.find((x) => x.soThua === "3")!;
+    expect(t3.co).toContain("DO_KHONG_TRON");
+    expect(t3.co).not.toContain("LECH_DIEN_TICH");
+    // nét dài quá 2 cm × tỷ lệ thì không phải nét đo vượt
+    expect(lopDoVuotRanh(ban, { ...g.cauHinh, tyLeBanDo: 500 }, dungThua(ban, g.cauHinh).thua)).toEqual([]);
+  });
+});
+
+test("BĐ-19: cấu hình gốc là bản sao của mặc định (gửi qua luồng nền) vẫn được coi là mặc định — lùi về bố cục cũ khi tốt hơn", () => {
+  const chu: Uint8Array[] = [];
+  DT.forEach((_, i) => {
+    chu.push(ptChu(String(i + 1), X0 + tam(i).x, Y0 + tam(i).y + 1, { lop: 4 }));
+    chu.push(ptChu("7", X0 + tam(i).x, Y0 + tam(i).y - 1, { lop: 5 }));
+  });
+  const ban = docDgn(vietDgnV8([luoi(), chu]));
+  const g = goiYCauHinh(ban, structuredClone(CAU_HINH_MAC_DINH));
+  expect(g.cauHinh.soTo).toEqual([5]);
+  expect(dungThua(ban, g.cauHinh).thua.filter((t) => t.soTo === "7" && t.soThua)).toHaveLength(6);
 });

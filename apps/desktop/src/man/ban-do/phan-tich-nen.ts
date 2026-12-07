@@ -8,7 +8,7 @@ import type { ViecNen } from "./phan-tich.worker";
 
 function chay(v: ViecNen): Promise<DuLieuBanDo> {
   if (typeof Worker === "undefined") {
-    if (v.loai === "NHIEU") return Promise.resolve(phanTichNhieu(v.ds, v.daChot, v.mau ?? []));
+    if (v.loai === "NHIEU") return Promise.resolve(phanTichNhieu(v.ds, v.daChot, v.mau ?? [], v.goc));
     const g = goiYCauHinh(v.ban, CAU_HINH_MAC_DINH, v.tenTep);
     return Promise.resolve({ ...dungLai(v.ban, g.cauHinh, true, g.ghiChu), khung: { soToGoiY: g.soToGoiY, dienTichGpmbGhi: g.dienTichGpmbGhi, lopThuaNgoai: g.lopThuaNgoai } });
   }
@@ -27,5 +27,5 @@ function chay(v: ViecNen): Promise<DuLieuBanDo> {
   });
 }
 
-export const phanTichNen = (ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[], daChot?: CauHinhLop, mau: MauCauHinh[] = []) => chay({ loai: "NHIEU", ds, daChot, mau });
+export const phanTichNen = (ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[], daChot?: CauHinhLop, mau: MauCauHinh[] = [], goc?: CauHinhLop) => chay({ loai: "NHIEU", ds, daChot, mau, goc });
 export const goiYNen = (ban: KetQuaDocDgn, tenTep: string) => chay({ loai: "GOI_Y", ban, tenTep });

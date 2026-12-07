@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { HopTimTuyen } from "../thanh-phan/TimTuyen";
 import { TheLyTrinhBanDo } from "../thanh-phan/LyTrinh";
 import { hienSo } from "../so";
-import { loaiHienTrangBanDo, thuaPhuBoiLop, tinhDienTichThuHoi, type CauHinhLop, type DienTichThuHoi, type ThuaBanDo } from "@gpmb/gis";
+import { doiChieuPl21, loaiHienTrangBanDo, thuaPhuBoiLop, tinhDienTichThuHoi, type CauHinhLop, type DienTichThuHoi, type ThuaBanDo } from "@gpmb/gis";
 import { useUngDung } from "../ung-dung";
 import { type DuAn, type Ho } from "../mo-hinh";
 import { HopThoai } from "../thanh-phan/chung";
@@ -11,10 +11,11 @@ import { THU_TU_TRANG_THAI, TT_GPMB, homNayIso, trangThaiHo, type TrangThaiGpmb 
 import { dxfThuHoi, geoJsonThuHoi, locThuHoi, type ThuaXuat } from "./ban-do/xuat-thu-hoi";
 import { PhanBoTrangThai } from "../thanh-phan/BieuDo";
 import { Chon } from "../thanh-phan/Chon";
-import { type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_CO, dungLai, khoaNapBanDo, khoaTepGhep, napTatCa, thamChieuThieu, locThuaXoa, apDieuChinh, apSoToGan } from "./ban-do/du-lieu";
+import { type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_CO, dungLai, khoaNapBanDo, khoaTepGhep, napTatCa, thamChieuThieu, locThuaXoa, apDieuChinh, apSoToGan, docMauCauHinh, ghiMauCauHinh } from "./ban-do/du-lieu";
 import { phanTichNen } from "./ban-do/phan-tich-nen";
 import { HopNhanDien, type KetQuaNhanDien } from "./ban-do/NhanDien";
 import { RaLoiNhanDien } from "./ban-do/RaLoi";
+import { TheDoiChieuPl21 } from "./ban-do/DoiChieuPl21";
 import { TheThuaXoa } from "./ban-do/ThuaXoa";
 import { HopCauHinhLop } from "./ban-do/CauHinhLop";
 import { TomTatThuHoi, KiemTraBanDo, ChiTietThua } from "./ban-do/KiemTra";
@@ -273,7 +274,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
       try {
         for (const ma of (await kho.dsMauTuy()).filter((m) => m.startsWith(`${MA_MAU_CAU_HINH}@`))) {
           const x = await kho.docMau(ma);
-          if (x) mau.push({ ten: ma.slice(MA_MAU_CAU_HINH.length + 1), cauHinh: JSON.parse(new TextDecoder().decode(x.bytes)) as CauHinhLop });
+          if (x) mau.push(docMauCauHinh(ma.slice(MA_MAU_CAU_HINH.length + 1), x.bytes));
         }
       } catch { /* không đọc được mẫu: dùng gợi ý tự động */ }
       const d = await phanTichNen([{ khoa: "", ten: f.name, bytes }], undefined, mau);
@@ -284,7 +285,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
       // Ranh GPMB nhập ngoài (tọa độ tuyệt đối VN-2000) giữ lại
       // Nạp tệp khác thay toàn bộ bản vẽ: bỏ các tệp ghép cũ
       for (const t of duAn.banDo?.tepGhep ?? []) await kho.xoaBanDo(khoaTepGhep(duAnId, t.id));
-      await luuDuAn({ ...duAn, banDo: { tenTep: f.name, ngayNhap, vungChon: null, vungChonDs: [], thuaChon: [], ranhNhap: duAn.banDo?.ranhNhap ?? [], ghiChu: duAn.banDo?.ghiChu, diemDo: duAn.banDo?.diemDo, ketQuaDo: duAn.banDo?.ketQuaDo } });
+      await luuDuAn({ ...duAn, banDo: { tenTep: f.name, ngayNhap, chuanLop: "PL21", ...(d.khung?.mauKhop ? { mauNhanDang: d.khung.mauKhop } : {}), vungChon: null, vungChonDs: [], thuaChon: [], ranhNhap: duAn.banDo?.ranhNhap ?? [], ghiChu: duAn.banDo?.ghiChu, diemDo: duAn.banDo?.diemDo, ketQuaDo: duAn.banDo?.ketQuaDo } });
       bao(`Đã nạp bản đồ ${f.name}: ${d.kq.thua.length} thửa`);
       setHoiNhanDien(f.name);
     } catch (e) {
@@ -364,7 +365,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
     setHoiNhanDien(null);
     if (kq.tenMau) {
       try {
-        await kho.luuMau(`${MA_MAU_CAU_HINH}@${kq.tenMau}`, new TextEncoder().encode(JSON.stringify(kq.cauHinh)), `${kq.tenMau}.json`);
+        await kho.luuMau(`${MA_MAU_CAU_HINH}@${kq.tenMau}`, ghiMauCauHinh({ cauHinh: kq.cauHinh, ...(kq.donVi ? { donVi: kq.donVi } : {}), lechDaXacNhan: doiChieuPl21(kq.cauHinh).filter((d) => d.trangThai === "LECH").map((d) => d.khoa) }), `${kq.tenMau}.json`);
         bao(`Đã lưu mẫu cấu hình “${kq.tenMau}”`);
       } catch (e) {
         bao(`Không lưu được mẫu cấu hình — ${(e as Error).message}`, "loi");
@@ -509,6 +510,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
               return ds.length;
             }} />
             <KiemTraBanDo dl={dl} coPhamVi={coPhamVi} soVung={dl.kq.vungGpmb.length} moCauHinh={() => setMoCauHinh(true)} ttThua={ttThua} tongThuHoi={coPhamVi ? [...thuHoi.values()].reduce((a, x) => a + x.dienTichThuHoi, 0) : null} />
+            <TheDoiChieuPl21 duAn={duAn} dl={dl} xacNhan={quyen("SUA_HO_SO") ? (lech) => void luuBanDoDa({ xacNhanPl21: { lech, ngay: new Date().toISOString(), nguoi: nguoiDung } }) : undefined} />
             <RaLoiNhanDien dl={dl} thuHoi={coPhamVi ? thuHoi : null} khoaThua={khoaThua} xemThua={(t) => { setChon(t); setPhongToi({ vong: t.vong, n: Date.now() }); }} xemDiem={(d) => setPhongToi({ vong: [[{ x: d.x - 8, y: d.y - 8 }, { x: d.x + 8, y: d.y - 8 }, { x: d.x + 8, y: d.y + 8 }, { x: d.x - 8, y: d.y + 8 }]], n: Date.now(), vua: true })} moNhanDien={duAn.banDo ? () => setHoiNhanDien(duAn.banDo!.tenTep) : undefined} />
             <div className="the co-dinh">
               <div className="the-dau"><h3>Phạm vi thu hồi</h3><span className="mo chu-nho">{vungDs.length} vùng · {ranhNhap.length} ranh nhập · {thuaChon.size} thửa chọn{lopNgoai !== undefined ? ` (${thuaTheoLop.length} thửa không thuộc lớp ${lopNgoai})` : " tay"}</span></div>

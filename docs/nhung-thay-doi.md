@@ -9,6 +9,10 @@ mới hơn bản đang dùng khi có bản cập nhật.
 - Bản đồ GPMB tổng tuyến: nhãn số thửa / diện tích đặt ngoài thửa được gán cho thửa có diện tích khớp (cờ "Nhãn ngoài thửa"
   để cán bộ xác nhận); tự nhận lớp tên chủ sử dụng và lớp ranh GPMB vẽ bằng nét hở khi lớp mặc định trống.
 - Cảnh báo số thửa lặp (bản đồ ghép nhiều tờ không ghi số tờ); quét khung các thửa của một tờ rồi bấm "Gán số tờ".
+- Nhận dạng lớp bản đồ mặc định theo Phụ lục 21 Thông tư 26/2024 (bản đồ đã nạp trước giữ nguyên); thẻ "Đối chiếu Phụ lục 21"
+  — lớp lệch chuẩn cần xác nhận là quy ước của đơn vị đo đạc trước khi tạo hồ sơ.
+- Nhận nét đo vượt ranh thu hồi (khoản 3 Điều 15), ô tỷ lệ bản đồ; thửa đo không trọn có cờ riêng thay cảnh báo lệch diện tích.
+- Mẫu cấu hình lưu kèm đơn vị tư vấn đo đạc; có sẵn mẫu bản đồ tổng tuyến.
 
 ## 1.3.10
 

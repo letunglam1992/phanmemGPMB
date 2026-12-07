@@ -1,5 +1,5 @@
-import { CAU_HINH_MAC_DINH, dienTichGpmbGhi, docDgn, dungThua, ghepBanDo, goiYCauHinh, timThamChieu, type CauHinhLop, type GoiYCauHinh, type KetQuaDocDgn, type KetQuaDungThua } from "@gpmb/gis";
-import { type DuAn, type SoToGan, type ThuaXoa } from "../../mo-hinh";
+import { CAU_HINH_CU, CAU_HINH_MAC_DINH, dienTichGpmbGhi, doiChieuPl21, docDgn, dungThua, ghepBanDo, goiYCauHinh, timThamChieu, type CauHinhLop, type GoiYCauHinh, type KetQuaDocDgn, type KetQuaDungThua } from "@gpmb/gis";
+import { type DuAn, type MauNhanDang, type SoToGan, type ThuaXoa } from "../../mo-hinh";
 import { phanTichNen } from "./phan-tich-nen";
 import type { ThuaBanDo } from "@gpmb/gis";
 
@@ -18,13 +18,44 @@ export interface DuLieuBanDo {
    * 1.3.6: thông tin đọc ở khung tờ (số tờ gợi ý, diện tích trong phạm vi GPMB ghi trên bản đồ, lớp tô thửa ngoài phạm vi) và
    * mẫu cấu hình đã dùng (nếu cấu hình gợi ý lấy theo mẫu của đơn vị).
    */
-  khung?: Pick<GoiYCauHinh, "soToGoiY" | "dienTichGpmbGhi" | "lopThuaNgoai"> & { theoMau?: string };
+  khung?: Pick<GoiYCauHinh, "soToGoiY" | "dienTichGpmbGhi" | "lopThuaNgoai"> & { theoMau?: string; mauKhop?: MauNhanDang };
 }
 
 /** 1.3.6 (BĐ-8): mẫu cấu hình lớp đã chốt, lưu theo đơn vị đo đạc / kiểu bản đồ để dùng lại cho tệp sau. */
 export interface MauCauHinh {
   ten: string;
   cauHinh: CauHinhLop;
+  /** BĐ-23 (1.3.11): đơn vị tư vấn đo đạc lập bản đồ theo mẫu này. */
+  donVi?: string;
+  /** BĐ-23: khóa các lớp lệch Phụ lục 21 đã được xác nhận là quy ước của đơn vị (doiChieuPl21). */
+  lechDaXacNhan?: string[];
+  /** Mẫu có sẵn trong phần mềm (không phải cán bộ lưu). */
+  coSan?: boolean;
+}
+
+/** BĐ-23: đọc mẫu đã lưu — dạng cũ (chỉ cấu hình lớp) hoặc dạng 1.3.11 { phienBan: 2, cauHinh, donVi, lechDaXacNhan }. */
+export function docMauCauHinh(ten: string, bytes: Uint8Array): MauCauHinh {
+  const x = JSON.parse(new TextDecoder().decode(bytes)) as CauHinhLop | { phienBan: 2; cauHinh: CauHinhLop; donVi?: string; lechDaXacNhan?: string[] };
+  if ("phienBan" in x) return { ten, cauHinh: x.cauHinh, ...(x.donVi ? { donVi: x.donVi } : {}), ...(x.lechDaXacNhan?.length ? { lechDaXacNhan: x.lechDaXacNhan } : {}) };
+  return { ten, cauHinh: x };
+}
+export const ghiMauCauHinh = (m: Omit<MauCauHinh, "ten" | "coSan">) => new TextEncoder().encode(JSON.stringify({ phienBan: 2, cauHinh: m.cauHinh, donVi: m.donVi, lechDaXacNhan: m.lechDaXacNhan }));
+
+const lechCua = (ch: CauHinhLop) => doiChieuPl21(ch).filter((d) => d.trangThai === "LECH").map((d) => d.khoa);
+const TONG_TUYEN: CauHinhLop = { ...CAU_HINH_MAC_DINH, chuSuDung: [16], ranhGpmb: [14], doVuotRanh: [9, 23, 46] };
+/**
+ * BĐ-23 (1.3.11): mẫu có sẵn — bản đồ GPMB tổng tuyến (2 tệp người dùng gửi; QD-54, QD-55): nhãn PL 21 lớp 13, tên chủ lớp 16,
+ * ranh GPMB lớp 14, nét đo vượt ranh thu hồi lớp 9, 23, 46 (người dùng xác nhận 07/12/2026). Chỉ dùng khi dựng được nhiều thửa
+ * đúng nhãn hơn gợi ý tự động.
+ */
+export const MAU_CO_SAN: MauCauHinh[] = [
+  { ten: "Tổng tuyến (chủ lớp 16, ranh GPMB lớp 14, đo vượt lớp 9, 23, 46)", donVi: "Theo 2 bản đồ tổng tuyến người dùng gửi 07/12/2026 (chưa ghi tên đơn vị)", cauHinh: TONG_TUYEN, lechDaXacNhan: lechCua(TONG_TUYEN), coSan: true },
+];
+
+/** BĐ-23: mẫu có cùng lớp chủ, lớp ranh GPMB (và lớp đo vượt nằm trong lớp của mẫu) với cấu hình đang dùng. */
+export function mauKhop(ch: CauHinhLop, ds: MauCauHinh[]): MauCauHinh | undefined {
+  const bang = (a: number[], b: number[]) => a.length > 0 && a.length === b.length && a.every((x) => b.includes(x));
+  return ds.find((m) => bang(ch.chuSuDung, m.cauHinh.chuSuDung) && bang(ch.ranhGpmb, m.cauHinh.ranhGpmb) && (ch.doVuotRanh ?? []).every((l) => (m.cauHinh.doVuotRanh ?? []).includes(l)));
 }
 export const MA_MAU_CAU_HINH = "cau-hinh-ban-do";
 
@@ -114,11 +145,14 @@ export async function napTatCa(kho: { docBanDo(id: string): Promise<Uint8Array |
   }
   if (!ds.length) ds.push({ khoa: "", ten: duAn.banDo.tenTep, bytes: chinh, soTo });
   // 1.3.6: dựng ở luồng nền (gợi ý cấu hình trên tệp lớn mất vài giây)
-  return apDieuChinh(await phanTichNen(ds, duAn.banDo.cauHinh), duAn.banDo);
+  return apDieuChinh(await phanTichNen(ds, duAn.banDo.cauHinh, [], cauHinhGoc(duAn.banDo)), duAn.banDo);
 }
 
 /** Dựng thửa từ một hay nhiều tệp (tờ bản đồ) cùng hệ VN-2000. */
-export function phanTichNhieu(ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[], daChot?: CauHinhLop, mau: MauCauHinh[] = []): DuLieuBanDo {
+/** 1.3.11 (BĐ-19): cấu hình gốc để gợi ý — PL 21 cho bản đồ nạp từ 1.3.11, mặc định cũ cho bản đồ nạp trước đó. */
+export const cauHinhGoc = (b: Pick<NonNullable<DuAn["banDo"]>, "chuanLop"> | null | undefined): CauHinhLop => (!b || b.chuanLop === "PL21" ? CAU_HINH_MAC_DINH : CAU_HINH_CU);
+
+export function phanTichNhieu(ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[], daChot?: CauHinhLop, mau: MauCauHinh[] = [], goc: CauHinhLop = CAU_HINH_MAC_DINH): DuLieuBanDo {
   const doc = ds.map((x) => {
     const ban = docDgn(x.bytes);
     // 0.9.27: số tờ cán bộ nhập cho tệp — dùng cho thửa bản đồ không ghi số tờ (dungThua)
@@ -127,20 +161,22 @@ export function phanTichNhieu(ds: { khoa?: string; ten: string; bytes: Uint8Arra
   });
   const tep = ds.map((x, i) => thongTinTep(x.khoa ?? "", x.ten, x.bytes, doc[i]!.ban));
   const ban = doc.length === 1 ? doc[0]!.ban : ghepBanDo(doc);
-  const goiY = daChot ? null : goiYCauHinh(ban, CAU_HINH_MAC_DINH, ds[0]?.ten ?? "");
+  const goiY = daChot ? null : goiYCauHinh(ban, goc, ds[0]?.ten ?? "");
   // 1.3.6: mẫu cấu hình của đơn vị — dùng mẫu cho nhiều thửa đủ số thửa hơn gợi ý tự động (cán bộ vẫn xem, chốt)
   let theoMau: MauCauHinh | undefined;
-  if (!daChot && mau.length) {
+  if (!daChot) {
     let tot = diemCauHinh(ban, goiY!.cauHinh);
-    for (const m of mau) {
+    for (const m of [...mau, ...MAU_CO_SAN]) {
       const d = diemCauHinh(ban, m.cauHinh);
-      // mẫu do cán bộ đã chốt: hòa điểm với gợi ý tự động thì vẫn dùng mẫu
-      if (d > 0 && (d > tot || (d === tot && !theoMau))) [tot, theoMau] = [d, m];
+      // mẫu do cán bộ đã chốt: hòa điểm với gợi ý tự động thì vẫn dùng mẫu; mẫu có sẵn phải hơn hẳn
+      if (d > 0 && (d > tot || (d === tot && !theoMau && !m.coSan))) [tot, theoMau] = [d, m];
     }
   }
   const ch = daChot ?? theoMau?.cauHinh ?? goiY!.cauHinh;
   const ghiChu = theoMau ? [`Dùng mẫu cấu hình “${theoMau.ten}” của đơn vị (dựng được không ít thửa có số thửa hơn gợi ý tự động).`, ...(goiY?.ghiChu ?? [])] : (goiY?.ghiChu ?? []);
-  const khung = goiY ? { soToGoiY: goiY.soToGoiY, dienTichGpmbGhi: goiY.dienTichGpmbGhi, lopThuaNgoai: theoMau ? null : goiY.lopThuaNgoai, ...(theoMau ? { theoMau: theoMau.ten } : {}) } : { dienTichGpmbGhi: dienTichGpmbGhi(ban) };
+  const khop = daChot ? undefined : (theoMau ?? mauKhop(ch, [...mau, ...MAU_CO_SAN]));
+  const mk = khop ? { mauKhop: { ten: khop.ten, ...(khop.donVi ? { donVi: khop.donVi } : {}), lech: khop.lechDaXacNhan ?? [] } } : {};
+  const khung = goiY ? { soToGoiY: goiY.soToGoiY, dienTichGpmbGhi: goiY.dienTichGpmbGhi, lopThuaNgoai: theoMau ? null : goiY.lopThuaNgoai, ...(theoMau ? { theoMau: theoMau.ten } : {}), ...mk } : { dienTichGpmbGhi: dienTichGpmbGhi(ban) };
   return { ...dungLai(ban, ch, !daChot, ghiChu), tep, khung };
 }
 
@@ -183,6 +219,7 @@ export const TEN_CO: Record<string, string> = {
   LOAI_DAT_LA: "Loại đất lạ",
   GAN_THEO_KHOANG_CACH: "Nút ngoài thửa (gán gần nhất)",
   NHAN_NGOAI_THUA: "Nhãn ngoài thửa (gán theo diện tích khớp)",
+  DO_KHONG_TRON: "Đo không trọn thửa (k3 Đ15 TT 26/2024) — DT hình học là phần đã đo",
 };
 
 /** Đọc tệp và dựng thửa; không có cấu hình đã chốt thì dùng cấu hình gợi ý từ cấu trúc tệp. */

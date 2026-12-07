@@ -4,8 +4,9 @@
  */
 import type { Diem, KetQuaDocDgn, PhanTuChu } from "./dgn.js";
 import { phanTuGoc } from "./dgn.js";
+import { LOP_KHONG_RANH_THUA_PL21 } from "./phan-lop.js";
 import { dienTichGpmbGhi, goiYSoTo, lopKhopDienTich, lopThuaNgoaiPhamVi, type DienTichGhi } from "./khung-to.js";
-import { CAU_HINH_MAC_DINH, diemTrongThua, dungThua, soThuaLap, giaiMaNhan, loaiHienTrangBanDo, type CauHinhLop, type CauHinhNut, type TruongNut } from "./thua.js";
+import { CAU_HINH_CU, CAU_HINH_MAC_DINH, diemTrongThua, dungThua, lopDoVuotRanh, soThuaLap, giaiMaNhan, loaiHienTrangBanDo, type CauHinhLop, type CauHinhNut, type TruongNut } from "./thua.js";
 
 export interface ThongKeLop {
   lop: number;
@@ -188,8 +189,25 @@ export interface GoiYCauHinh {
 }
 
 /** Gợi ý cấu hình: giữ cấu hình gốc, bổ sung nút thuộc tính nếu nhận dạng được; ghi chú lớp mặc định trống. */
+/** Trường cấu hình chưa bị cán bộ đổi (là mặc định theo PL 21, hoặc mặc định cũ của bản đồ nạp trước 1.3.11). */
+// So theo giá trị (không theo tham chiếu): cấu hình gửi sang luồng nền (Worker) là bản sao
+const giong = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+// cả cấu hình là mặc định (kể cả bản sao), hoặc trường giữ nguyên tham chiếu mặc định (cán bộ chưa đổi trường đó)
+const laMacDinh = (goc: CauHinhLop, k: "soThua" | "ranhThua" | "chuSuDung") =>
+  giong(goc, CAU_HINH_MAC_DINH) || giong(goc, CAU_HINH_CU) || goc[k] === CAU_HINH_MAC_DINH[k] || goc[k] === CAU_HINH_CU[k];
+
 export function goiYCauHinh(ban: KetQuaDocDgn, goc: CauHinhLop = CAU_HINH_MAC_DINH, tenTep = ""): GoiYCauHinh {
   const ghiChu: string[] = [];
+  // BĐ-19 (1.3.11): mặc định theo PL 21 — kiểm theo nội dung: bản vẽ theo bố cục cũ (số thửa lớp 4, số tờ 5, chủ 6) dựng được
+  // nhiều thửa đúng nhãn hơn thì dùng bố cục cũ, ghi rõ lệch Phụ lục 21 (lớp 4 theo PL 21 là diện tích)
+  if (giong(goc, CAU_HINH_MAC_DINH)) {
+    const diem = (ch: CauHinhLop) => dungThua(ban, ch).thua.filter((t) => t.soThua && !t.co.some((c) => c === "NHIEU_SO_THUA" || c === "LECH_DIEN_TICH" || c === "LOAI_DAT_LA")).length;
+    const moi = diem(CAU_HINH_MAC_DINH), cu = diem(CAU_HINH_CU);
+    if (cu > moi) {
+      goc = CAU_HINH_CU;
+      ghiChu.push(`Bản vẽ theo bố cục lớp cũ (số thửa lớp 4, số tờ lớp 5, chủ sử dụng lớp 6): dựng được ${cu} thửa đúng nhãn, theo Phụ lục 21 chỉ ${moi} — dùng bố cục cũ. Lệch Phụ lục 21 TT 26/2024 (lớp 4 là diện tích, 5 tỷ sâu/tỷ cao, 6 điểm khống chế) — cán bộ xác nhận ở thẻ Đối chiếu PL 21.`);
+    }
+  }
   const cauHinh: CauHinhLop = { ...goc };
   const tk = new Map(thongKeLop(ban).map((x) => [x.lop, x]));
   const co = (ds: number[], f: (x: ThongKeLop) => number) => ds.some((l) => (tk.get(l) ? f(tk.get(l)!) : 0) > 0);
@@ -216,7 +234,7 @@ export function goiYCauHinh(ban: KetQuaDocDgn, goc: CauHinhLop = CAU_HINH_MAC_DI
   }
   let nhanKep = false;
   // 1.3.5: nhãn kép trên ba lớp riêng — chỉ khi lớp số thửa mặc định không chứa số thửa (tệp không theo cấu hình mặc định)
-  if (!cauHinh.nutThuocTinh && goc.soThua === CAU_HINH_MAC_DINH.soThua) {
+  if (!cauHinh.nutThuocTinh && laMacDinh(goc, "soThua")) {
     const chuLop = (ds: number[]) => phanTuGoc(ban).filter((pt) => pt.loai === "CHU" && ds.includes(pt.lop)).map((pt) => giaiMaNhan(pt as PhanTuChu).trim());
     const soMacDinh = chuLop(goc.soThua);
     const nk = !soMacDinh.length || soMacDinh.filter((c) => RE_SO.test(c)).length / soMacDinh.length < 0.5 ? nhanDangNhanKep(ban) : null;
@@ -241,7 +259,7 @@ export function goiYCauHinh(ban: KetQuaDocDgn, goc: CauHinhLop = CAU_HINH_MAC_DI
     }
   }
   // 1.3.6 (BĐ-1): tệp không theo số lớp mặc định, không có nút thuộc tính → dò lớp tổng quát theo nội dung (và tên lớp DXF)
-  if (!co(cauHinh.ranhThua, (x) => x.soDuong + x.soVung) && goc.ranhThua === CAU_HINH_MAC_DINH.ranhThua) {
+  if (!co(cauHinh.ranhThua, (x) => x.soDuong + x.soVung) && laMacDinh(goc, "ranhThua")) {
     const dl = doLopTongQuat(ban, cauHinh, [...tk.values()]);
     if (dl) {
       Object.assign(cauHinh, dl.cauHinh);
@@ -250,7 +268,7 @@ export function goiYCauHinh(ban: KetQuaDocDgn, goc: CauHinhLop = CAU_HINH_MAC_DI
   }
   if (!co(cauHinh.ranhThua, (x) => x.soDuong + x.soVung)) ghiChu.push(`Lớp ranh thửa (${cauHinh.ranhThua.join(", ")}) không có đường nào.`);
   // 1.0.7: ranh thửa vẽ trên nhiều lớp (phần giáp đường, suối… nằm ở lớp khác) → thử thêm lớp đường làm ranh thửa
-  if (goc.ranhThua === CAU_HINH_MAC_DINH.ranhThua && (cauHinh.nutThuocTinh || co(cauHinh.soThua, (x) => x.soChu))) {
+  if (laMacDinh(goc, "ranhThua") && (cauHinh.nutThuocTinh || co([...cauHinh.soThua, ...(giong(goc.nhanThua, CAU_HINH_MAC_DINH.nhanThua) && !goc.soThua.length ? cauHinh.nhanThua : [])], (x) => x.soChu))) {
     const bs = boSungLopRanh(ban, cauHinh, [...tk.values()]);
     if (bs) {
       ghiChu.push(`Ranh thửa vẽ trên nhiều lớp: thêm lớp ${bs.them.join(", ")} vào lớp ranh thửa — ${bs.sau}/${bs.soNeo} thửa chứa đúng một nút / nhãn số thửa (trước: ${bs.truoc}). Cán bộ xem lại các lớp này đúng là ranh thửa.`);
@@ -267,7 +285,7 @@ export function goiYCauHinh(ban: KetQuaDocDgn, goc: CauHinhLop = CAU_HINH_MAC_DI
   // 1.3.5: nhãn kép không có chủ — tìm lớp tên chủ sử dụng đứng riêng trong thửa (sau khi đã ghép lớp ranh thửa).
   // BĐ-15 (1.3.11): cũng dò khi lớp chủ sử dụng đang cấu hình không có chữ (bản đồ tổng tuyến: tên chủ ở lớp 16) — lớp nhận
   // khi ≥ 60% dòng tên của lớp nằm trong thửa; có nút thuộc tính thì lớp này dùng để đối chiếu như lopChuDoiChieu.
-  if ((nhanKep && !cauHinh.chuSuDung.length) || (goc.chuSuDung === CAU_HINH_MAC_DINH.chuSuDung && !co(cauHinh.chuSuDung, (x) => x.soChu))) {
+  if ((nhanKep && !cauHinh.chuSuDung.length) || (laMacDinh(goc, "chuSuDung") && !co(cauHinh.chuSuDung, (x) => x.soChu))) {
     const loaiTru = new Set([...(cauHinh.nutThuocTinh?.lop ?? []), ...cauHinh.soThua, ...cauHinh.nhanThua, ...(cauHinh.dienTich ?? []), ...(cauHinh.nhanHienTrang ?? [])]);
     const ungVien = [...tk.values()].filter((x) => !loaiTru.has(x.lop) && x.soChu >= 3 && x.mau.length && x.mau.filter((m) => RE_NHIEU_TU.test(m)).length / x.mau.length >= 0.8);
     let tot: { lop: number; n: number; tong: number; trong: number } | null = null;
@@ -318,11 +336,19 @@ export function goiYCauHinh(ban: KetQuaDocDgn, goc: CauHinhLop = CAU_HINH_MAC_DI
     let vd: ReturnType<typeof lopDuongThuHoi> = null;
     if (vt) {
       cauHinh.ranhGpmb = [vt.lop];
-      ghiChu.push(`Lớp ranh GPMB mặc định (${goc.ranhGpmb.join(", ")}) trống; lớp ${vt.lop} có ${vt.soVung} vùng khép kín trùng thửa đất (${vt.soTrung}/${vt.soVung}) — dùng làm phạm vi thu hồi (chọn các vùng cần tính ở mục Phạm vi thu hồi). Cán bộ xác nhận lớp này đúng là thửa thu hồi.`);
+      ghiChu.push(`${goc.ranhGpmb.length ? `Lớp ranh GPMB mặc định (${goc.ranhGpmb.join(", ")}) trống` : "Phụ lục 21 TT 26/2024 không quy định lớp ranh thu hồi"}; lớp ${vt.lop} có ${vt.soVung} vùng khép kín trùng thửa đất (${vt.soTrung}/${vt.soVung}) — dùng làm phạm vi thu hồi (chọn các vùng cần tính ở mục Phạm vi thu hồi). Cán bộ xác nhận lớp này đúng là thửa thu hồi.`);
     } else if ((vd = lopDuongThuHoi(ban, cauHinh))) {
       cauHinh.ranhGpmb = [vd.lop];
-      ghiChu.push(`Lớp ranh GPMB mặc định (${goc.ranhGpmb.join(", ")}) trống; các nét hở trên lớp ${vd.lop} khép được ${vd.soVung} vùng (${vd.soTrung} vùng nằm trong thửa đất, tổng ${vd.dienTich.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} m²) — dùng làm ranh GPMB. Cán bộ xác nhận lớp này đúng là ranh GPMB.`);
+      ghiChu.push(`${goc.ranhGpmb.length ? `Lớp ranh GPMB mặc định (${goc.ranhGpmb.join(", ")}) trống` : "Phụ lục 21 TT 26/2024 không quy định lớp ranh thu hồi"}; các nét hở trên lớp ${vd.lop} khép được ${vd.soVung} vùng (${vd.soTrung} vùng nằm trong thửa đất, tổng ${vd.dienTich.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} m²) — dùng làm ranh GPMB. Cán bộ xác nhận lớp này đúng là ranh GPMB.`);
     } else ghiChu.push(`${cauHinh.ranhGpmb.length ? `Lớp ranh GPMB (${cauHinh.ranhGpmb.join(", ")}) không có đường nào` : "Chưa xác định được lớp ranh GPMB"} — chọn lớp ranh GPMB trong cấu hình lớp, hoặc chọn thửa thu hồi trực tiếp trên bản đồ.`);
+  }
+  // BĐ-22 (1.3.11): nét đo vượt ra ngoài ranh thu hồi (đo không trọn thửa — khoản 3 Điều 15 TT 26/2024)
+  if (!goc.doVuotRanh) {
+    const dv = lopDoVuotRanh(ban, cauHinh, dungThua(ban, cauHinh).thua);
+    if (dv.length) {
+      cauHinh.doVuotRanh = dv.map((x) => x.lop);
+      ghiChu.push(`Lớp ${dv.map((x) => `${x.lop} (${x.dat}/${x.soNet} nét hở nối ranh thửa, dài nhất ${x.daiNhat.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} m)`).join(", ")} là nét đo vượt ra ngoài ranh thu hồi — đo không trọn thửa, vượt 1,5–2,0 cm trên bản đồ tỷ lệ 1/${(cauHinh.tyLeBanDo ?? 1000).toLocaleString("vi-VN")} (khoản 3 Điều 15 TT 26/2024): không dùng làm ranh thửa; thửa có nét này lệch DT ghi thì gắn cờ “Đo không trọn thửa”. Cán bộ xác nhận.`);
+    }
   }
   // 1.3.6: số tờ — chỉ gợi ý khi phần lớn thửa không đọc được số tờ (nút thuộc tính không có dòng số tờ)
   let soToGoiY: GoiYCauHinh["soToGoiY"] = null;
@@ -406,7 +432,7 @@ function boSungLopRanh(ban: KetQuaDocDgn, ch: CauHinhLop, tk: ThongKeLop[]): { r
     return ds.length > 0 && ds.every((pt) => pt.laThanhPhan) && !ds.some((pt) => pt.loai === "CHUOI_PHUC" || pt.loai === "VUNG_PHUC");
   }));
   const coPhucCha = new Set(ban.phanTu.filter((pt) => pt.loai === "CHUOI_PHUC" || pt.loai === "VUNG_PHUC").flatMap((pt) => ("thanhPhan" in pt ? pt.thanhPhan.map((c) => c.lop) : [])));
-  const ungVien = tk.filter((x) => x.soDuong + x.soVung > 0 && !ranh.includes(x.lop) && !(laKyHieu.has(x.lop) && !coPhucCha.has(x.lop))).sort((a, b) => b.soDuong + b.soVung - (a.soDuong + a.soVung)).slice(0, 20).map((x) => x.lop);
+  const ungVien = tk.filter((x) => x.soDuong + x.soVung > 0 && !ranh.includes(x.lop) && !LOP_KHONG_RANH_THUA_PL21.includes(x.lop) && !(ch.doVuotRanh ?? []).includes(x.lop) && !(laKyHieu.has(x.lop) && !coPhucCha.has(x.lop))).sort((a, b) => b.soDuong + b.soVung - (a.soDuong + a.soVung)).slice(0, 20).map((x) => x.lop);
   // vòng 1: lợi riêng từng lớp; sau đó thêm dần theo thứ tự lợi, giữ lớp nào còn làm tăng điểm
   // tối đa 3 vòng: một lớp có thể chỉ có lợi sau khi đã thêm lớp khác (TD48 thật: lớp 32 sau lớp 23, 50)
   for (let vong = 0; vong < 3; vong++) {
@@ -452,7 +478,7 @@ function doLopTongQuat(ban: KetQuaDocDgn, goc: CauHinhLop, tk: ThongKeLop[]): { 
   const neo = diemNeo(ban, thu);
   const tenGoi = (l: number) => (/ranh.?thua|thua.?dat|parcel|ranh/.test(tenLopCua(ban, l)) ? 2 : 0);
   let tot: { l: number; d: DiemRanh; diem: number } | null = null;
-  for (const x of tk.filter((x) => x.soDuong + x.soVung >= 3).sort((a, b) => b.soDuong + b.soVung - (a.soDuong + a.soVung)).slice(0, 16)) {
+  for (const x of tk.filter((x) => x.soDuong + x.soVung >= 3 && !LOP_KHONG_RANH_THUA_PL21.includes(x.lop)).sort((a, b) => b.soDuong + b.soVung - (a.soDuong + a.soVung)).slice(0, 16)) {
     const d = chamLopRanh(ban, { ...thu, ranhThua: [x.lop] }, neo);
     const diem = diemSo(d) + tenGoi(x.lop);
     if (d.mot > 0 && (!tot || diem > tot.diem)) tot = { l: x.lop, d, diem };

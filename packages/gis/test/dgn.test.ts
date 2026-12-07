@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { docDgn, dungThua, giaiMaTcvn3, LoiDgn, tinhDienTichThuHoi, vaxDouble, CAU_HINH_MAC_DINH } from "../src/index.js";
+import { docDgn, dungThua, giaiMaTcvn3, LoiDgn, tinhDienTichThuHoi, vaxDouble, CAU_HINH_CU } from "../src/index.js";
 import { vaxBytes, VietDgn } from "./viet-dgn.js";
 
 const TCVN3_DINH_VAN_A = [0xa7, ..."inh V".split("").map((c) => c.charCodeAt(0)), 0xa8, ..."n A".split("").map((c) => c.charCodeAt(0))];
@@ -83,7 +83,7 @@ describe("TCVN3", () => {
 });
 
 describe("Dựng thửa, gắn nhãn, diện tích thu hồi", () => {
-  const kq = dungThua(docDgn(banDoMau()));
+  const kq = dungThua(docDgn(banDoMau()), CAU_HINH_CU);
 
   test("khép 2 thửa từ đường ranh (kể cả chuỗi phức)", () => {
     expect(kq.thua).toHaveLength(2);
@@ -115,7 +115,7 @@ describe("Dựng thửa, gắn nhãn, diện tích thu hồi", () => {
   });
 
   test("cấu hình lớp đổi được", () => {
-    const khac = dungThua(docDgn(banDoMau()), { ...CAU_HINH_MAC_DINH, ranhThua: [99] });
+    const khac = dungThua(docDgn(banDoMau()), { ...CAU_HINH_CU, ranhThua: [99] });
     expect(khac.thua).toHaveLength(0);
   });
 });

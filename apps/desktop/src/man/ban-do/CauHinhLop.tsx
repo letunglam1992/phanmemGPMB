@@ -81,6 +81,9 @@ export function HopCauHinhLop(p: { dl: DuLieuBanDo; sua: boolean; soTo: string; 
     lopNut: c0.nutThuocTinh?.lop.join(", ") ?? "",
     dong: Object.fromEntries((Object.keys(TEN_TRUONG_NUT) as TruongNut[]).map((k) => [k, c0.nutThuocTinh?.dong[k] !== undefined ? String(c0.nutThuocTinh.dong[k]! + 1) : ""])) as Record<TruongNut, string>,
     dungSaiNoi: c0.dungSaiNoi ? String(c0.dungSaiNoi).replace(".", ",") : "",
+    // BĐ-22 (1.3.11): tỷ lệ bản đồ, lớp nét đo vượt ranh thu hồi (khoản 3 Điều 15 TT 26/2024)
+    tyLe: String(c0.tyLeBanDo ?? 1000),
+    doVuot: (c0.doVuotRanh ?? []).join(", "),
     // BĐ-11: lọc màu / kiểu nét trong lớp ranh thửa, ranh GPMB
     mauRanhThua: (c0.locRanhThua?.mau ?? []).join(", "),
     netRanhThua: (c0.locRanhThua?.kieuNet ?? []).join(", "),
@@ -96,6 +99,8 @@ export function HopCauHinhLop(p: { dl: DuLieuBanDo; sua: boolean; soTo: string; 
   if (!(dtMin >= 0)) loi.push("Diện tích tối thiểu không hợp lệ.");
   if (!(lech > 0 && lech < 100)) loi.push("Tỷ lệ lệch diện tích phải trong khoảng (0; 100) %.");
   if (!(dungSai >= 0 && dungSai <= 1)) loi.push("Dung sai nối đầu mút phải từ 0 đến 1 m.");
+  const tyLe = Number(f.tyLe.replace(/[.\s]/g, ""));
+  if (!(Number.isInteger(tyLe) && tyLe >= 100 && tyLe <= 100000)) loi.push("Tỷ lệ bản đồ 1/… phải là số nguyên từ 100 đến 100.000.");
   const lopNut = dsLop(f.lopNut);
   const dongNut: Partial<Record<TruongNut, number>> = {};
   for (const [k, v] of Object.entries(f.dong)) {
@@ -121,6 +126,8 @@ export function HopCauHinhLop(p: { dl: DuLieuBanDo; sua: boolean; soTo: string; 
     lechDienTichChoPhep: lech / 100,
     nutThuocTinh: lopNut.length ? { lop: lopNut, dong: dongNut } : null,
     ...(dungSai > 0 ? { dungSaiNoi: dungSai } : {}),
+    tyLeBanDo: tyLe,
+    doVuotRanh: dsLop(f.doVuot),
     ...(dsLop(f.mauRanhThua).length || dsLop(f.netRanhThua).length ? { locRanhThua: { mau: dsLop(f.mauRanhThua), kieuNet: dsLop(f.netRanhThua) } } : {}),
     ...(dsLop(f.mauRanhGpmb).length || dsLop(f.netRanhGpmb).length ? { locRanhGpmb: { mau: dsLop(f.mauRanhGpmb), kieuNet: dsLop(f.netRanhGpmb) } } : {}),
   });
@@ -179,6 +186,8 @@ export function HopCauHinhLop(p: { dl: DuLieuBanDo; sua: boolean; soTo: string; 
             <O nhan="Bỏ vùng nhỏ hơn (m²)" goiY="mảnh vụn do vẽ chồng nét"><input value={f.dienTichToiThieu} onChange={(e) => dat("dienTichToiThieu", e.target.value)} disabled={!p.sua} /></O>
             <O nhan="Cờ lệch DT ghi/hình học (%)"><input value={f.lechPhanTram} onChange={(e) => dat("lechPhanTram", e.target.value)} disabled={!p.sua} /></O>
             <O nhan="Nối đầu mút hở (m)" goiY={`bản vẽ không bắt điểm: đầu mút cách đường khác không quá giá trị này thì nối vào (vd. 0,05); trống = không nối. Hiện có ${p.dl.kq.dauTreo?.length ?? 0} đầu mút treo (vòng đỏ trên bản đồ)`}><input value={f.dungSaiNoi} aria-label="Dung sai nối đầu mút" inputMode="decimal" placeholder="trống = không nối" onChange={(e) => dat("dungSaiNoi", e.target.value)} disabled={!p.sua} /></O>
+            <O nhan="Tỷ lệ bản đồ 1/…" goiY="mẫu số tỷ lệ (vd. 1000) — tính độ dài đo vượt ranh thu hồi 1,5–2,0 cm trên bản đồ (khoản 3 Điều 15 TT 26/2024)"><input value={f.tyLe} aria-label="Tỷ lệ bản đồ" inputMode="numeric" onChange={(e) => dat("tyLe", e.target.value)} disabled={!p.sua} /></O>
+            <O nhan="Lớp nét đo vượt ranh thu hồi" goiY="nét hở nối từ ranh thửa ra ngoài phạm vi thu hồi (đo không trọn thửa — khoản 3 Điều 15 TT 26/2024): không dùng làm ranh thửa; thửa có nét này lệch DT ghi thì gắn cờ “Đo không trọn thửa”"><input value={f.doVuot} aria-label="Lớp nét đo vượt ranh thu hồi" placeholder="vd. 9, 23" onChange={(e) => dat("doVuot", e.target.value)} disabled={!p.sua} /></O>
           </div>
           <div className="luoi" style={{ gap: 8, gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }} title="BĐ-11: bản đồ dồn nhiều loại đường vào một lớp — chỉ lấy đường có màu / kiểu nét này (số, cách dấu phẩy); trống = lấy tất cả">
             <O nhan="Ranh thửa: chỉ màu"><input aria-label="Ranh thửa chỉ màu" value={f.mauRanhThua} onChange={(e) => dat("mauRanhThua", e.target.value)} disabled={!p.sua} placeholder="vd. 3, 7" /></O>

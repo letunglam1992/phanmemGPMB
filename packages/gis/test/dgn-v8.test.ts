@@ -15,7 +15,7 @@ import {
   LoiDgn,
   nhanDangNutThuocTinh,
   thongKeLop,
-  CAU_HINH_MAC_DINH,
+  CAU_HINH_CU,
   type PhanTuChu,
 } from "../src/index.js";
 import { datMau, datPhamViO, ptBangMau, ptMucLop, ptBanSaoO, ptChu, ptChuKhongDau, ptCung, ptDinhNghiaO, ptDuong, ptKichThuoc, ptKieu, ptNutChu, ptPhuc, vietCfb, vietDgnV8 } from "./viet-dgn-v8.js";
@@ -98,7 +98,7 @@ describe("DGN V8", () => {
   test("nhận dạng nút thuộc tính gCadas và lớp chủ đứng riêng; dựng thửa đủ tờ/thửa/loại/chủ", () => {
     const ban = docDgn(banDoThu());
     expect(nhanDangNutThuocTinh(ban)).toMatchObject({ lop: [19], dong: { soTo: 0, soThua: 1, loaiDat: 3, chuSuDung: 4 }, soNut: 6 });
-    const g = goiYCauHinh(ban);
+    const g = goiYCauHinh(ban, CAU_HINH_CU);
     expect(g.cauHinh.chuSuDung).toEqual([54]);
     expect(g.ghiChu.join(" ")).toMatch(/lớp 19/);
     const kq = dungThua(ban, g.cauHinh);
@@ -116,7 +116,7 @@ describe("DGN V8", () => {
 
   test("tên chủ trong nút khác nhãn chủ đứng riêng → gắn cờ Nhiều chủ để cán bộ kiểm tra", () => {
     const ban = docDgn(banDoThu({ chuMauThuan: true }));
-    const kq = dungThua(ban, goiYCauHinh(ban).cauHinh);
+    const kq = dungThua(ban, goiYCauHinh(ban, CAU_HINH_CU).cauHinh);
     const t3 = kq.thua.find((t) => t.soThua === "3")!;
     expect(t3.nhan.map((n) => n.chu)).toEqual(expect.arrayContaining(["Quàng Văn Chung", "Người Khác"]));
     expect(t3.co).toContain("NHIEU_CHU");
@@ -124,7 +124,7 @@ describe("DGN V8", () => {
 
   test("cấu hình mặc định (không nút): thiếu số tờ/chủ được gắn cờ; thống kê lớp", () => {
     const ban = docDgn(banDoThu());
-    const kq = dungThua(ban, CAU_HINH_MAC_DINH);
+    const kq = dungThua(ban, CAU_HINH_CU);
     expect(kq.thua.every((t) => t.co.includes("THIEU_SO_TO"))).toBe(true);
     const tk = new Map(thongKeLop(ban).map((x) => [x.lop, x]));
     expect(tk.get(19)).toMatchObject({ soChu: 30, soNut: 6 });
@@ -194,7 +194,7 @@ describe("DGN V8 — cung tròn, ô dùng chung, kích thước (0.9.0)", () => 
     gan(vung[1]!.diem[2]!, X0 + 12, Y0 + 4);
     expect(vung[1]!.lop).toBe(63);
     expect(b.canhBao.join(" ")).toMatch(/Đã dựng 2\/3 ô dùng chung .*thiếu định nghĩa: KHONGCO/);
-    expect(dungThua(b, { ...CAU_HINH_MAC_DINH, ranhThua: [62, 63] }).thua).toHaveLength(0);
+    expect(dungThua(b, { ...CAU_HINH_CU, ranhThua: [62, 63] }).thua).toHaveLength(0);
   });
 
   test("chống vẽ sai (đường kéo dài): thành phần ô ngoài phạm vi ô, kích thước có điểm lệch xa → không vẽ, có cảnh báo", async () => {
@@ -254,7 +254,7 @@ describe.skipIf(!tep || !existsSync(tep))("Tệp DGN V8i thật (GPMB_DGN_V8)", 
   test("đọc đủ phần tử, khép thửa, nhận nút thuộc tính", () => {
     const ban = docDgn(readFileSync(tep!));
     expect(ban.canhBao.join(" ")).not.toMatch(/lệch/);
-    const g = goiYCauHinh(ban);
+    const g = goiYCauHinh(ban, CAU_HINH_CU);
     expect(g.cauHinh.nutThuocTinh).toBeTruthy();
     const kq = dungThua(ban, g.cauHinh);
     const coSoTo = kq.thua.filter((t) => t.soTo).length;
@@ -267,7 +267,7 @@ describe.skipIf(!tep || !existsSync(tep))("Tệp DGN V8i thật (GPMB_DGN_V8)", 
 
   test("không có ranh GPMB: gợi ý lớp 40 (thửa đã thu hồi) và lớp 62 (nhãn hiện trạng)", () => {
     const ban = docDgn(readFileSync(tep!));
-    const g = goiYCauHinh(ban);
+    const g = goiYCauHinh(ban, CAU_HINH_CU);
     expect(g.cauHinh.ranhGpmb).toEqual([40]);
     expect(g.cauHinh.nhanHienTrang).toEqual([62]);
     const kq = dungThua(ban, g.cauHinh);

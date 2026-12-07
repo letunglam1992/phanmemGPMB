@@ -3,7 +3,7 @@
  * hiện trạng GPMB (vd. DC5 lớp 62 "Đã GPMB" / "Chưa GPMB" / "NQH"). Dữ liệu tổng hợp, không dùng tệp thật.
  */
 import { describe, expect, test } from "vitest";
-import { docDgn, dungThua, goiYCauHinh, loaiHienTrangBanDo, tenLopPl21, tinhDienTichThuHoi } from "../src/index.js";
+import { docDgn, dungThua, goiYCauHinh, loaiHienTrangBanDo, tenLopPl21, tinhDienTichThuHoi, CAU_HINH_CU } from "../src/index.js";
 import { ptChu, ptDuong, ptNutChu, vietDgnV8 } from "./viet-dgn-v8.js";
 
 const X0 = 500000, Y0 = 2350000;
@@ -46,7 +46,7 @@ describe("Nhãn hiện trạng GPMB trên bản đồ", () => {
 
   test("gợi ý lớp 62 là nhãn hiện trạng, gắn nhãn vào đúng thửa", () => {
     const ban = banDo();
-    const g = goiYCauHinh(ban);
+    const g = goiYCauHinh(ban, CAU_HINH_CU);
     expect(g.cauHinh.nhanHienTrang).toEqual([62]);
     const kq = dungThua(ban, g.cauHinh);
     const theoSo = new Map(kq.thua.map((t) => [t.soThua, t]));
@@ -55,7 +55,7 @@ describe("Nhãn hiện trạng GPMB trên bản đồ", () => {
 
   test("bản đồ không có lớp hiện trạng: không gợi ý, trường để trống", () => {
     const ban = banDo({ coLop62: false });
-    const g = goiYCauHinh(ban);
+    const g = goiYCauHinh(ban, CAU_HINH_CU);
     expect(g.cauHinh.nhanHienTrang ?? []).toEqual([]);
     expect(dungThua(ban, g.cauHinh).thua.every((t) => t.hienTrangBanDo === undefined)).toBe(true);
   });
@@ -64,7 +64,7 @@ describe("Nhãn hiện trạng GPMB trên bản đồ", () => {
 describe("Lớp vùng thửa đã thu hồi (không có ranh GPMB)", () => {
   test("gợi ý lớp 40 làm phạm vi thu hồi, ghi chú yêu cầu cán bộ xác nhận", () => {
     const ban = banDo();
-    const g = goiYCauHinh(ban);
+    const g = goiYCauHinh(ban, CAU_HINH_CU);
     expect(g.cauHinh.ranhGpmb).toEqual([40]);
     expect(g.ghiChu.join(" ")).toMatch(/lớp 40 có 3 vùng/);
     expect(g.ghiChu.join(" ")).toMatch(/xác nhận/);
@@ -72,7 +72,7 @@ describe("Lớp vùng thửa đã thu hồi (không có ranh GPMB)", () => {
 
   test("hợp nhiều vùng: đúng 3 thửa thu hồi toàn bộ, 300 m²", () => {
     const ban = banDo();
-    const g = goiYCauHinh(ban);
+    const g = goiYCauHinh(ban, CAU_HINH_CU);
     const kq = dungThua(ban, g.cauHinh);
     expect(kq.vungGpmb).toHaveLength(3);
     const th = new Map(tinhDienTichThuHoi(kq.thua, kq.vungGpmb.map((v) => v.vong)).map((x) => [x.ma, x]));
@@ -112,7 +112,7 @@ describe("1.0.7 — ranh thửa vẽ trên nhiều lớp", () => {
       ["7", String(i + 1), "Bản Mé", "CLN", `Chủ ${i + 1}`].forEach((c, k) => chu.push(ptChu(c, X0 + x + 3, Y0 + y + 8 - k, { lop: 19, thanhPhan: true, unicode: true })));
     }
     const ban = docDgn(vietDgnV8([hinh, chu]));
-    const g = goiYCauHinh(ban);
+    const g = goiYCauHinh(ban, CAU_HINH_CU);
     expect([...g.cauHinh.ranhThua].sort((a, b) => a - b)).toEqual([10, 20, 30]);
     expect(g.ghiChu.join(" ")).toMatch(/thêm lớp .*20.*vào lớp ranh thửa|thêm lớp .*30.*vào lớp ranh thửa/);
     expect(g.ghiChu.join(" ")).toMatch(/Lớp 30 là ranh thửa nên không dùng làm lớp ranh GPMB/);
@@ -146,7 +146,7 @@ describe("1.3.5 — nhãn kép trên ba lớp riêng (loại đất · số th�
   };
   test("gợi ý cấu hình: số thửa lớp 13 (trên), diện tích lớp 4, loại đất lớp 2, chủ lớp 54; dựng đủ 6 thửa", () => {
     const b = ban();
-    const g = goiYCauHinh(b);
+    const g = goiYCauHinh(b, CAU_HINH_CU);
     expect([g.cauHinh.soThua, g.cauHinh.dienTich, g.cauHinh.loaiDat, g.cauHinh.chuSuDung, g.cauHinh.nhanThua]).toEqual([[13], [4], [2], [54], []]);
     expect(g.ghiChu.join(" ")).toContain("Nhãn kép 6 thửa");
     for (const pt of b.phanTu) pt.soToTep = "TĐ 52-2025";

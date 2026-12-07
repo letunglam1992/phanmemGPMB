@@ -6,6 +6,7 @@ import { HopThoai } from "../../thanh-phan/chung";
 import { hoMoi } from "../DuAn";
 import { boSinhMa, mauMaCua } from "../../ma-ho";
 import { type DuLieuBanDo, TEN_CO } from "./du-lieu";
+import { lechCanXacNhan } from "./DoiChieuPl21";
 
 export function HopTaoHo(p: {
   duAn: DuAn;
@@ -33,6 +34,8 @@ export function HopTaoHo(p: {
   }, [p]);
   const [dangTao, setDangTao] = useState(false);
   const [daXacNhan, setDaXacNhan] = useState(false);
+  // BĐ-20 (1.3.11): lớp lệch Phụ lục 21 chưa xác nhận (thẻ Đối chiếu Phụ lục 21) → chưa tạo hồ sơ
+  const lechPl21 = lechCanXacNhan(p.duAn, p.dl);
   // Thửa có nghi vấn: cán bộ phải xác nhận đã kiểm tra trước khi tạo hồ sơ
   const nghiVan = (t: ThuaBanDo): string[] => {
     const ds: string[] = t.co.map((c) => TEN_CO[c] ?? c);
@@ -45,6 +48,7 @@ export function HopTaoHo(p: {
   const tao = async () => {
     if (!quyen("SUA_HO_SO")) return bao("Tài khoản không có quyền tạo hồ sơ", "loi");
     if (soNghiVan > 0 && !daXacNhan) return bao("Cần xác nhận đã kiểm tra các thửa có nghi vấn", "loi");
+    if (lechPl21.length) return bao("Cần xác nhận các lớp lệch Phụ lục 21 ở thẻ “Đối chiếu Phụ lục 21”", "loi");
     setDangTao(true);
     // Mã theo mẫu của dự án, tiếp số lớn nhất đang dùng — không trùng hồ sơ đã có (P0-3)
     const maMoi = boSinhMa(hoCua(p.duAn.id, true).map((h) => h.ma), mauMaCua(p.duAn));
@@ -96,7 +100,7 @@ export function HopTaoHo(p: {
       chan={
         <>
           <button className="nut" onClick={p.dong}>Hủy</button>
-          <button className="nut nut-chinh" disabled={dangTao || nhom.length === 0 || (soNghiVan > 0 && !daXacNhan)} onClick={tao}>{dangTao ? "Đang tạo…" : `Tạo ${nhom.length} hồ sơ (${soThua} thửa)`}</button>
+          <button className="nut nut-chinh" disabled={dangTao || nhom.length === 0 || (soNghiVan > 0 && !daXacNhan) || lechPl21.length > 0} title={lechPl21.length ? `Còn ${lechPl21.length} lớp lệch Phụ lục 21 chưa xác nhận — xác nhận ở thẻ “Đối chiếu Phụ lục 21”` : undefined} onClick={tao}>{dangTao ? "Đang tạo…" : `Tạo ${nhom.length} hồ sơ (${soThua} thửa)`}</button>
         </>
       }
     >

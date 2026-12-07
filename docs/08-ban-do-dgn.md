@@ -261,3 +261,25 @@ Còn lại: 11 / 14 thửa không có số thửa (bộ nhãn không ghi DT, ho�
    thành T{tờ}-{thửa}). Thẻ báo số thửa lặp ngay trong vùng chọn (vùng chọn trùm hai tờ). Thửa đã gắn hồ sơ: hỏi lại trước khi đổi
    (đổi mã làm mất liên kết vị trí).
 
+## 12. Nhận dạng lớp theo Phụ lục 21 TT 26/2024 và mẫu của đơn vị tư vấn (1.3.11, QD-55, BĐ-19…23)
+
+Căn cứ: điểm d khoản 1 Điều 16 (phân lớp theo Phụ lục 21, tận dụng lớp bỏ trống); mục I Phụ lục 21 (10 ranh thửa hiện trạng, 61
+ranh giấy tờ, 13 số thửa/gạch, 2 loại đất, 4 diện tích, 29 loại đất pháp lý; 21, 23, 31, 32, 38 "Là ranh giới thửa"; 24, 33
+"Không là ranh giới thửa"; loại đất, diện tích "Nằm trong đường bao thửa"); khoản 3 Điều 15 (đo không trọn thửa, đo vượt ra
+ngoài ranh thu hồi 1,5–2,0 cm trên bản đồ).
+
+| Mã | Nội dung | Ghi chú |
+|---|---|---|
+| BĐ-19 | Mặc định PL 21: ranh 10, nhãn 13, loại đất 2, DT 4, tỷ lệ 1/1000; lớp chủ, số tờ, ranh GPMB trống (PL 21 không quy định) | Bố trí cũ (`CAU_HINH_CU`) chỉ khi dựng được nhiều thửa đúng nhãn hơn; dự án nạp trước 1.3.11 giữ cũ |
+| BĐ-20 | Thẻ "Đối chiếu Phụ lục 21" ở màn Bản đồ; lớp lệch phải xác nhận trước khi tạo hồ sơ | Chỉ chặn bản đồ `chuanLop: "PL21"` |
+| BĐ-21 | Cột "Quan hệ": 24, 33 không bổ sung làm ranh thửa; dòng "Nhãn trong đường bao thửa" đếm nhãn đặt ngoài | |
+| BĐ-22 | Ô "Tỷ lệ bản đồ", "Lớp nét đo vượt ranh thu hồi"; tự dò lớp đo vượt; cờ "Đo không trọn thửa" | Nối đoạn rời trước khi đo (≤ 1 cm) |
+| BĐ-23 | Mẫu lưu kèm đơn vị tư vấn, lớp lệch đã ghi nhận; mẫu có sẵn "Tổng tuyến" (chủ 16, GPMB 14, đo vượt 9, 23, 46) | Mẫu có sẵn chỉ thắng khi hơn hẳn gợi ý tự động |
+
+Đo trên 2 tệp thật (đọc tại chỗ): Hát Lót — 779 thửa, 768 có số thửa, 522 có chủ, đo vượt nhận lớp 9, 23; Cò Nòi — 1.276 thửa,
+1.262 có số thửa, 941 có chủ, đo vượt lớp 9, 2 cờ "Lệch DT" chuyển thành "Đo không trọn thửa". Cả hai khớp mẫu tổng tuyến; không
+tệp nào phải lùi về bố trí cũ.
+
+Hạn chế: lớp 46 (một nét dài 317 m) không tự nhận là nét đo vượt — đã có trong mẫu tổng tuyến, hoặc cán bộ nhập ở ô cấu hình;
+ngưỡng 60% / 2 cm × tỷ lệ là ngưỡng nhận dạng của phần mềm (khoản 3 Điều 15 chỉ quy định độ dài đo vượt), cán bộ xác nhận.
+

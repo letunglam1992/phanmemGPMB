@@ -1,6 +1,6 @@
 /** Đọc DXF (0.9.27): tệp dựng trong kiểm thử, không dùng bản đồ thật. */
 import { describe, expect, test } from "vitest";
-import { chuMtext, docDgn, docDxf, dungThua, giaiMaNhan, LoiDgn, CAU_HINH_MAC_DINH, type PhanTuChu, type PhanTuHinh } from "../src/index.js";
+import { chuMtext, docDgn, docDxf, dungThua, giaiMaNhan, LoiDgn, CAU_HINH_CU, type PhanTuChu, type PhanTuHinh } from "../src/index.js";
 
 const X0 = 500000, Y0 = 2350000;
 const nhom = (...cap: (string | number)[]) => cap.map(String).join("\n");
@@ -28,7 +28,7 @@ describe("Đọc bản đồ DXF", () => {
     });
     const ban = docDgn(bytes(s));
     expect(ban.phanTu.filter((p) => p.loai === "VUNG")).toHaveLength(1);
-    const kq = dungThua(ban, CAU_HINH_MAC_DINH);
+    const kq = dungThua(ban, CAU_HINH_CU);
     expect(kq.thua.map((t) => [t.soTo, t.soThua, Math.round(t.dienTichHinhHoc)]).sort()).toEqual([["7", "12", 100], ["7", "13", 100]]);
   });
 
@@ -98,26 +98,26 @@ describe("Nhãn thửa nhiều nội dung, số tờ nhập tay (0.9.27)", () =>
   });
   test("diện tích số nguyên ('1310') hoặc có phân cách nghìn ('1.310,0')", () => {
     for (const s of ["1310", "1.310,0"]) {
-      const t = dungThua(docDgn(bytes(thua(s), false))).thua[0]!;
+      const t = dungThua(docDgn(bytes(thua(s), false)), CAU_HINH_CU).thua[0]!;
       expect([t.soThua, t.dienTichGhi]).toEqual(["13", 1310]);
     }
   });
   test("số tờ cán bộ nhập cho tệp dùng cho mọi thửa của tệp — 1.3.5: ưu tiên hơn số tờ đọc trên bản đồ; không nhập thì đọc theo lớp", () => {
     const ban = docDgn(bytes(thua("1310,0"), false));
     ban.phanTu.forEach((pt) => (pt.soToTep = "21"));
-    const t = dungThua(ban).thua[0]!;
+    const t = dungThua(ban, CAU_HINH_CU).thua[0]!;
     expect([t.soTo, t.soToNhapTay, t.co.includes("THIEU_SO_TO")]).toEqual(["21", true, false]);
     const ban2 = docDgn(bytes(thua("1310,0", [text("5", "7", 20, 5)]), false));
-    expect(dungThua(ban2).thua[0]!.soTo).toBe("7");
+    expect(dungThua(ban2, CAU_HINH_CU).thua[0]!.soTo).toBe("7");
     ban2.phanTu.forEach((pt) => (pt.soToTep = "TĐ 52-2025"));
-    const t2 = dungThua(ban2).thua[0]!;
+    const t2 = dungThua(ban2, CAU_HINH_CU).thua[0]!;
     expect([t2.soTo, t2.soToNhapTay, t2.co.includes("NHIEU_SO_TO")]).toEqual(["TĐ 52-2025", true, false]);
   });
   test("lớp loại đất, diện tích riêng do cán bộ chọn", () => {
     const s = dxf({ thucThe: [lw("10", [[0, 0], [40, 0], [40, 32.75], [0, 32.75]]), text("LOAI DAT", "CLN", 5, 15), text("4", "13", 15, 17), text("DIEN TICH", "1310", 14, 12)] });
     const ban = docDgn(bytes(s));
     const lop = (ten: string) => Number(Object.entries((ban as { tenLop?: Record<number, string> }).tenLop!).find(([, v]) => v === ten)![0]);
-    const t = dungThua(ban, { ...CAU_HINH_MAC_DINH, loaiDat: [lop("LOAI DAT")], dienTich: [lop("DIEN TICH")] }).thua[0]!;
+    const t = dungThua(ban, { ...CAU_HINH_CU, loaiDat: [lop("LOAI DAT")], dienTich: [lop("DIEN TICH")] }).thua[0]!;
     expect([t.loaiDatBanDo, t.soThua, t.dienTichGhi]).toEqual(["CLN", "13", 1310]);
   });
 });

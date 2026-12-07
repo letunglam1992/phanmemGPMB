@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CAU_HINH_MAC_DINH, docDgn, dungThua, tinhDienTichThuHoi } from "@gpmb/gis";
+import { CAU_HINH_CU, docDgn, dungThua, tinhDienTichThuHoi } from "@gpmb/gis";
 import cs0 from "../../../policy/goi/sonla-2026-03-31.json";
 import type { BoChinhSach } from "@gpmb/core";
 import { taoDuAnTapHuan } from "../src/tap-huan";
@@ -10,7 +10,7 @@ describe("Dự án tập huấn (1.0.20, D2)", () => {
   it("bản đồ DXF giả lập: 18 thửa tờ 12, ranh GPMB cắt hàng giữa — thửa 7–12 thu hồi 450 m²", () => {
     const { banDo } = taoDuAnTapHuan("2026-10-19");
     const ban = docDgn(banDo);
-    const kq = dungThua(ban, CAU_HINH_MAC_DINH);
+    const kq = dungThua(ban, CAU_HINH_CU);
     expect(kq.thua).toHaveLength(18);
     expect(new Set(kq.thua.map((t) => t.soTo))).toEqual(new Set(["12"]));
     expect(kq.thua.every((t) => Math.round(t.dienTichHinhHoc) === 750)).toBe(true);

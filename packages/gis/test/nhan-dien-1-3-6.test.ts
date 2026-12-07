@@ -3,7 +3,7 @@
  * vào kho), dựng lại bằng tệp tổng hợp (họ tên, số liệu giả).
  */
 import { describe, expect, test } from "vitest";
-import { docDgn, dungThua, goiYCauHinh, nhanDangNutThuocTinh, dienTichGpmbGhi, goiYSoTo, docSoVn, noiDauMut, CAU_HINH_MAC_DINH } from "../src/index.js";
+import { docDgn, dungThua, goiYCauHinh, nhanDangNutThuocTinh, dienTichGpmbGhi, goiYSoTo, docSoVn, noiDauMut, CAU_HINH_MAC_DINH , CAU_HINH_CU } from "../src/index.js";
 import { ptChu, ptDuong, ptNutChu, vietDgnV8 } from "./viet-dgn-v8.js";
 
 const X0 = 500000, Y0 = 2350000;
@@ -177,14 +177,14 @@ describe("Ranh GPMB dạng tuyến", () => {
   test("hai nét mép tuyến không khép đầu → vùng nối hai đầu (NOI_HAI_DAU); nét đã khép thì không nối", async () => {
     const { khepHaiDau } = await import("../src/index.js");
     const ban = docDgn(vietDgnV8([[...luoi(), ptDuong(4, [d(-20, 4), d(15, 4), d(60, 5)], { lop: 30 }), ptDuong(4, [d(-20, 14), d(15, 14), d(60, 15)], { lop: 30 })]]));
-    const v = dungThua(ban).vungGpmb;
+    const v = dungThua(ban, CAU_HINH_CU).vungGpmb;
     expect(v).toHaveLength(1);
     expect(v[0]!.nguon).toBe("NOI_HAI_DAU");
     expect(v[0]!.dienTich).toBeCloseTo(800, 0);
     // đoạn nối dài hơn 1/4 nét ngắn → không nối
     expect(khepHaiDau([[{ x: 0, y: 0 }, { x: 10, y: 0 }], [{ x: 0, y: 30 }, { x: 10, y: 30 }]])).toBeNull();
     const kin = docDgn(vietDgnV8([[...luoi(), ptDuong(6, [d(-5, -5), d(35, -5), d(35, 25), d(-5, 25), d(-5, -5)], { lop: 30 })]]));
-    expect(dungThua(kin).vungGpmb.every((x) => x.nguon !== "NOI_HAI_DAU")).toBe(true);
+    expect(dungThua(kin, CAU_HINH_CU).vungGpmb.every((x) => x.nguon !== "NOI_HAI_DAU")).toBe(true);
   });
 });
 

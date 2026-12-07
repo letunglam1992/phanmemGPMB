@@ -72,6 +72,11 @@ liệu mà không chỉ ra chỗ sai.
 | BĐ-16 | **Nhãn đặt ngoài thửa** | Gán bộ nhãn cho vùng chưa nhãn khi DT ghi khớp (±2%) đúng một vùng trong 20 m; cờ "Nhãn ngoài thửa (gán theo diện tích khớp)" | +232 / +275 thửa có số thửa trên 2 tệp tổng tuyến thật | Vừa **1.3.11: đã làm** |
 | BĐ-17 | **Số thửa lặp — gán số tờ theo đoạn** | Cảnh báo khi nạp; quét khung thửa của một tờ → "Gán số tờ" (`banDo.soToGan`) | Tổng tuyến ghép nhiều tờ, không ghi số tờ | Vừa **1.3.11: đã làm** — chưa tự nhận ranh giới tờ |
 | BĐ-18 | **Ranh GPMB nét hở trên lớp khác 30** | Ranh GPMB mặc định trống → lớp nét tự khép ≥ 3 vùng, ≥ 60% trong thửa | Tệp tổng tuyến thật: lớp 14, 95 vùng | Nhỏ **1.3.11: đã làm** |
+| BĐ-19 | **Mặc định theo Phụ lục 21 TT 26/2024** | Ba tầng PL 21 → mẫu đơn vị → dò nội dung; dự án cũ giữ cấu hình | QD-55 | Vừa **1.3.11: đã làm** |
+| BĐ-20 | **Đối chiếu PL 21, xác nhận lớp lệch** | Bảng Đúng/Tận dụng/Lệch; chặn tạo hồ sơ đến khi xác nhận | QD-55 | Vừa **1.3.11: đã làm** |
+| BĐ-21 | **Quan hệ với ranh thửa** | Lớp 24, 33 không làm ranh thửa; nhãn trong đường bao thửa | PL 21 | Nhỏ **1.3.11: đã làm** |
+| BĐ-22 | **Nét đo vượt ranh thu hồi (k3 Đ15)** | Tỷ lệ bản đồ; dò lớp đo vượt; cờ "Đo không trọn thửa" | Tệp thật: lớp 9, 23 | Vừa **1.3.11: đã làm** |
+| BĐ-23 | **Mẫu theo đơn vị tư vấn** | Mẫu lưu đơn vị, lớp lệch; mẫu tổng tuyến có sẵn | 2 tệp tổng tuyến | Nhỏ **1.3.11: đã làm** |
 
 Cần người dùng cung cấp để làm tốt: 2–3 tệp bản đồ thật đang gặp khó (đặt ngoài kho, kiểm qua `GPMB_DGN_MAU`), nói rõ thửa
 nào nhận sai — vì các ca trên là suy từ lỗi vẽ phổ biến, chưa chắc trùng hết với tệp đang vướng.

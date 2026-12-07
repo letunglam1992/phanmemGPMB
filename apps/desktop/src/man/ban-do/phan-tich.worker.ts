@@ -7,13 +7,13 @@ import { dungLai, phanTichNhieu, type MauCauHinh } from "./du-lieu";
 import { CAU_HINH_MAC_DINH, goiYCauHinh, type CauHinhLop, type KetQuaDocDgn } from "@gpmb/gis";
 
 export type ViecNen =
-  | { loai: "NHIEU"; ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[]; daChot?: CauHinhLop; mau?: MauCauHinh[] }
+  | { loai: "NHIEU"; ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[]; daChot?: CauHinhLop; mau?: MauCauHinh[]; goc?: CauHinhLop }
   | { loai: "GOI_Y"; ban: KetQuaDocDgn; tenTep: string };
 
 self.onmessage = (e: MessageEvent<ViecNen>) => {
   try {
     const v = e.data;
-    if (v.loai === "NHIEU") postMessage({ ok: phanTichNhieu(v.ds, v.daChot, v.mau ?? []) });
+    if (v.loai === "NHIEU") postMessage({ ok: phanTichNhieu(v.ds, v.daChot, v.mau ?? [], v.goc) });
     else {
       const g = goiYCauHinh(v.ban, CAU_HINH_MAC_DINH, v.tenTep);
       postMessage({ ok: { ...dungLai(v.ban, g.cauHinh, true, g.ghiChu), khung: { soToGoiY: g.soToGoiY, dienTichGpmbGhi: g.dienTichGpmbGhi, lopThuaNgoai: g.lopThuaNgoai } } });
