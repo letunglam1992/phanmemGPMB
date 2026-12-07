@@ -4,6 +4,13 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.3.14
+
+- Nhận dạng lớp khi nạp bản đồ tổng tuyến nhanh hơn thêm khoảng 25–35% (tệp ~1.300 thửa: dò lớp từ khoảng 5 giây còn 3,5–4 giây);
+  kết quả nhận dạng, dựng thửa không đổi.
+- Kiểm thử tự động chống chậm lại trên bản vẽ 2.500 thửa.
+- Sắp xếp lại mã nguồn (máy chủ mạng nội bộ, giao diện) cho dễ bảo trì — không đổi chức năng.
+
 ## 1.3.13
 
 - Nạp bản đồ lớn lần đầu nhanh hơn khoảng 2–3 lần (tệp tổng tuyến ~1.300 thửa: từ khoảng 10 giây còn khoảng 4 giây); màn chờ
