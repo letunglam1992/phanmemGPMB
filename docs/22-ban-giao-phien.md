@@ -1,4 +1,4 @@
-# Bàn giao phiên làm việc (cập nhật 05/12/2026) — để mở phiên mới
+# Bàn giao phiên làm việc (cập nhật 07/12/2026) — để mở phiên mới
 
 Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi làm tiếp trên nhánh claude/token-saving-rules-summary-g9xh6e."*
 
@@ -12,6 +12,14 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
+
+## 1e. Phiên 07/12/2026 — 1.3.11
+
+- BĐ-15…18 (QD-54): bản đồ tổng tuyến — nhãn ngoài thửa gán theo DT khớp, lớp chủ 16, ranh GPMB nét hở lớp 14, gán số tờ theo đoạn.
+- BĐ-19…23 (QD-55, docs/08 §12): mặc định cấu hình lớp theo Phụ lục 21 TT 26/2024 (`CAU_HINH_CU` cho bản đồ cũ), thẻ "Đối chiếu
+  Phụ lục 21" + xác nhận lớp lệch trước khi tạo hồ sơ, nét đo vượt ranh thu hồi (k3 Đ15), mẫu theo đơn vị tư vấn, mẫu tổng tuyến có sẵn.
+- Lưu ý: cấu hình gửi qua luồng nền là bản sao — so cấu hình mặc định theo giá trị (`giong` trong `goi-y-cau-hinh.ts`).
+- Phiên bản trong kho **1.3.11**. Playwright bản đồ: `PW_CHROMIUM=/opt/pw-browsers/chromium`.
 
 ## 1d. Phiên 06–07/12/2026 — 1.3.10 (chưa phát hành)
 
