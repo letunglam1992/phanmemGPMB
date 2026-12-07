@@ -76,4 +76,20 @@ test("BĐ-9: ranh từ tim tuyến + bề rộng mỗi bên → DT thu hồi t�
   await expect(ds).toContainText("tim tuyến + bề rộng (tim.csv) · trái 6 m, phải 4 m — Bản vẽ mặt cắt ngang điển hình (thử)");
   const bang = p.locator(".the.gian table");
   for (const t of ["7-1", "7-2", "7-3", "7-4"]) await expect(bang.locator("tr", { hasText: t })).toContainText("200,0");
+
+  // 1.3.12 (BĐ-9): bề rộng theo đoạn lý trình — 0–40 m: 6 + 4; 40 m–cuối: 2 + 2 → 40 × 10 + 40 × 4 = 560 m²
+  await p.getByRole("button", { name: "Từ tim tuyến + bề rộng…" }).click();
+  await hop.getByLabel("Tệp tọa độ tim tuyến").setInputFiles({ name: "tim2.csv", mimeType: "text/csv", buffer: Buffer.from("Tên điểm,X,Y\nT1,1350010,500000\nT2,1350010,500080\n") });
+  await hop.getByText("Bề rộng thay đổi theo đoạn lý trình").click();
+  await hop.getByLabel("Đến lý trình đoạn 1").fill("40");
+  await hop.getByLabel("Bề rộng trái đoạn 1").fill("6");
+  await hop.getByLabel("Bề rộng phải đoạn 1").fill("4");
+  await hop.getByRole("button", { name: "Thêm đoạn" }).click();
+  await expect(hop.getByLabel("Từ lý trình đoạn 2")).toHaveValue("40");
+  await hop.getByLabel("Bề rộng trái đoạn 2").fill("2");
+  await hop.getByLabel("Bề rộng phải đoạn 2").fill("2");
+  await expect(hop.getByLabel("Kết quả dựng ranh từ tim tuyến")).toContainText("560,0");
+  await hop.getByLabel("Căn cứ bề rộng").fill("Mặt cắt ngang từng đoạn (thử)");
+  await hop.getByRole("button", { name: "Thêm 1 ranh" }).click();
+  await expect(ds).toContainText("tim tuyến + bề rộng (tim2.csv) · bề rộng theo 2 đoạn lý trình — Mặt cắt ngang từng đoạn (thử)");
 });

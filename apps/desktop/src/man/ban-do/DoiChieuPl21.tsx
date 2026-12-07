@@ -3,8 +3,12 @@
  * 26/2024/TT-BTNMT; quan hệ "nằm trong đường bao thửa" của nhãn. Lớp lệch chuẩn: cán bộ xác nhận trước khi tạo hồ sơ từ bản đồ.
  */
 import { useState } from "react";
-import { doiChieuPl21, lechChuaXacNhan, TEN_VAI_TRO } from "@gpmb/gis";
+import { doiChieuPl21, lechChuaXacNhan, thongKeMauRanh, TEN_VAI_TRO } from "@gpmb/gis";
 import type { DuAn } from "../../mo-hinh";
+import { taiXuong } from "../../tai-xuong";
+import { tenTep } from "../../ten-tep";
+import { taoDocx } from "../../van-ban/tai-lieu-don-gian";
+import { taiLieuDoiChieuPl21 } from "./bien-ban-pl21";
 import type { DuLieuBanDo } from "./du-lieu";
 
 const TEN_TT = { DUNG: "Đúng PL 21", TAN_DUNG: "Tận dụng lớp trống", LECH: "Lệch PL 21" } as const;
@@ -23,6 +27,9 @@ export function TheDoiChieuPl21(p: { duAn: DuAn; dl: DuLieuBanDo; xacNhan?: (lec
   const chua = lechChuaXacNhan(ds, p.duAn.banDo?.xacNhanPl21?.lech);
   const nhanNgoai = p.dl.kq.nhanNgoaiThua.length;
   const thuaNhanNgoai = p.dl.kq.thua.filter((t) => t.co.includes("NHAN_NGOAI_THUA") || t.co.includes("GAN_THEO_KHOANG_CACH")).length;
+  // BĐ-24: màu nét ranh — đỏ là ranh theo giấy tờ / quy hoạch / chỉnh lý (điểm d mục 3 PL 22); PL 21 đặt ranh giấy tờ ở lớp 61
+  const mauRanh = mo ? thongKeMauRanh(p.dl.ban, p.dl.cauHinh) : [];
+  const thuaDo = p.dl.kq.thua.filter((t) => t.co.includes("RANH_DO")).length;
   const xn = p.duAn.banDo?.xacNhanPl21;
   // BĐ-23: mẫu của đơn vị tư vấn khớp khi nạp — lớp lệch mẫu đã ghi nhận vẫn do cán bộ bấm xác nhận
   const mau = p.duAn.banDo?.mauNhanDang;
@@ -48,6 +55,17 @@ export function TheDoiChieuPl21(p: { duAn: DuAn; dl: DuLieuBanDo; xacNhan?: (lec
                   <td>{d.ghiChu}</td>
                 </tr>
               ))}
+              {mauRanh.filter((m) => m.do > 0 || m.lop === 61).map((m) => {
+                const lech = m.lop === 61 ? m.khac > 0 : m.do > 0;
+                return (
+                  <tr key={`mau-${m.lop}`}>
+                    <td>Màu nét ranh</td>
+                    <td>{m.lop}</td>
+                    <td><span className={`nhan ${lech ? "nhan-vang" : "nhan-xanh"}`}>{lech ? "Cần xem" : "Đúng PL 22"}</span></td>
+                    <td>{m.do} nét đỏ, {m.khac} nét màu khác. {m.lop === 61 ? "Lớp 61 (ranh theo giấy tờ — PL 21) thể hiện màu đỏ (điểm d mục 3 PL 22)." : `Nét đỏ là ranh theo giấy tờ, quy hoạch hoặc chỉnh lý (điểm d mục 3 PL 22, k4 Đ17) — ${thuaDo} thửa có cờ "Ranh thửa màu đỏ" để cán bộ đối chiếu hồ sơ giấy tờ.`}</td>
+                  </tr>
+                );
+              })}
               <tr>
                 <td>Nhãn trong đường bao thửa</td>
                 <td>—</td>
@@ -62,6 +80,9 @@ export function TheDoiChieuPl21(p: { duAn: DuAn; dl: DuLieuBanDo; xacNhan?: (lec
               {theoMau.length ? `${theoMau.length}/${chua.length} lớp lệch chưa xác nhận đã được ghi nhận là quy ước trong mẫu.` : "Mẫu không ghi nhận thêm lớp lệch nào cần xác nhận."}
             </div>
           )}
+          <div className="nhom-nut">
+            <button className="nut nut-nho" title="Phiếu đối chiếu lớp bản đồ (Word) — kèm hồ sơ kiểm tra bản đồ" onClick={() => void taiXuong(taoDocx(taiLieuDoiChieuPl21(p.duAn, p.dl)), tenTep(`Doi-chieu-PL21 - ${p.duAn.ten}.docx`), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")}>Phiếu đối chiếu (Word)</button>
+          </div>
           {lech.length > 0 && (
             <div className="nhom-nut">
               {xn && !chua.length ? (

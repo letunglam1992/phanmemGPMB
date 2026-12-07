@@ -39,6 +39,27 @@ export function docMauCauHinh(ten: string, bytes: Uint8Array): MauCauHinh {
   if ("phienBan" in x) return { ten, cauHinh: x.cauHinh, ...(x.donVi ? { donVi: x.donVi } : {}), ...(x.lechDaXacNhan?.length ? { lechDaXacNhan: x.lechDaXacNhan } : {}) };
   return { ten, cauHinh: x };
 }
+/** BĐ-27 (1.3.12): tệp mẫu xuất ra (.json) — kèm tên mẫu để nhập ở máy khác. */
+export const xuatMauCauHinh = (m: MauCauHinh) =>
+  new TextEncoder().encode(JSON.stringify({ phienBan: 2, ten: m.ten, donVi: m.donVi, cauHinh: m.cauHinh, lechDaXacNhan: m.lechDaXacNhan }, null, 2));
+
+/** BĐ-27: đọc tệp mẫu nhập vào; sai cấu trúc → ném lỗi có lý do (không nạp cấu hình hỏng). */
+export function nhapMauCauHinh(tenTep: string, bytes: Uint8Array): MauCauHinh {
+  let x: unknown;
+  try {
+    x = JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    throw new Error("Tệp không phải JSON");
+  }
+  const o = (x ?? {}) as { ten?: unknown };
+  const m = docMauCauHinh(typeof o.ten === "string" && o.ten.trim() ? o.ten.trim().slice(0, 60) : tenTep.replace(/\.json$/i, "").slice(0, 60), bytes);
+  const ch = m.cauHinh as unknown as Record<string, unknown>;
+  const mangSo = (v: unknown) => Array.isArray(v) && v.every((n) => Number.isInteger(n) && n >= 0 && n < 1e6);
+  for (const k of ["ranhThua", "nhanThua", "soThua", "soTo", "chuSuDung", "ranhGpmb"]) if (!mangSo(ch[k])) throw new Error(`Mẫu thiếu hoặc sai lớp "${k}"`);
+  if (typeof ch.dienTichToiThieu !== "number" || typeof ch.lechDienTichChoPhep !== "number") throw new Error("Mẫu thiếu ngưỡng diện tích");
+  return m;
+}
+
 export const ghiMauCauHinh = (m: Omit<MauCauHinh, "ten" | "coSan">) => new TextEncoder().encode(JSON.stringify({ phienBan: 2, cauHinh: m.cauHinh, donVi: m.donVi, lechDaXacNhan: m.lechDaXacNhan }));
 
 const lechCua = (ch: CauHinhLop) => doiChieuPl21(ch).filter((d) => d.trangThai === "LECH").map((d) => d.khoa);
@@ -49,7 +70,7 @@ const TONG_TUYEN: CauHinhLop = { ...CAU_HINH_MAC_DINH, chuSuDung: [16], ranhGpmb
  * đúng nhãn hơn gợi ý tự động.
  */
 export const MAU_CO_SAN: MauCauHinh[] = [
-  { ten: "Tổng tuyến (chủ lớp 16, ranh GPMB lớp 14, đo vượt lớp 9, 23, 46)", donVi: "Theo 2 bản đồ tổng tuyến người dùng gửi 07/12/2026 (chưa ghi tên đơn vị)", cauHinh: TONG_TUYEN, lechDaXacNhan: lechCua(TONG_TUYEN), coSan: true },
+  { ten: "Tổng tuyến (chủ lớp 16, ranh GPMB 14, đo vượt 9, 23, 46)", donVi: "Theo 2 bản đồ tổng tuyến người dùng gửi 07/12/2026 (chưa ghi tên đơn vị)", cauHinh: TONG_TUYEN, lechDaXacNhan: lechCua(TONG_TUYEN), coSan: true },
 ];
 
 /** BĐ-23: mẫu có cùng lớp chủ, lớp ranh GPMB (và lớp đo vượt nằm trong lớp của mẫu) với cấu hình đang dùng. */
@@ -220,6 +241,7 @@ export const TEN_CO: Record<string, string> = {
   GAN_THEO_KHOANG_CACH: "Nút ngoài thửa (gán gần nhất)",
   NHAN_NGOAI_THUA: "Nhãn ngoài thửa (gán theo diện tích khớp)",
   DO_KHONG_TRON: "Đo không trọn thửa (k3 Đ15 TT 26/2024) — DT hình học là phần đã đo",
+  RANH_DO: "Ranh thửa màu đỏ — ranh theo giấy tờ, quy hoạch hoặc chỉnh lý (điểm d mục 3 PL 22, k4 Đ17 TT 26/2024)",
 };
 
 /** Đọc tệp và dựng thửa; không có cấu hình đã chốt thì dùng cấu hình gợi ý từ cấu trúc tệp. */

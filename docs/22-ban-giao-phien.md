@@ -13,6 +13,13 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
 
+## 1f. Phiên 07/12/2026 (tiếp) — 1.3.12 (chưa phát hành)
+
+- BĐ-24 màu nét ranh (PL 22), BĐ-25 gợi ý chia tờ tổng tuyến, BĐ-26 phiếu đối chiếu PL 21 (Word), BĐ-27 xuất/nhập mẫu cấu hình,
+  BĐ-9 bề rộng tim tuyến theo đoạn lý trình (QD-56, docs/08 §13). 1.3.11 chưa phát hành (lệnh chạy workflow bị chặn quyền) —
+  phát hành 1.3.12 gồm cả nội dung 1.3.11.
+- e2e tải tệp: đặt `localStorage["gpmb-hoi-noi-luu"] = "0"` (Chromium có `showSaveFilePicker`, hộp chọn nơi lưu treo ở chế độ ẩn).
+
 ## 1e. Phiên 07/12/2026 — 1.3.11
 
 - BĐ-15…18 (QD-54): bản đồ tổng tuyến — nhãn ngoài thửa gán theo DT khớp, lớp chủ 16, ranh GPMB nét hở lớp 14, gán số tờ theo đoạn.

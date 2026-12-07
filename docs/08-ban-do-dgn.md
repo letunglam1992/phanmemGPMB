@@ -283,3 +283,19 @@ tệp nào phải lùi về bố trí cũ.
 Hạn chế: lớp 46 (một nét dài 317 m) không tự nhận là nét đo vượt — đã có trong mẫu tổng tuyến, hoặc cán bộ nhập ở ô cấu hình;
 ngưỡng 60% / 2 cm × tỷ lệ là ngưỡng nhận dạng của phần mềm (khoản 3 Điều 15 chỉ quy định độ dài đo vượt), cán bộ xác nhận.
 
+## 13. Bản đồ 1.3.12 — màu nét, chia tờ, mẫu, bề rộng theo đoạn (QD-56)
+
+| Mã | Nội dung | Căn cứ / ghi chú |
+|---|---|---|
+| BĐ-24 | Nét ranh thửa đỏ → cờ "Ranh thửa màu đỏ"; thẻ Đối chiếu PL 21 thống kê nét đỏ / màu khác của lớp ranh thửa và lớp 61 | Điểm d mục 3 PL 22: "màu đỏ … Red = 255, Green = 0, Blue = 0 đối với ranh giới thửa đất theo giấy tờ pháp lý, ranh giới thửa đất theo quy hoạch và ranh giới chỉnh lý"; k4 Đ17 |
+| BĐ-25 | Thẻ "Gợi ý chia tờ" (khi ≥ 3 số thửa lặp): đoạn, khoảng số thửa, số thửa; "Chọn" để xem trên bản đồ; nhập số tờ, gán nhiều đoạn một lần (lưu `banDo.soToGan`) | Quy hoạch động: ít đoạn nhất, cắt ở chỗ số thửa tụt |
+| BĐ-26 | Nút "Phiếu (Word)" ở thẻ Đối chiếu PL 21: lớp, trạng thái, nhãn ngoài thửa, màu nét, đo không trọn, mẫu khớp, người xác nhận, ô ký | Phiếu làm việc, không phải mẫu pháp luật |
+| BĐ-27 | Thẻ "Mẫu cấu hình bản đồ": xem, xuất .json, nhập (kiểm cấu trúc), xóa | Mẫu lưu trong kho — máy chủ mạng nội bộ dùng chung |
+| BĐ-9 | Hộp "Ranh GPMB từ tim tuyến": bề rộng trái/phải theo đoạn lý trình (m dọc tim); đoạn phải liền nhau, phủ đến cuối tuyến | Bề rộng theo hồ sơ thiết kế, bắt buộc ghi căn cứ |
+
+Đo trên 2 tệp tổng tuyến thật (đọc tại chỗ): gợi ý chia mỗi tệp thành 13 đoạn, không đoạn nào lặp số thửa (9–16 ms). Tệp A có
+một quãng tuyến cong, các tờ nằm song song nên bị chia vụn (đoạn 21, 30, 9 thửa) — cán bộ xem lại, quét khung tờ đó.
+
+Hạn chế: trục tuyến lấy theo phân tích thành phần chính tâm nhãn — tuyến vòng cung, chữ U chia kém; tệp không có bảng màu giả
+định bảng màu mặc định MicroStation; chỗ đổi bề rộng tim tuyến là bậc (chưa có đoạn chuyển tiếp vát).
+

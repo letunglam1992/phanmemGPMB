@@ -4,6 +4,14 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.3.12
+
+- Bản đồ: nét ranh thửa màu đỏ (ranh theo giấy tờ, quy hoạch, chỉnh lý — Phụ lục 22 Thông tư 26/2024) được đánh dấu ở thửa và
+  thống kê ở thẻ "Đối chiếu Phụ lục 21"; xuất phiếu đối chiếu ra Word để lưu hồ sơ kiểm tra bản đồ.
+- Bản đồ tổng tuyến: thẻ "Gợi ý chia tờ" chia các thửa thành đoạn (mỗi đoạn một tờ, không lặp số thửa) — nhập số tờ, gán một lần.
+- Thẻ "Mẫu cấu hình bản đồ": xem, xuất, nhập (.json), xóa mẫu theo đơn vị tư vấn.
+- Ranh GPMB từ tim tuyến: bề rộng mỗi bên thay đổi theo đoạn lý trình.
+
 ## 1.3.11
 
 - Bản đồ GPMB tổng tuyến: nhãn số thửa / diện tích đặt ngoài thửa được gán cho thửa có diện tích khớp (cờ "Nhãn ngoài thửa"

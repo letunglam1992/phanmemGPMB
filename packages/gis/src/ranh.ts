@@ -424,3 +424,76 @@ export function ranhTuTimTuyen(tim: Diem[], traiM: number, phaiM: number, goc: "
   if (!vung.length) return { ...rong, chieuDai: line.getLength(), loi: "Không dựng được vùng ranh từ tim tuyến" };
   return { vung, chieuDai: line.getLength(), loi: null };
 }
+
+export interface DoanBeRong {
+  /** Lý trình đầu đoạn tính dọc tim từ điểm đầu tuyến (m) */
+  tuM: number;
+  /** Lý trình cuối đoạn (m); null = đến cuối tuyến */
+  denM: number | null;
+  traiM: number;
+  phaiM: number;
+}
+
+/** Phần tim tuyến từ lý trình a đến b (m, dọc tim). */
+function catTim(v: Diem[], a: number, b: number): Diem[] {
+  const kq: Diem[] = [];
+  let s = 0;
+  for (let i = 1; i < v.length; i++) {
+    const p = v[i - 1]!, q = v[i]!;
+    const l = Math.hypot(q.x - p.x, q.y - p.y);
+    const diem = (t: number) => ({ x: p.x + ((q.x - p.x) * (t - s)) / l, y: p.y + ((q.y - p.y) * (t - s)) / l });
+    if (s + l >= a && s <= b) {
+      if (!kq.length) kq.push(a >= s ? diem(a) : p);
+      if (b <= s + l) {
+        kq.push(diem(b));
+        break;
+      }
+      kq.push(q);
+    }
+    s += l;
+  }
+  return kq;
+}
+
+/**
+ * BĐ-9 (1.3.12): ranh GPMB từ tim tuyến, bề rộng mỗi bên thay đổi theo đoạn lý trình (hồ sơ thiết kế: mặt cắt ngang từng đoạn).
+ * Các đoạn phải liền nhau, phủ từ lý trình 0 đến cuối tuyến. Chỗ đổi bề rộng là bậc vuông góc với tim (đầu đoạn cắt phẳng); chỗ
+ * đổi trùng góc ngoặt được bù phần góc theo bề rộng nhỏ hơn của hai đoạn.
+ */
+export function ranhTuTimTuyenTheoDoan(tim: Diem[], doan: DoanBeRong[], goc: "TRON" | "VAT" = "TRON"): KetQuaTimTuyen {
+  const v: Diem[] = [];
+  for (const d of tim) if (!v.length || Math.hypot(d.x - v[v.length - 1]!.x, d.y - v[v.length - 1]!.y) > 1e-6) v.push(d);
+  if (v.length < 2) return { vung: [], chieuDai: 0, loi: `Tim tuyến cần ít nhất 2 điểm (có ${v.length})` };
+  const L = gf.createLineString(v.map((d) => new Coordinate(d.x, d.y))).getLength();
+  if (doan.length <= 1) return ranhTuTimTuyen(v, doan[0]?.traiM ?? NaN, doan[0]?.phaiM ?? NaN, goc);
+  const ds = [...doan].sort((a, b) => a.tuM - b.tuM);
+  const loi = (s: string): KetQuaTimTuyen => ({ vung: [], chieuDai: L, loi: s });
+  if (Math.abs(ds[0]!.tuM) > 0.01) return loi("Đoạn đầu phải bắt đầu từ lý trình 0");
+  for (let i = 0; i < ds.length; i++) {
+    const d = ds[i]!, den = d.denM ?? L;
+    if (!(den > d.tuM)) return loi(`Đoạn ${i + 1}: lý trình cuối phải lớn hơn lý trình đầu`);
+    if (i < ds.length - 1 && (d.denM === null || Math.abs(ds[i + 1]!.tuM - d.denM) > 0.01)) return loi(`Đoạn ${i + 1} và ${i + 2} không liền nhau`);
+    if (i === ds.length - 1 && d.denM !== null && Math.abs(d.denM - L) > 0.5) return loi(`Đoạn cuối phải kết thúc ở cuối tuyến (${L.toFixed(2)} m) — để trống lý trình cuối nếu đến hết tuyến`);
+    if (![d.traiM, d.phaiM].every((w) => Number.isFinite(w) && w >= 0) || d.traiM + d.phaiM <= 0) return loi(`Đoạn ${i + 1}: bề rộng mỗi bên phải là số không âm, ít nhất một bên > 0`);
+  }
+  const phan: Geometry[] = [];
+  const them = (r: KetQuaTimTuyen) => {
+    for (const x of r.vung) phan.push(gf.createPolygon(gf.createLinearRing(x.vong[0]!.map((d) => new Coordinate(d.x, d.y)).concat([new Coordinate(x.vong[0]![0]!.x, x.vong[0]![0]!.y)]))));
+  };
+  ds.forEach((d) => them(ranhTuTimTuyen(catTim(v, d.tuM, Math.min(d.denM ?? L, L)), d.traiM, d.phaiM, goc)));
+  // bù góc tại chỗ đổi bề rộng (đoạn tim ngắn quanh điểm đổi, bề rộng nhỏ hơn của hai đoạn)
+  for (let i = 1; i < ds.length; i++) {
+    const b = ds[i]!.tuM;
+    const t = Math.min(ds[i - 1]!.traiM, ds[i]!.traiM), p = Math.min(ds[i - 1]!.phaiM, ds[i]!.phaiM);
+    if (t + p > 0) them(ranhTuTimTuyen(catTim(v, Math.max(0, b - 0.05), Math.min(L, b + 0.05)), t, p, goc));
+  }
+  let g = phan[0]!;
+  for (const x of phan.slice(1)) g = OverlayOp.overlayOp(g, x, OverlayOp.UNION);
+  const vung: KetQuaTimTuyen["vung"] = [];
+  for (let i = 0; i < g.getNumGeometries(); i++) {
+    const p = g.getGeometryN(i);
+    if (p instanceof PolygonCls && p.getArea() > 1e-6) vung.push({ vong: vongCuaPg(p as unknown as Polygon), dienTich: p.getArea() });
+  }
+  if (!vung.length) return loi("Không dựng được vùng ranh từ tim tuyến");
+  return { vung, chieuDai: L, loi: null };
+}

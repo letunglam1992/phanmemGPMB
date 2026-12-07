@@ -62,7 +62,7 @@ liệu mà không chỉ ra chỗ sai.
 | BĐ-6 | **Trình nhập bản đồ từng bước** thay hộp gõ số | Bước 1 Ranh thửa → 2 Nhãn → 3 Chủ sử dụng → 4 Ranh GPMB → 5 Rà lỗi. Mỗi bước: danh sách lớp có tên, số đối tượng, chữ mẫu, **bấm vào đối tượng trên bản đồ để chọn lớp**, bản đồ tô ngay kết quả, đếm "dựng được n thửa, m thửa đủ nhãn" | Người không biết số lớp vẫn làm được (B7) | Lớn **1.3.6: đã làm** (commit b5c3a1f, docs/22 §1a) |
 | BĐ-7 | **Bảng rà lỗi sau nhập** | Gom cờ theo loại, bấm từng dòng phóng tới thửa; sửa tại chỗ số thửa / loại đất / chủ / diện tích (ghi là "sửa tay", giữ giá trị đọc được để đối chiếu); lọc "chỉ thửa trong ranh GPMB" để chỉ rà phần cần | Rà 50 thửa thu hồi thay vì 700 thửa cả tờ | Vừa **1.3.6: đã làm** (commit b5c3a1f, docs/22 §1a) |
 | BĐ-8 | **Lưu cấu hình thành mẫu theo đơn vị đo đạc** | "Mẫu gCadas", "Mẫu công ty X"…; nạp tệp mới → thử lần lượt các mẫu đã lưu, lấy mẫu cho nhiều thửa đủ nhãn nhất | Lần sau không phải cấu hình lại | Nhỏ **1.3.6: đã làm** (commit b5c3a1f, docs/22 §1a) |
-| BĐ-9 | **Ranh GPMB dạng tuyến** | Hai nét song song → nút "Khép hai đầu"; một nét tim tuyến → nhập bề rộng mỗi bên (cán bộ nhập theo hồ sơ thiết kế) để dựng hành lang; hiện phần hở khi không khép được | Dự án giao thông, kênh mương (B6) | Vừa **1.3.6: đã làm** (commit b5c3a1f, docs/22 §1a) |
+| BĐ-9 | **Ranh GPMB dạng tuyến** | Hai nét song song → nút "Khép hai đầu"; một nét tim tuyến → nhập bề rộng mỗi bên (cán bộ nhập theo hồ sơ thiết kế) để dựng hành lang; hiện phần hở khi không khép được | Dự án giao thông, kênh mương (B6) | Vừa **1.3.6: đã làm** (commit b5c3a1f, docs/22 §1a); **1.3.12**: bề rộng theo đoạn lý trình |
 | BĐ-10 | **Dựng thửa ở luồng nền**, chỉ dựng lại phần đổi | Dùng cơ chế tính nền đã có (`tinh-nen.ts`); chỉ mục không gian cho nhãn | Bản đồ 5.000–10.000 thửa không đứng màn hình (B8) | Vừa **1.3.6: đã làm** (commit b5c3a1f, docs/22 §1a) |
 | BĐ-11 | Lọc theo **màu / kiểu nét** trong một lớp | Thêm điều kiện tùy chọn vào cấu hình | Bản đồ dồn nhiều loại vào một lớp (B9) | Nhỏ **1.3.7: đã làm** — `locRanhThua`, `locRanhGpmb` (màu, kiểu nét) trong `CauHinhLop`; ô nhập ở Cấu hình lớp; kiểm thử `packages/gis/test/loc-net.test.ts` |
 | BĐ-12 | **Xuất thửa thu hồi ra DXF / GeoJSON** kèm thuộc tính (mã hồ sơ, DT thu hồi, hiện trạng) qua `taiXuong` | Trả lại đơn vị đo đạc, chồng lên QGIS / MicroStation — hiện chỉ xuất PDF | Nhỏ **1.3.7: đã làm** (docs/09) |
@@ -77,6 +77,10 @@ liệu mà không chỉ ra chỗ sai.
 | BĐ-21 | **Quan hệ với ranh thửa** | Lớp 24, 33 không làm ranh thửa; nhãn trong đường bao thửa | PL 21 | Nhỏ **1.3.11: đã làm** |
 | BĐ-22 | **Nét đo vượt ranh thu hồi (k3 Đ15)** | Tỷ lệ bản đồ; dò lớp đo vượt; cờ "Đo không trọn thửa" | Tệp thật: lớp 9, 23 | Vừa **1.3.11: đã làm** |
 | BĐ-23 | **Mẫu theo đơn vị tư vấn** | Mẫu lưu đơn vị, lớp lệch; mẫu tổng tuyến có sẵn | 2 tệp tổng tuyến | Nhỏ **1.3.11: đã làm** |
+| BĐ-24 | **Màu nét ranh theo PL 22** | Nét đỏ → cờ thửa, thống kê ở thẻ đối chiếu | QD-56 | Nhỏ **1.3.12: đã làm** |
+| BĐ-25 | **Gợi ý chia tờ tổng tuyến** | Đoạn không lặp số thửa; nhập số tờ, gán một lần | 2 tệp thật: 13 đoạn | Vừa **1.3.12: đã làm** |
+| BĐ-26 | **Phiếu đối chiếu PL 21 (Word)** | Lưu hồ sơ kiểm tra bản đồ | QD-56 | Nhỏ **1.3.12: đã làm** |
+| BĐ-27 | **Xuất, nhập mẫu cấu hình** | Thẻ Mẫu cấu hình bản đồ | | Nhỏ **1.3.12: đã làm** |
 
 Cần người dùng cung cấp để làm tốt: 2–3 tệp bản đồ thật đang gặp khó (đặt ngoài kho, kiểm qua `GPMB_DGN_MAU`), nói rõ thửa
 nào nhận sai — vì các ca trên là suy từ lỗi vẽ phổ biến, chưa chắc trùng hết với tệp đang vướng.

@@ -141,7 +141,9 @@ export type CoThua =
   /** BĐ-16: bộ nhãn (số thửa / diện tích) đặt ngoài thửa, gán cho thửa chưa có nhãn có diện tích khớp — cán bộ xác nhận. */
   | "NHAN_NGOAI_THUA"
   /** BĐ-22: thửa có nét đo vượt ra ngoài ranh thu hồi (đo không trọn thửa — khoản 3 Điều 15 TT 26/2024); thay cờ lệch DT. */
-  | "DO_KHONG_TRON";
+  | "DO_KHONG_TRON"
+  /** BĐ-24: ranh thửa có nét màu đỏ — ranh theo giấy tờ pháp lý, quy hoạch hoặc chỉnh lý (điểm d mục 3 Phụ lục 22, k4 Đ17 TT 26/2024). */
+  | "RANH_DO";
 
 export interface NhanDoc {
   lop: number;
@@ -478,6 +480,17 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
     const vien = p.getExteriorRing();
     return dauVuot.some((d) => d.x >= e.getMinX() - 0.05 && d.x <= e.getMaxX() + 0.05 && d.y >= e.getMinY() - 0.05 && d.y <= e.getMaxY() + 0.05 && DistanceOp.distance(vien, gf.createPoint(new Coordinate(d.x, d.y))) <= 0.05);
   };
+  // BĐ-24: trung điểm các đoạn ranh thửa màu đỏ (RGB 255, 0, 0)
+  const giuaDo: Diem[] = [];
+  for (const pt of phanTuGoc(ban))
+    if (thuoc(ch.ranhThua, pt.lop) && laHinhTuyen(pt) && laMauDo(ban, pt.mau))
+      for (let k = 1; k < pt.diem.length; k++) giuaDo.push({ x: (pt.diem[k - 1]!.x + pt.diem[k]!.x) / 2, y: (pt.diem[k - 1]!.y + pt.diem[k]!.y) / 2 });
+  const ranhDo = (p: Polygon) => {
+    if (!giuaDo.length) return false;
+    const e = p.getEnvelopeInternal();
+    const vien = p.getExteriorRing();
+    return giuaDo.some((d) => d.x >= e.getMinX() - 0.05 && d.x <= e.getMaxX() + 0.05 && d.y >= e.getMinY() - 0.05 && d.y <= e.getMaxY() + 0.05 && DistanceOp.distance(vien, gf.createPoint(new Coordinate(d.x, d.y))) <= 0.05);
+  };
   const ganDt = ganNhanTheoDienTich(giuLai, nhanCua, nhan.filter((n) => !daGan.has(n.stt)), ch);
   ganDt.daGan.forEach((s) => daGan.add(s));
 
@@ -530,6 +543,7 @@ export function dungThua(ban: KetQuaDocDgn, ch: CauHinhLop = CAU_HINH_MAC_DINH):
     const dienTichGhi = chon ? chon.dt : null;
     if (dienTichGhi === null) co.push("THIEU_DIEN_TICH_GHI");
     else if (Math.abs(dienTichGhi - dtHinhHoc) / dtHinhHoc > ch.lechDienTichChoPhep) co.push(doKhongTron(p) ? "DO_KHONG_TRON" : "LECH_DIEN_TICH");
+    if (ranhDo(p)) co.push("RANH_DO");
     const gopKhop = chon ? gop.find((g) => g.n === chon!.n) : undefined;
     // Nhãn tách rời: lấy nhãn gần nhãn diện tích đã chọn nhất
     const ganNhat = (ds: NhanDoc[]): NhanDoc | undefined => {
@@ -884,4 +898,84 @@ export function tinhDienTichThuHoi(
     const phamVi = dt <= dungSai ? "NGOAI" : t.dienTichHinhHoc - dt <= dungSai ? "TOAN_BO" : "MOT_PHAN";
     return { ma: t.ma, dienTichHinhHoc: t.dienTichHinhHoc, dienTichThuHoi: phamVi === "NGOAI" ? 0 : dt, phamVi, vongThuHoi };
   });
+}
+
+/**
+ * BĐ-24 (1.3.12): nét màu đỏ — điểm d mục 3 Phụ lục 22 TT 26/2024: "màu đỏ có chỉ số màu đồng thời Red = 255, Green = 0,
+ * Blue = 0 đối với ranh giới thửa đất theo giấy tờ pháp lý, ranh giới thửa đất theo quy hoạch và ranh giới chỉnh lý".
+ * Tệp có bảng màu: so RGB; tệp không có bảng màu: chỉ số 3 (đỏ trong bảng màu mặc định của MicroStation).
+ */
+export function laMauDo(ban: Pick<KetQuaDocDgn, "bangMau">, mau: number): boolean {
+  if (ban.bangMau) return (ban.bangMau[mau] ?? "").toLowerCase() === "#ff0000";
+  return mau === 3;
+}
+
+/** BĐ-24: số nét đỏ / không đỏ trên các lớp ranh thửa và lớp 61 (ranh theo giấy tờ — mục I Phụ lục 21). */
+export function thongKeMauRanh(ban: KetQuaDocDgn, ch: Pick<CauHinhLop, "ranhThua">): { lop: number; do: number; khac: number }[] {
+  const m = new Map<number, { lop: number; do: number; khac: number }>();
+  for (const pt of phanTuGoc(ban)) {
+    if (!(ch.ranhThua.includes(pt.lop) || pt.lop === 61) || !laHinhTuyen(pt)) continue;
+    const x = m.get(pt.lop) ?? { lop: pt.lop, do: 0, khac: 0 };
+    if (laMauDo(ban, pt.mau)) x.do++;
+    else x.khac++;
+    m.set(pt.lop, x);
+  }
+  return [...m.values()].sort((a, b) => a.lop - b.lop);
+}
+
+export interface DoanTo {
+  /** Chỉ số các thửa (trong mảng đầu vào) thuộc đoạn */
+  thua: number[];
+  soNho: number;
+  soLon: number;
+}
+
+/**
+ * BĐ-25 (1.3.12): gợi ý chia bản đồ tổng tuyến (ghép nhiều tờ, không ghi số tờ) thành các đoạn — mỗi đoạn là một tờ.
+ * Thửa có số thửa xếp theo trục dài của tuyến (phân tích thành phần chính tâm nhãn); chia dãy thành ít đoạn nhất sao cho trong
+ * mỗi đoạn không có số thửa lặp; nhiều cách chia cùng số đoạn thì cắt ở chỗ số thửa tụt nhiều nhất (tờ mới đánh số lại từ nhỏ).
+ * Chỉ là gợi ý: số tờ của từng đoạn do cán bộ nhập (bản vẽ không ghi), cán bộ xem lại từng đoạn trên bản đồ.
+ */
+export function goiYChiaTo(ds: { soThua: string | null; tamNhan: Diem }[]): DoanTo[] {
+  const co = ds.map((t, i) => ({ i, so: t.soThua && /^\d+$/.test(t.soThua) ? Number(t.soThua) : NaN, p: t.tamNhan })).filter((x) => !Number.isNaN(x.so));
+  const n = co.length;
+  if (n < 2) return [];
+  const mx = co.reduce((a, b) => a + b.p.x, 0) / n, my = co.reduce((a, b) => a + b.p.y, 0) / n;
+  let sxx = 0, syy = 0, sxy = 0;
+  for (const { p } of co) {
+    sxx += (p.x - mx) ** 2;
+    syy += (p.y - my) ** 2;
+    sxy += (p.x - mx) * (p.y - my);
+  }
+  const g = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+  const ux = Math.cos(g), uy = Math.sin(g);
+  const day = co.map((x) => ({ ...x, s: (x.p.x - mx) * ux + (x.p.y - my) * uy })).sort((a, b) => a.s - b.s);
+  // L[j]: chỉ số nhỏ nhất i để day[i..j] không lặp số thửa
+  const L: number[] = new Array(n);
+  const viTri = new Map<number, number>();
+  let dau = 0;
+  for (let j = 0; j < n; j++) {
+    const truoc = viTri.get(day[j]!.so);
+    if (truoc !== undefined && truoc >= dau) dau = truoc + 1;
+    viTri.set(day[j]!.so, j);
+    L[j] = dau;
+  }
+  // dp[k]: (số đoạn, -tổng độ tụt tại các chỗ cắt) nhỏ nhất cho k phần tử đầu
+  const LON = 1e9;
+  const dp: number[] = new Array(n + 1).fill(Infinity);
+  const tu: number[] = new Array(n + 1).fill(0);
+  dp[0] = 0;
+  for (let j = 0; j < n; j++)
+    for (let i = L[j]!; i <= j; i++) {
+      if (dp[i] === Infinity) continue;
+      const tut = i > 0 ? day[i - 1]!.so - day[i]!.so : 0;
+      const v = dp[i]! + LON - tut;
+      if (v < dp[j + 1]!) [dp[j + 1], tu[j + 1]] = [v, i];
+    }
+  const doan: DoanTo[] = [];
+  for (let k = n; k > 0; k = tu[k]!) {
+    const phan = day.slice(tu[k]!, k);
+    doan.unshift({ thua: phan.map((x) => x.i), soNho: Math.min(...phan.map((x) => x.so)), soLon: Math.max(...phan.map((x) => x.so)) });
+  }
+  return doan;
 }

@@ -15,6 +15,8 @@ import { type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_
 import { phanTichNen } from "./ban-do/phan-tich-nen";
 import { HopNhanDien, type KetQuaNhanDien } from "./ban-do/NhanDien";
 import { RaLoiNhanDien } from "./ban-do/RaLoi";
+import { TheChiaTo } from "./ban-do/ChiaTo";
+import { TheMauCauHinh } from "./ban-do/MauCauHinh";
 import { TheDoiChieuPl21 } from "./ban-do/DoiChieuPl21";
 import { TheThuaXoa } from "./ban-do/ThuaXoa";
 import { HopCauHinhLop } from "./ban-do/CauHinhLop";
@@ -210,13 +212,17 @@ export function BanDo({ duAnId }: { duAnId: string }) {
     bao(`Đã xóa ${ds.length} thửa khỏi bản đồ`);
   };
   // 1.3.11 (BĐ-17): gán số tờ cho các thửa quét khung (bản đồ tổng tuyến ghép nhiều tờ, không ghi số tờ)
-  const ganSoTo = async (ds: ThuaBanDo[], soTo: string) => {
-    const v = soTo.trim();
-    if (!dl || !duAn?.banDo || !ds.length || !v) return;
+  // BĐ-25 (1.3.12): gán nhiều nhóm một lần (thẻ Gợi ý chia tờ)
+  const ganSoTo = async (ds: ThuaBanDo[], soTo: string) => ganSoToNhieu([{ ds, soTo }]);
+  const ganSoToNhieu = async (nhomVao: { ds: ThuaBanDo[]; soTo: string }[]) => {
+    const nhom = nhomVao.map((x) => ({ ds: x.ds, v: x.soTo.trim() })).filter((x) => x.ds.length && x.v);
+    if (!dl || !duAn?.banDo || !nhom.length) return;
     if (!quyen("SUA_HO_SO")) return bao("Tài khoản không có quyền sửa bản đồ", "loi");
+    const ds = nhom.flatMap((x) => x.ds);
+    const v = nhom.map((x) => x.v).join(", ");
     const gan = ds.filter((t) => daLienKet.has(t.ma));
     if (gan.length && !confirm(`${gan.length} thửa đang gắn hồ sơ hộ — đổi số tờ làm đổi mã thửa bản đồ, các hồ sơ này sẽ mất liên kết vị trí (cần gắn lại). Tiếp tục?`)) return;
-    const moi = [...(duAn.banDo.soToGan ?? []).filter((x) => !ds.some((t) => t.soThua === x.soThua && Math.hypot(t.tamNhan.x - x.tam.x, t.tamNhan.y - x.tam.y) < 1)), ...ds.map((t) => ({ tam: t.tamNhan, soThua: t.soThua, soTo: v }))];
+    const moi = [...(duAn.banDo.soToGan ?? []).filter((x) => !ds.some((t) => t.soThua === x.soThua && Math.hypot(t.tamNhan.x - x.tam.x, t.tamNhan.y - x.tam.y) < 1)), ...nhom.flatMap((n) => n.ds.map((t) => ({ tam: t.tamNhan, soThua: t.soThua, soTo: n.v })))];
     const banDo = { ...duAn.banDo, soToGan: moi };
     boNho.set(duAnId, { ngayNhap: khoaNapBanDo(banDo), d: apSoToGan(dl, moi) });
     setChon(null);
@@ -511,6 +517,8 @@ export function BanDo({ duAnId }: { duAnId: string }) {
             }} />
             <KiemTraBanDo dl={dl} coPhamVi={coPhamVi} soVung={dl.kq.vungGpmb.length} moCauHinh={() => setMoCauHinh(true)} ttThua={ttThua} tongThuHoi={coPhamVi ? [...thuHoi.values()].reduce((a, x) => a + x.dienTichThuHoi, 0) : null} />
             <TheDoiChieuPl21 duAn={duAn} dl={dl} xacNhan={quyen("SUA_HO_SO") ? (lech) => void luuBanDoDa({ xacNhanPl21: { lech, ngay: new Date().toISOString(), nguoi: nguoiDung } }) : undefined} />
+            <TheChiaTo dl={dl} chon={(ds) => { setQuet(new Set(ds.map(khoaThua))); setPhongToi({ vong: ds.map((t) => t.vong[0]!), n: Date.now(), vua: true }); }} gan={quyen("SUA_HO_SO") ? (n) => void ganSoToNhieu(n) : undefined} />
+            <TheMauCauHinh />
             <RaLoiNhanDien dl={dl} thuHoi={coPhamVi ? thuHoi : null} khoaThua={khoaThua} xemThua={(t) => { setChon(t); setPhongToi({ vong: t.vong, n: Date.now() }); }} xemDiem={(d) => setPhongToi({ vong: [[{ x: d.x - 8, y: d.y - 8 }, { x: d.x + 8, y: d.y - 8 }, { x: d.x + 8, y: d.y + 8 }, { x: d.x - 8, y: d.y + 8 }]], n: Date.now(), vua: true })} moNhanDien={duAn.banDo ? () => setHoiNhanDien(duAn.banDo!.tenTep) : undefined} />
             <div className="the co-dinh">
               <div className="the-dau"><h3>Phạm vi thu hồi</h3><span className="mo chu-nho">{vungDs.length} vùng · {ranhNhap.length} ranh nhập · {thuaChon.size} thửa chọn{lopNgoai !== undefined ? ` (${thuaTheoLop.length} thửa không thuộc lớp ${lopNgoai})` : " tay"}</span></div>
