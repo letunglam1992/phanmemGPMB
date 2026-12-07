@@ -4,6 +4,12 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.3.10
+
+- Mở phần mềm nhanh hơn: thư viện hình học của bản đồ chỉ nạp khi mở thẻ Bản đồ, xem thửa trên bản đồ hoặc kèm sơ đồ thửa vào
+  văn bản (khối nạp lúc mở giảm khoảng 615 KB).
+- Sắp xếp lại mã màn Bản đồ và Gửi tỉnh / Tổng hợp tỉnh thành các phần nhỏ — chức năng, kết quả không đổi.
+
 ## 1.3.9
 
 - **Phiếu yêu cầu cấp mã**: màn kích hoạt có nút "Tạo phiếu yêu cầu cấp mã…" — điền đơn vị, người liên hệ, điện thoại, số dự án

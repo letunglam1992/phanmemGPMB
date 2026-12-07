@@ -35,12 +35,12 @@ Tác giả, bản quyền: Lê Tùng Lâm – Sở Nông nghiệp và Môi trư�
 
 ## Tiết kiệm token (bổ sung — không thay đổi quy tắc nghiệp vụ ở trên)
 - Sửa bằng Edit đúng đoạn cần đổi. Không dùng Write ghi đè tệp đã có, không in lại cả tệp.
-- Tìm vị trí bằng Grep trước, rồi Read có offset/limit quanh dòng đó. Các tệp rất dài, không đọc cả tệp: `src-tauri/src/may_chu.rs` (~1.800 dòng), `src/tinh-ho.ts` (~1.160 dòng), `src/ung-dung.tsx`, `src/giao-dien.css`, `src/xuat-excel.ts`.
-- `docs/09-ung-dung-desktop.md` (~77 KB) và `docs/17-danh-gia-toan-dien.md` (~37 KB) rất dài: chỉ Grep đúng dòng chức năng hoặc mục P0–P3 liên quan, không đọc cả tệp. Khi đổi chức năng, vẫn cập nhật dòng tương ứng trong docs/09 bằng Edit nhỏ.
+- Tìm vị trí bằng Grep trước, rồi Read có offset/limit quanh dòng đó. Các tệp rất dài, không đọc cả tệp: `src-tauri/src/may_chu.rs` (~2.250 dòng), `src/giao-dien.css` (~1.260 dòng), `src/ung-dung.tsx` (~900 dòng), `src/mo-hinh.ts` (~820 dòng). `src/tinh-ho.ts`, `src/xuat-excel.ts` đã tách theo nhóm (1.3.9) — đọc tệp con trong thư mục cùng tên.
+- `docs/09-ung-dung-desktop.md` (~270 KB) rất dài: chỉ Grep đúng dòng chức năng, không đọc cả tệp. `docs/17` chỉ còn là lịch sử — lộ trình hiện hành ở `docs/23` (Grep đúng mã BĐ/K/M). Khi đổi chức năng, vẫn cập nhật dòng tương ứng trong docs/09 bằng Edit nhỏ.
 - Không đọc dữ liệu chính sách thô: `policy/nguon/*.json` (riêng `nq152-2025-bang-gia-dat.json` ~2 MB), `policy/nguon/qd106-2025-phu-luc-2.md`. Cần tra giá đất, đơn giá thì Grep đúng xã, loại đất hoặc mã đơn giá, hoặc đọc bộ `policy/goi/*.json`.
 - Không đọc `docs/anh/`, `templates/nguon/*.docx`, `apps/desktop/public/mau-van-ban/*.docx`, `package-lock.json`, `Cargo.lock`, `src-tauri/icons/`.
 - Không refactor, không đổi tên, không sửa ngoài phạm vi yêu cầu.
 - Khi đang sửa: chạy kiểm thử đúng phần vừa đổi, ví dụ `cd apps/desktop && npx vitest run test/tinh-ho.test.ts`; phần lõi thì `npm test -w @gpmb/core`; Rust thì `cargo test <tên_kiểm_thử>`. Chạy `npm run typecheck` và `npm test` đầy đủ một lần ở cuối, trước khi báo xong. Chỉ xem phần cuối kết quả: thêm `2>&1 | tail -25`.
 - Kiểm thử trình duyệt (Playwright, `npm run e2e`) và `cargo test` đầy đủ chỉ chạy khi được yêu cầu hoặc khi sửa đúng phần đó.
 - Báo cáo cuối lượt tối đa 8 dòng: tệp nào, hàm nào đã đổi, kết quả kiểm thử, phần nào còn hạn chế. Không mô tả lại tính năng.
-- Khi đổi phiên bản, sửa ba tệp liệt kê ở trên bằng Edit nhỏ.
+- Khi đổi phiên bản, sửa các tệp liệt kê ở mục Quy tắc bắt buộc bằng Edit nhỏ (`Cargo.lock`, `package-lock.json` dùng sed theo docs/22 §4).

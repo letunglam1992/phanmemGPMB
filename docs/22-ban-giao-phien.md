@@ -13,11 +13,14 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
 
-## 1d. Phiên 06/12/2026 — sau 1.3.9 (chưa phát hành)
+## 1d. Phiên 06–07/12/2026 — 1.3.10 (chưa phát hành)
 
 - K-3: jsts ra khỏi khối chính (2.781 → 2.166 kB) — `BanDo` nạp lười ở `KhongGianDuAn`, `HopXemThuaBanDo` lười ở `ho/Thua.tsx`,
   sơ đồ thửa trong `VanBan.tsx` và `BanDoNho` nạp `import()`; hằng, hàm nhẹ tách ra `man/ban-do/tach-thua.ts`, `tim-thua.ts`.
-- docs/22 §3 viết lại; docs/23 K-3, K-7 cập nhật. Bộ slide tập huấn cán bộ xã (Artifact, ngoài kho).
+- K-4: `KhungVe.tsx` 1.019 → 505 dòng (`khung-ve-chung.ts`, `ve-ban-do.ts`); `TongHopTinh.tsx` 957 → 40 dòng (`man/tong-hop-tinh/`).
+- K-7 bước 1: đã gộp 3 commit nhánh mặc định (CLAUDE.md "Tiết kiệm token" — đã cập nhật số liệu; `.claude/settings.json` chặn đọc
+  `Cargo.lock`, `package-lock.json` → đổi phiên bản dùng `npm install --package-lock-only` và `cargo update -p gpmb-sonla --offline`).
+- Phiên bản trong kho **1.3.10**. docs/22 §3 viết lại; docs/23 K-3, K-4, K-7 cập nhật. Bộ slide tập huấn cán bộ xã (Artifact, ngoài kho).
 
 ## 1c. Phiên 05/12/2026 — đã làm (1.3.9, đã phát hành 06/12/2026)
 
@@ -80,7 +83,7 @@ Kết quả kiểm thử cuối phiên: xem mục 1 (đã cập nhật số li�
    - Sau đó: phiên mới clone đúng nhánh, có CLAUDE.md mới nhất; nút **Run workflow** mặc định chọn đúng nhánh.
      Không cần xóa nhánh cũ (giữ làm lịch sử); nhánh đã đổi tên hay xóa thì không ảnh hưởng bản đã phát hành.
 2. **K-3 phần còn lại**: khối chính (~2,17 MB) chủ yếu là dữ liệu chính sách nhúng (bảng đơn giá, danh mục) và React —
-   có thể tách dữ liệu ít dùng nếu cần mở nhanh hơn nữa. `KhungVe.tsx`, `TongHopTinh.tsx` chưa tách (K-4).
+   có thể tách dữ liệu ít dùng nếu cần mở nhanh hơn nữa. K-4 xong (1.3.10); tệp dài còn lại: `may_chu.rs`, `giao-dien.css`, `ung-dung.tsx`.
 3. **Cần người dùng cung cấp**: tệp Excel phương án thật của xã (K-5; bảng thứ hai trên cùng trang mới chỉ báo, chưa điền);
    tệp bản đồ để thử mở GeoJSON/DXF xuất ra bằng QGIS/MicroStation (chỉ đọc ở thư mục tạm); bảng quy đổi mã loại đất cũ (BĐ-5);
    2–3 tệp bản đồ thật đang nhận sai.
@@ -95,8 +98,8 @@ Kết quả kiểm thử cuối phiên: xem mục 1 (đã cập nhật số li�
 
 - **Đổi phiên bản**:
   - sửa `apps/desktop/package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`;
-  - `Cargo.lock` mục `gpmb-sonla`: `sed -i '/^name = "gpmb-sonla"$/{n;s/version = "A"/version = "B"/}'` (không đụng `bitflags 1.3.2`);
-  - `package-lock.json` gốc: lần xuất hiện đầu tiên.
+  - `Cargo.lock`: `cd apps/desktop/src-tauri && cargo update -p gpmb-sonla --offline` (`.claude/settings.json` chặn đọc trực tiếp tệp khóa);
+  - `package-lock.json` gốc: `npm install --package-lock-only --ignore-scripts`.
 - **Phát hành**:
   - `docs/nhung-thay-doi.md` phải có mục `## X.Y.Z`;
   - chạy workflow `build-windows.yml` trên nhánh với input `phat_hanh=true`;
