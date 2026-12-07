@@ -13,7 +13,7 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
 
-## 1f. Phiên 07/12/2026 (tiếp) — 1.3.12 (chưa phát hành)
+## 1f. Phiên 07/12/2026 (tiếp) — 1.3.12 (đã phát hành 07/12/2026, nhãn v1.3.12, gồm cả nội dung 1.3.11)
 
 - BĐ-24 màu nét ranh (PL 22), BĐ-25 gợi ý chia tờ tổng tuyến, BĐ-26 phiếu đối chiếu PL 21 (Word), BĐ-27 xuất/nhập mẫu cấu hình,
   BĐ-9 bề rộng tim tuyến theo đoạn lý trình (QD-56, docs/08 §13). 1.3.11 chưa phát hành (lệnh chạy workflow bị chặn quyền) —
