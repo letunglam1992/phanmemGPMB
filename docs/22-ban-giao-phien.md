@@ -13,7 +13,7 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
 
-## 1g. Phiên 07/12/2026 (tiếp) — 1.3.13 (chưa phát hành)
+## 1g. Phiên 07/12/2026 (tiếp) — 1.3.13 (đã phát hành 07/12/2026, nhãn v1.3.13)
 
 - Nạp lần đầu nhanh hơn: `khepRanhThua` (`packages/gis/src/thua.ts`) nhớ kết quả nối đầu mút + khép vùng ranh thửa theo
   (lớp ranh thửa, lọc nét, dung sai nối) — gợi ý cấu hình Cò Nòi 11 → 3,2 s (Node), kết quả gợi ý trùng khớp bản cũ trên 2 tệp
