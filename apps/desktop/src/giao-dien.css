@@ -1260,3 +1260,8 @@ tr.noi-bat > td { background: var(--vang-nen) !important; transition: background
 .buoc-nhap li.dang { background: var(--chinh, #1f6f54); border-color: var(--chinh, #1f6f54); }
 .buoc-nhap li.dang button { color: #fff; font-weight: 600; }
 .buoc-nhap li.xong button::before { content: "✓ "; }
+
+/* 1.3.12: vòng chờ nạp bản đồ */
+.cho-xoay { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--vien); border-top-color: var(--chinh, #1f6f4a); animation: cho-xoay 0.9s linear infinite; }
+@keyframes cho-xoay { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cho-xoay { animation-duration: 2.5s; } }

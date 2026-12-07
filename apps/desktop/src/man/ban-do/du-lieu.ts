@@ -1,5 +1,5 @@
 import { CAU_HINH_CU, CAU_HINH_MAC_DINH, dienTichGpmbGhi, doiChieuPl21, docDgn, dungThua, ghepBanDo, goiYCauHinh, timThamChieu, type CauHinhLop, type GoiYCauHinh, type KetQuaDocDgn, type KetQuaDungThua } from "@gpmb/gis";
-import { type DuAn, type MauNhanDang, type SoToGan, type ThuaXoa } from "../../mo-hinh";
+import { type DuAn, type GoiYLuu, type MauNhanDang, type SoToGan, type ThuaXoa } from "../../mo-hinh";
 import { phanTichNen } from "./phan-tich-nen";
 import type { ThuaBanDo } from "@gpmb/gis";
 
@@ -116,6 +116,13 @@ function thongTinTep(khoa: string, ten: string, bytes: Uint8Array, ban: KetQuaDo
 export const boNho = new Map<string, { ngayNhap: string; d: DuLieuBanDo }>();
 
 /** Khóa lần nạp: tệp chính + các tệp ghép và trạng thái bật/tắt từng tờ (thêm/bỏ/bật/tắt thì dựng lại). */
+/** 1.3.12: khóa các tệp đang dựng (tệp chính, tờ ghép, bật/tắt, số tờ nhập cho tệp) — gắn với gợi ý cấu hình đã lưu. */
+export const khoaTepBanDo = (b: NonNullable<DuAn["banDo"]>) => [b.ngayNhap + (b.anTepChinh ? "~" : "") + (b.soTo ? `@${b.soTo}` : ""), ...(b.tepGhep ?? []).map((t) => t.id + (t.an ? "~" : "") + (t.soTo ? `@${t.soTo}` : ""))].join("|");
+
+/** 1.3.12: gợi ý cấu hình để lưu vào dự án sau khi dựng (chỉ khi cấu hình là gợi ý, chưa chốt). */
+export const goiYDeLuu = (b: NonNullable<DuAn["banDo"]>, d: DuLieuBanDo): GoiYLuu | null =>
+  d.laGoiY && !b.cauHinh ? { khoa: khoaTepBanDo(b), cauHinh: d.cauHinh, ghiChu: d.ghiChuGoiY, ...(d.khung ? { khung: d.khung } : {}) } : null;
+
 export const khoaNapBanDo = (b: NonNullable<DuAn["banDo"]>) => [b.ngayNhap + (b.anTepChinh ? "~" : "") + (b.soTo ? `@${b.soTo}` : ""), ...(b.tepGhep ?? []).map((t) => t.id + (t.an ? "~" : "") + (t.soTo ? `@${t.soTo}` : "")), ...(b.thuaXoa?.length ? [`x:${b.thuaXoa.map((t) => t.ma).join(",")}`] : []), ...(b.soToGan?.length ? [`g:${b.soToGan.map((t) => t.soTo).join(",")}`] : [])].join("|");
 
 /** Thửa bản đồ trùng một thửa đã xóa: cùng mã (hoặc cùng số tờ, số thửa) và tâm nhãn lệch < 1 m. */
@@ -166,14 +173,16 @@ export async function napTatCa(kho: { docBanDo(id: string): Promise<Uint8Array |
   }
   if (!ds.length) ds.push({ khoa: "", ten: duAn.banDo.tenTep, bytes: chinh, soTo });
   // 1.3.6: dựng ở luồng nền (gợi ý cấu hình trên tệp lớn mất vài giây)
-  return apDieuChinh(await phanTichNen(ds, duAn.banDo.cauHinh, [], cauHinhGoc(duAn.banDo)), duAn.banDo);
+  // 1.3.12: cấu hình chưa chốt nhưng đã có gợi ý lưu cho đúng các tệp này → dựng thẳng, không nhận dạng lại
+  const luu = !duAn.banDo.cauHinh && duAn.banDo.goiYLuu?.khoa === khoaTepBanDo(duAn.banDo) ? duAn.banDo.goiYLuu : undefined;
+  return apDieuChinh(await phanTichNen(ds, duAn.banDo.cauHinh, [], cauHinhGoc(duAn.banDo), luu), duAn.banDo);
 }
 
 /** Dựng thửa từ một hay nhiều tệp (tờ bản đồ) cùng hệ VN-2000. */
 /** 1.3.11 (BĐ-19): cấu hình gốc để gợi ý — PL 21 cho bản đồ nạp từ 1.3.11, mặc định cũ cho bản đồ nạp trước đó. */
 export const cauHinhGoc = (b: Pick<NonNullable<DuAn["banDo"]>, "chuanLop"> | null | undefined): CauHinhLop => (!b || b.chuanLop === "PL21" ? CAU_HINH_MAC_DINH : CAU_HINH_CU);
 
-export function phanTichNhieu(ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[], daChot?: CauHinhLop, mau: MauCauHinh[] = [], goc: CauHinhLop = CAU_HINH_MAC_DINH): DuLieuBanDo {
+export function phanTichNhieu(ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[], daChot?: CauHinhLop, mau: MauCauHinh[] = [], goc: CauHinhLop = CAU_HINH_MAC_DINH, goiYSan?: GoiYLuu): DuLieuBanDo {
   const doc = ds.map((x) => {
     const ban = docDgn(x.bytes);
     // 0.9.27: số tờ cán bộ nhập cho tệp — dùng cho thửa bản đồ không ghi số tờ (dungThua)
@@ -182,6 +191,7 @@ export function phanTichNhieu(ds: { khoa?: string; ten: string; bytes: Uint8Arra
   });
   const tep = ds.map((x, i) => thongTinTep(x.khoa ?? "", x.ten, x.bytes, doc[i]!.ban));
   const ban = doc.length === 1 ? doc[0]!.ban : ghepBanDo(doc);
+  if (!daChot && goiYSan) return { ...dungLai(ban, goiYSan.cauHinh, true, goiYSan.ghiChu), tep, ...(goiYSan.khung ? { khung: goiYSan.khung } : {}) };
   const goiY = daChot ? null : goiYCauHinh(ban, goc, ds[0]?.ten ?? "");
   // 1.3.6: mẫu cấu hình của đơn vị — dùng mẫu cho nhiều thửa đủ số thửa hơn gợi ý tự động (cán bộ vẫn xem, chốt)
   let theoMau: MauCauHinh | undefined;

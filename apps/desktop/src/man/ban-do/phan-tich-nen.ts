@@ -5,10 +5,11 @@
 import { CAU_HINH_MAC_DINH, goiYCauHinh, type CauHinhLop, type KetQuaDocDgn } from "@gpmb/gis";
 import { dungLai, phanTichNhieu, type DuLieuBanDo, type MauCauHinh } from "./du-lieu";
 import type { ViecNen } from "./phan-tich.worker";
+import type { GoiYLuu } from "../../mo-hinh";
 
 function chay(v: ViecNen): Promise<DuLieuBanDo> {
   if (typeof Worker === "undefined") {
-    if (v.loai === "NHIEU") return Promise.resolve(phanTichNhieu(v.ds, v.daChot, v.mau ?? [], v.goc));
+    if (v.loai === "NHIEU") return Promise.resolve(phanTichNhieu(v.ds, v.daChot, v.mau ?? [], v.goc, v.goiYSan));
     const g = goiYCauHinh(v.ban, CAU_HINH_MAC_DINH, v.tenTep);
     return Promise.resolve({ ...dungLai(v.ban, g.cauHinh, true, g.ghiChu), khung: { soToGoiY: g.soToGoiY, dienTichGpmbGhi: g.dienTichGpmbGhi, lopThuaNgoai: g.lopThuaNgoai } });
   }
@@ -27,5 +28,5 @@ function chay(v: ViecNen): Promise<DuLieuBanDo> {
   });
 }
 
-export const phanTichNen = (ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[], daChot?: CauHinhLop, mau: MauCauHinh[] = [], goc?: CauHinhLop) => chay({ loai: "NHIEU", ds, daChot, mau, goc });
+export const phanTichNen = (ds: { khoa?: string; ten: string; bytes: Uint8Array; soTo?: string }[], daChot?: CauHinhLop, mau: MauCauHinh[] = [], goc?: CauHinhLop, goiYSan?: GoiYLuu) => chay({ loai: "NHIEU", ds, daChot, mau, goc, goiYSan });
 export const goiYNen = (ban: KetQuaDocDgn, tenTep: string) => chay({ loai: "GOI_Y", ban, tenTep });

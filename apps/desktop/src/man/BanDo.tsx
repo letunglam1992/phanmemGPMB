@@ -11,11 +11,12 @@ import { THU_TU_TRANG_THAI, TT_GPMB, homNayIso, trangThaiHo, type TrangThaiGpmb 
 import { dxfThuHoi, geoJsonThuHoi, locThuHoi, type ThuaXuat } from "./ban-do/xuat-thu-hoi";
 import { PhanBoTrangThai } from "../thanh-phan/BieuDo";
 import { Chon } from "../thanh-phan/Chon";
-import { type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_CO, dungLai, khoaNapBanDo, khoaTepGhep, napTatCa, thamChieuThieu, locThuaXoa, apDieuChinh, apSoToGan, docMauCauHinh, ghiMauCauHinh } from "./ban-do/du-lieu";
+import { type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_CO, dungLai, khoaNapBanDo, khoaTepGhep, napTatCa, thamChieuThieu, locThuaXoa, apDieuChinh, apSoToGan, docMauCauHinh, ghiMauCauHinh, goiYDeLuu, khoaTepBanDo } from "./ban-do/du-lieu";
 import { phanTichNen } from "./ban-do/phan-tich-nen";
 import { HopNhanDien, type KetQuaNhanDien } from "./ban-do/NhanDien";
 import { RaLoiNhanDien } from "./ban-do/RaLoi";
 import { TheChiaTo } from "./ban-do/ChiaTo";
+import { ChoNapBanDo } from "./ban-do/ChoNap";
 import { TheMauCauHinh } from "./ban-do/MauCauHinh";
 import { TheDoiChieuPl21 } from "./ban-do/DoiChieuPl21";
 import { TheThuaXoa } from "./ban-do/ThuaXoa";
@@ -60,6 +61,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
   const dl = duAn ? layDem(duAn) : null;
   const [loi, setLoi] = useState<string | null>(null);
   const [dangDoc, setDangDoc] = useState(false);
+  const [tepDangDoc, setTepDangDoc] = useState(""); // 1.3.12: tên tệp đang nạp — màn chờ có đếm giây
   const [chon, setChon] = useState<ThuaBanDo | null>(null);
   const [loc, setLoc] = useState<"TRONG_RANH" | "TAT_CA" | "CO_CO">("TRONG_RANH");
   const [taoHo, setTaoHo] = useState(false);
@@ -116,6 +118,9 @@ export function BanDo({ duAnId }: { duAnId: string }) {
         if (!d) return setLoi("Không tìm thấy tệp bản đồ đã nạp của dự án. Hãy xóa bản đồ và nạp lại tệp DGN.");
         boNho.set(duAnId, { ngayNhap: khoaNapBanDo(banDo), d });
         veLai();
+        // 1.3.12: lưu gợi ý cấu hình (chưa chốt) — lần mở sau không phải nhận dạng lại
+        const gy = goiYDeLuu(banDo, d);
+        if (gy && banDo.goiYLuu?.khoa !== gy.khoa && quyen("SUA_HO_SO")) void luuDuAn({ ...duAn, banDo: { ...banDo, goiYLuu: gy } });
       })
       .catch((e) => !huy && setLoi((e as Error).message));
     return () => {
@@ -270,6 +275,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
   const napTep = async (f: File) => {
     if (!quyen("SUA_HO_SO")) return bao("Tài khoản không có quyền nạp bản đồ", "loi");
     setDangDoc(true);
+    setTepDangDoc(f.name);
     setLoi(null);
     setChon(null);
     setCheDoChonThua(false);
@@ -291,13 +297,16 @@ export function BanDo({ duAnId }: { duAnId: string }) {
       // Ranh GPMB nhập ngoài (tọa độ tuyệt đối VN-2000) giữ lại
       // Nạp tệp khác thay toàn bộ bản vẽ: bỏ các tệp ghép cũ
       for (const t of duAn.banDo?.tepGhep ?? []) await kho.xoaBanDo(khoaTepGhep(duAnId, t.id));
-      await luuDuAn({ ...duAn, banDo: { tenTep: f.name, ngayNhap, chuanLop: "PL21", ...(d.khung?.mauKhop ? { mauNhanDang: d.khung.mauKhop } : {}), vungChon: null, vungChonDs: [], thuaChon: [], ranhNhap: duAn.banDo?.ranhNhap ?? [], ghiChu: duAn.banDo?.ghiChu, diemDo: duAn.banDo?.diemDo, ketQuaDo: duAn.banDo?.ketQuaDo } });
+      const banDoMoi: NonNullable<DuAn["banDo"]> = { tenTep: f.name, ngayNhap, chuanLop: "PL21", ...(d.khung?.mauKhop ? { mauNhanDang: d.khung.mauKhop } : {}), vungChon: null, vungChonDs: [], thuaChon: [], ranhNhap: duAn.banDo?.ranhNhap ?? [], ghiChu: duAn.banDo?.ghiChu, diemDo: duAn.banDo?.diemDo, ketQuaDo: duAn.banDo?.ketQuaDo };
+      const gy = goiYDeLuu(banDoMoi, d);
+      await luuDuAn({ ...duAn, banDo: { ...banDoMoi, ...(gy ? { goiYLuu: gy } : {}) } });
       bao(`Đã nạp bản đồ ${f.name}: ${d.kq.thua.length} thửa`);
       setHoiNhanDien(f.name);
     } catch (e) {
       setLoi((e as Error).message);
     } finally {
       setDangDoc(false);
+      setTepDangDoc("");
       if (inputTep.current) inputTep.current.value = ""; // chọn lại cùng tệp vẫn nạp được
     }
   };
@@ -482,7 +491,8 @@ export function BanDo({ duAnId }: { duAnId: string }) {
           <button className="nut nut-chu nut-nho" onClick={() => setMoCauHinh(true)}>Xem và chốt</button>
         </div>
       )}
-      {!dl && !loi && duAn.banDo && <div className="the the-than trong" style={{ textAlign: "center", padding: 40 }}>Đang đọc bản đồ {duAn.banDo.tenTep}…</div>}
+      {dangDoc && tepDangDoc && <ChoNapBanDo key={tepDangDoc} tenTep={tepDangDoc} nhanDangLai />}
+      {!dl && !loi && duAn.banDo && !tepDangDoc && <ChoNapBanDo tenTep={duAn.banDo.tenTep} nhanDangLai={!duAn.banDo.cauHinh && duAn.banDo.goiYLuu?.khoa !== khoaTepBanDo(duAn.banDo)} />}
       {!dl && !loi && !duAn.banDo && (
         <div className="the the-than" style={{ textAlign: "center", padding: 50 }}>
           <h2>Nạp bản đồ DGN (MicroStation V7, V8/V8i) hoặc DXF (AutoCAD)</h2>

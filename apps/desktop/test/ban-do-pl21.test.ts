@@ -1,9 +1,10 @@
 /** 1.3.11 — BĐ-19, BĐ-20, BĐ-23: chuẩn lớp PL 21 của bản đồ, chặn tạo hồ sơ khi lớp lệch chưa xác nhận, mẫu theo đơn vị tư vấn. */
 import { describe, expect, test } from "vitest";
 import { CAU_HINH_CU, CAU_HINH_MAC_DINH } from "@gpmb/gis";
-import { cauHinhGoc, docMauCauHinh, ghiMauCauHinh, mauKhop, MAU_CO_SAN, nhapMauCauHinh, xuatMauCauHinh, type DuLieuBanDo } from "../src/man/ban-do/du-lieu";
+import { cauHinhGoc, docMauCauHinh, ghiMauCauHinh, goiYDeLuu, khoaTepBanDo, mauKhop, MAU_CO_SAN, nhapMauCauHinh, phanTichNhieu, xuatMauCauHinh, type DuLieuBanDo } from "../src/man/ban-do/du-lieu";
 import { taiLieuDoiChieuPl21 } from "../src/man/ban-do/bien-ban-pl21";
 import { taoDocx } from "../src/van-ban/tai-lieu-don-gian";
+import { VietDgn } from "../../../packages/gis/test/viet-dgn";
 import { lechCanXacNhan } from "../src/man/ban-do/DoiChieuPl21";
 import type { DuAn } from "../src/mo-hinh";
 
@@ -70,5 +71,28 @@ describe("BĐ-26: phiếu đối chiếu Phụ lục 21 (Word)", () => {
     expect(chu).toMatch(/đã được xác nhận là quy ước của đơn vị đo đạc — Cán bộ A/);
     expect(chu).toMatch(/Lệch PL 21/);
     expect(taoDocx(tl).length).toBeGreaterThan(1000);
+  });
+});
+
+describe("1.3.12: lưu gợi ý cấu hình — mở lại bản đồ không nhận dạng lại", () => {
+  test("goiYDeLuu chỉ khi chưa chốt; khóa theo tệp; phanTichNhieu dùng gợi ý đã lưu, vẫn là gợi ý chưa chốt", () => {
+    const v = new VietDgn(1000, 1, [0, 0]);
+    let x = 500000;
+    for (let i = 0; i < 3; i++) {
+      v.duongGap({ lop: 10 }, [[x, 1350000], [x + 20, 1350000], [x + 20, 1350020], [x, 1350020], [x, 1350000]], 6).chu({ lop: 4 }, [x + 5, 1350008], String(i + 1)).chu({ lop: 5 }, [x + 5, 1350004], "7");
+      x += 20;
+    }
+    const bytes = new Uint8Array(v.xuat());
+    const d = phanTichNhieu([{ ten: "a.dgn", bytes }]);
+    const b = { tenTep: "a.dgn", ngayNhap: "2026-12-07T00:00:00Z", chuanLop: "PL21" } as never as NonNullable<DuAn["banDo"]>;
+    const gy = goiYDeLuu(b, d)!;
+    expect(gy.khoa).toBe(khoaTepBanDo(b));
+    expect(gy.cauHinh.soTo).toEqual([5]);
+    expect(goiYDeLuu({ ...b, cauHinh: gy.cauHinh }, d)).toBeNull(); // đã chốt
+    expect(khoaTepBanDo({ ...b, tepGhep: [{ id: "t2" } as never] })).not.toBe(gy.khoa); // ghép tờ → tính lại
+    const lai = phanTichNhieu([{ ten: "a.dgn", bytes }], undefined, [], undefined, { ...gy, ghiChu: ["ghi chú đã lưu"] });
+    expect(lai.laGoiY).toBe(true);
+    expect(lai.ghiChuGoiY).toEqual(["ghi chú đã lưu"]);
+    expect(lai.kq.thua.map((t) => t.ma).sort()).toEqual(d.kq.thua.map((t) => t.ma).sort());
   });
 });

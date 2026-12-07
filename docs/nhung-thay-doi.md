@@ -11,6 +11,8 @@ mới hơn bản đang dùng khi có bản cập nhật.
 - Bản đồ tổng tuyến: thẻ "Gợi ý chia tờ" chia các thửa thành đoạn (mỗi đoạn một tờ, không lặp số thửa) — nhập số tờ, gán một lần.
 - Thẻ "Mẫu cấu hình bản đồ": xem, xuất, nhập (.json), xóa mẫu theo đơn vị tư vấn.
 - Ranh GPMB từ tim tuyến: bề rộng mỗi bên thay đổi theo đoạn lý trình.
+- Bản đồ lớn mở nhanh hơn: cấu hình gợi ý được lưu cùng dự án, lần mở sau không nhận dạng lại (tệp tổng tuyến ~1.300 thửa:
+  từ khoảng 12 giây còn khoảng 3 giây); trong lúc đọc bản đồ có màn chờ đếm giây, không còn khung trống.
 
 ## 1.3.11
 

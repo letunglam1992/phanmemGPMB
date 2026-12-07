@@ -18,6 +18,9 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 - BĐ-24 màu nét ranh (PL 22), BĐ-25 gợi ý chia tờ tổng tuyến, BĐ-26 phiếu đối chiếu PL 21 (Word), BĐ-27 xuất/nhập mẫu cấu hình,
   BĐ-9 bề rộng tim tuyến theo đoạn lý trình (QD-56, docs/08 §13). 1.3.11 chưa phát hành (lệnh chạy workflow bị chặn quyền) —
   phát hành 1.3.12 gồm cả nội dung 1.3.11.
+- Tốc độ mở bản đồ: `banDo.goiYLuu` (gợi ý chưa chốt + khóa tệp `khoaTepBanDo`) → `napTatCa` dựng thẳng, bỏ `goiYCauHinh`;
+  `goiYCauHinh` nhớ kết quả `dungThua` theo cấu hình trong một lần gọi; màn chờ `ChoNapBanDo`. Đo (Playwright, bản `VITE_GPMB_E2E=1`)
+  sau tải lại: Cò Nòi 12,6 → 3,5 s, Hát Lót → 2,0 s; lần nạp đầu vẫn ~10 s (nhận dạng lớp ở luồng nền).
 - e2e tải tệp: đặt `localStorage["gpmb-hoi-noi-luu"] = "0"` (Chromium có `showSaveFilePicker`, hộp chọn nơi lưu treo ở chế độ ẩn).
 
 ## 1e. Phiên 07/12/2026 — 1.3.11

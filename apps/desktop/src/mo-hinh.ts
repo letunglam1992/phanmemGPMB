@@ -553,6 +553,18 @@ export interface BanDoDuAn {
   xacNhanPl21?: { lech: string[]; ngay: string; nguoi: string };
   /** 1.3.11 (BĐ-23): mẫu của đơn vị tư vấn khớp với bản đồ khi nạp (tên, đơn vị, lớp lệch đã xác nhận trong mẫu). */
   mauNhanDang?: MauNhanDang;
+  /**
+   * 1.3.12: kết quả gợi ý cấu hình lớp đã tính (cán bộ chưa chốt) — lần mở sau chỉ dựng thửa theo cấu hình này, không nhận dạng lại
+   * (bản đồ lớn mất hàng chục giây). `khoa` theo các tệp đang dùng: đổi tệp, bật/tắt tờ thì tính lại.
+   */
+  goiYLuu?: GoiYLuu;
+}
+
+export interface GoiYLuu {
+  khoa: string;
+  cauHinh: import("@gpmb/gis").CauHinhLop;
+  ghiChu: string[];
+  khung?: import("./man/ban-do/du-lieu").DuLieuBanDo["khung"];
 }
 
 export interface MauNhanDang {

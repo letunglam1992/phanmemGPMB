@@ -6,7 +6,7 @@ import type { Diem, KetQuaDocDgn, PhanTuChu } from "./dgn.js";
 import { phanTuGoc } from "./dgn.js";
 import { LOP_KHONG_RANH_THUA_PL21 } from "./phan-lop.js";
 import { dienTichGpmbGhi, goiYSoTo, lopKhopDienTich, lopThuaNgoaiPhamVi, type DienTichGhi } from "./khung-to.js";
-import { CAU_HINH_CU, CAU_HINH_MAC_DINH, diemTrongThua, dungThua, lopDoVuotRanh, soThuaLap, giaiMaNhan, loaiHienTrangBanDo, type CauHinhLop, type CauHinhNut, type TruongNut } from "./thua.js";
+import { CAU_HINH_CU, CAU_HINH_MAC_DINH, diemTrongThua, dungThua as dungThuaGoc, lopDoVuotRanh, soThuaLap, giaiMaNhan, loaiHienTrangBanDo, type CauHinhLop, type CauHinhNut, type TruongNut } from "./thua.js";
 
 export interface ThongKeLop {
   lop: number;
@@ -190,6 +190,20 @@ export interface GoiYCauHinh {
 
 /** Gợi ý cấu hình: giữ cấu hình gốc, bổ sung nút thuộc tính nếu nhận dạng được; ghi chú lớp mặc định trống. */
 /** Trường cấu hình chưa bị cán bộ đổi (là mặc định theo PL 21, hoặc mặc định cũ của bản đồ nạp trước 1.3.11). */
+// 1.3.12: dựng thửa lặp lại cùng cấu hình trên cùng bản vẽ (gợi ý cấu hình gọi nhiều lần) — dùng lại kết quả; bản vẽ lớn mỗi lần ~1 s
+const demDung = new WeakMap<KetQuaDocDgn, Map<string, ReturnType<typeof dungThuaGoc>>>();
+const dungThua = (ban: KetQuaDocDgn, ch: CauHinhLop) => {
+  let m = demDung.get(ban);
+  if (!m) demDung.set(ban, (m = new Map()));
+  const k = JSON.stringify(ch);
+  let kq = m.get(k);
+  if (!kq) {
+    if (m.size > 40) m.clear();
+    m.set(k, (kq = dungThuaGoc(ban, ch)));
+  }
+  return kq;
+};
+
 // So theo giá trị (không theo tham chiếu): cấu hình gửi sang luồng nền (Worker) là bản sao
 const giong = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 // cả cấu hình là mặc định (kể cả bản sao), hoặc trường giữ nguyên tham chiếu mặc định (cán bộ chưa đổi trường đó)
@@ -197,6 +211,14 @@ const laMacDinh = (goc: CauHinhLop, k: "soThua" | "ranhThua" | "chuSuDung") =>
   giong(goc, CAU_HINH_MAC_DINH) || giong(goc, CAU_HINH_CU) || goc[k] === CAU_HINH_MAC_DINH[k] || goc[k] === CAU_HINH_CU[k];
 
 export function goiYCauHinh(ban: KetQuaDocDgn, goc: CauHinhLop = CAU_HINH_MAC_DINH, tenTep = ""): GoiYCauHinh {
+  try {
+    return goiYCauHinhTrong(ban, goc, tenTep);
+  } finally {
+    demDung.delete(ban); // không giữ kết quả dựng trung gian sau khi gợi ý xong
+  }
+}
+
+function goiYCauHinhTrong(ban: KetQuaDocDgn, goc: CauHinhLop, tenTep: string): GoiYCauHinh {
   const ghiChu: string[] = [];
   // BĐ-19 (1.3.11): mặc định theo PL 21 — kiểm theo nội dung: bản vẽ theo bố cục cũ (số thửa lớp 4, số tờ 5, chủ 6) dựng được
   // nhiều thửa đúng nhãn hơn thì dùng bố cục cũ, ghi rõ lệch Phụ lục 21 (lớp 4 theo PL 21 là diện tích)
