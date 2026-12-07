@@ -12,6 +12,16 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
 
+## 1h. Phiên 07/12/2026 (tiếp) — sau 1.3.13 (chưa phát hành)
+
+- **Dò lớp nhanh hơn** (`packages/gis/src/thua.ts`): `noiDauMut` lấy ô lưới ≥ độ dài đoạn trung bình, khóa số (Cò Nòi: 1,2 s → 48 ms);
+  gán nhãn vào thửa qua lưới điểm `luoiDiem` (giữ thứ tự duyệt cũ). `goiYCauHinh` đo Node: Cò Nòi 5,3 → 3,4 s, Hát Lót 5,5 → 4,2 s;
+  kết quả gợi ý + dựng thửa trên hai tệp thật trùng khớp (so băm). Còn lại: khép vùng jsts (~1,6 s Cò Nòi) và các lần thử thêm lớp ranh.
+- **Kiểm thử chống chậm lại**: `packages/gis/test/hieu-nang-1-3-14.test.ts` (2.500 thửa tổng hợp < 40 s; nối đầu mút 10.000 đoạn chéo < 3 s —
+  bản cũ mất ~40 s).
+- **Tách tệp dài (không đổi xử lý)**: `may_chu.rs` → `may_chu/kiem_tra.rs`, `may_chu/xu_ly.rs` (`cargo test` đạt 25); `giao-dien.css` →
+  `giao-dien/*.css`; kiểu ngữ cảnh → `ung-dung/kieu.ts`. Máy phiên cần `apt-get install libgtk-3-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev` để chạy `cargo test`.
+
 ## 1g. Phiên 07/12/2026 (tiếp) — 1.3.13 (đã phát hành 07/12/2026, nhãn v1.3.13)
 
 - Nạp lần đầu nhanh hơn: `khepRanhThua` (`packages/gis/src/thua.ts`) nhớ kết quả nối đầu mút + khép vùng ranh thửa theo

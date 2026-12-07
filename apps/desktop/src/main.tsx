@@ -1,6 +1,9 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./giao-dien.css";
+import "./giao-dien/ban-do-dang-nhap.css";
+import "./giao-dien/ho-so-tong-quan.css";
+import "./giao-dien/thanh-phan-man-hep.css";
 import { UngDung } from "./UngDung";
 import { NhaCungCap, type CheDoChiXem } from "./ung-dung";
 import { TAI_KHOAN_XEM, dangKyPhienXem, type PhienXem } from "./tong-hop-tinh/xem-xa";
