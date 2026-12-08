@@ -4,6 +4,14 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.3.15
+
+- Trang "Thông tin dự án" chia thành 9 mục thu gọn (thông tin chung; giá gạo, hạn mức đất; hệ số giá đất, làm tròn; thưởng bàn
+  giao; bộ chính sách; đợt thu hồi; liên xã; mẫu mã hồ sơ; thông tin dùng chung cho văn bản) — bấm tên mục mới mở; mỗi mục có
+  dòng tóm tắt, nhãn đỏ khi cần xem lại; nút "Mở tất cả", "Thu gọn tất cả"; phần mềm nhớ mục đang mở.
+- Hộp "Tạo hồ sơ từ các thửa thu hồi": khi còn lớp lệch Phụ lục 21 chưa xác nhận, hộp báo rõ lý do và cách xử lý (trước đây
+  nút "Tạo" chỉ bị khóa, không giải thích).
+
 ## 1.3.14
 
 - Nhận dạng lớp khi nạp bản đồ tổng tuyến nhanh hơn thêm khoảng 25–35% (tệp ~1.300 thửa: dò lớp từ khoảng 5 giây còn 3,5–4 giây);
