@@ -258,7 +258,10 @@ export function kiemTraDuAn(d: DuAn) {
 }
 
 /** Các trường thông tin dự án (dùng trong hộp "Dự án mới" và thẻ Thông tin dự án ở không gian Hồ sơ). */
-export function FormDuAn({ d, setD }: { d: DuAn; setD: (d: DuAn) => void }) {
+/** `phan`: chỉ hiện một nhóm trường (trang Thông tin dự án chia mục thu gọn); không truyền = đủ các trường (hộp "Dự án mới"). */
+export type PhanFormDuAn = "chung" | "dinhMuc" | "tinhToan";
+export function FormDuAn({ d, setD, phan }: { d: DuAn; setD: (d: DuAn) => void; phan?: PhanFormDuAn }) {
+  const hien = (x: PhanFormDuAn) => !phan || phan === x;
   const { heSoKhac1, thieuLyDoLamTron } = kiemTraDuAn(d);
   const cs = BO_CHINH_SACH[d.boChinhSach] ?? BO_CHINH_SACH[GOI_MOI_NHAT];
   const phuong = laPhuong(d.xa);
@@ -279,6 +282,7 @@ export function FormDuAn({ d, setD }: { d: DuAn; setD: (d: DuAn) => void }) {
   })();
   return (
       <div className="luoi luoi-2">
+        {hien("chung") && (<>
         <O nhan="Tên dự án *" className="ca-hang"><input value={d.ten} onChange={(e) => setD({ ...d, ten: e.target.value })} /></O>
         <O nhan="Loại dự án" goiY="Dùng cho biểu tượng, lọc danh sách">
           <Chon value={d.loaiDuAn ?? ""} onChange={(e) => setD({ ...d, loaiDuAn: (e.target.value || undefined) as DuAn["loaiDuAn"] })}>
@@ -301,6 +305,8 @@ export function FormDuAn({ d, setD }: { d: DuAn; setD: (d: DuAn) => void }) {
         <O nhan="Căn cứ thu hồi (thông báo, kế hoạch)"><input value={d.canCuThuHoi} onChange={(e) => setD({ ...d, canCuThuHoi: e.target.value })} /></O>
         <O nhan="Ngày thông báo thu hồi đất" goiY="Dùng xác định mốc hỗ trợ nhà, công trình (QĐ 14/2026)"><ONgay value={d.ngayThongBao} onChange={(e) => setD({ ...d, ngayThongBao: e.target.value })} />
           <label className="chu-nho" title="Khoản 3 Điều 28 NĐ 102/2024 (NĐ 49/2026 bổ sung): thông báo cũ hết hiệu lực, ban hành lại thông báo — QĐ thu hồi theo thông báo ban hành lại không phải chờ 60/120 ngày"><input type="checkbox" aria-label="Thông báo ban hành lại" checked={!!d.thongBaoBanHanhLai} onChange={(e) => setD({ ...d, thongBaoBanHanhLai: e.target.checked || undefined })} /> Thông báo ban hành lại (thông báo cũ hết hiệu lực)</label></O>
+        </>)}
+        {hien("dinhMuc") && (<>
         <O nhan="Giá gạo tẻ trung bình (đ/kg)" goiY="Theo văn bản của Sở Tài chính (TL-26)">
           <OSo canhBao={(v) => (Number(v) < 1000 ? "Nhỏ hơn 1.000 đ/kg — kiểm tra cách ghi số" : null)} value={d.giaGao?.dongKg ?? ""} onChange={(v) => setD({ ...d, giaGao: v ? { dongKg: v, nguon: d.giaGao?.nguon ?? "" } : null })} />
         </O>
@@ -350,6 +356,8 @@ export function FormDuAn({ d, setD }: { d: DuAn; setD: (d: DuAn) => void }) {
             <O nhan="Căn cứ hạn mức đất ở (QĐ của UBND tỉnh)"><input aria-label="Căn cứ hạn mức đất ở" value={d.hanMucDatO?.canCu ?? ""} disabled={!d.hanMucDatO} onChange={(e) => setD({ ...d, hanMucDatO: { ...d.hanMucDatO!, canCu: e.target.value } })} /></O>
           </>
         )}
+        </>)}
+        {hien("tinhToan") && (<>
         <O nhan="Hệ số điều chỉnh giá đất" goiY="Mặc định 1. Khác 1 phải ghi văn bản (QD-02)">
           <OSo className="o-so" value={d.heSoGiaDat?.heSo ?? "1"} onChange={(v) => setD({ ...d, heSoGiaDat: { heSo: v, vanBan: d.heSoGiaDat?.vanBan ?? "" } })} />
         </O>
@@ -366,6 +374,7 @@ export function FormDuAn({ d, setD }: { d: DuAn; setD: (d: DuAn) => void }) {
         <BangLuaChonMacDinh gt={d.luaChonMacDinh} doi={(l) => setD({ ...d, luaChonMacDinh: l })} />
         <NutApBoDonVi ap={(l) => setD({ ...d, luaChonMacDinh: l })} />
       </details>
+        </>)}
       </div>
   );
 }

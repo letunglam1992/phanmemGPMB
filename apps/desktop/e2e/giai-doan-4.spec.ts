@@ -115,6 +115,7 @@ test("P2-1: nạp gói chính sách (mã SHA-256), chuyển dự án sang bộ m
   await p.keyboard.press("Escape");
   await p.keyboard.press("Alt+3");
   await p.locator("[role=tablist] button", { hasText: "Thông tin dự án" }).click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   await p.getByLabel("Chuyển sang bộ chính sách").selectOption("sonla-thu-e2e");
   const hop = p.locator("[role=dialog]", { hasText: "Chuyển bộ chính sách" }).last();
   await expect(hop.locator("tr.tong")).toBeVisible();

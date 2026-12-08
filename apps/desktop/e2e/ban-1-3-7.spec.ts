@@ -70,6 +70,7 @@ test("K-9 lựa chọn mặc định của đơn vị → áp cho dự án; thô
   await p.keyboard.press("Escape");
   await p.keyboard.press("Alt+3");
   await the(p, "Thông tin dự án").click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   await p.getByText("Lựa chọn mặc định của dự án (K-9)").click();
   await p.getByRole("button", { name: "Áp bộ lựa chọn của đơn vị" }).click();
   await expect(p.getByLabel("Lựa chọn VM-17")).toHaveValue("CAO_HON");
@@ -77,6 +78,7 @@ test("K-9 lựa chọn mặc định của đơn vị → áp cho dự án; thô
   await p.getByRole("button", { name: "Lưu", exact: true }).click();
   await expect(p.getByText("Đã lưu thông tin dự án")).toBeVisible();
   await the(p, "Thông tin dự án").click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   await expect(p.getByLabel("Thông báo ban hành lại")).toBeChecked();
 });
 

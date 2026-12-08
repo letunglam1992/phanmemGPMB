@@ -29,6 +29,7 @@ test("Điều 8 NĐ 88: hạn mức đất ở dự án → phân bổ đất �
   await vao(p);
   await p.keyboard.press("Alt+3");
   await the(p, "Thông tin dự án").click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   await p.getByLabel("Hạn mức công nhận đất ở").fill("400");
   await p.getByLabel("Hạn mức giao đất ở").fill("200");
   await p.getByLabel("Căn cứ hạn mức đất ở").fill("QĐ hạn mức đất ở (thử)");

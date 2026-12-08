@@ -321,3 +321,26 @@ tr.noi-bat > td { background: var(--vang-nen) !important; transition: background
 .cho-xoay { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--vien); border-top-color: var(--chinh, #1f6f4a); animation: cho-xoay 0.9s linear infinite; }
 @keyframes cho-xoay { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cho-xoay { animation-duration: 2.5s; } }
+
+/* 1.3.15: Thông tin dự án chia mục thu gọn (man/KhongGianDuAn.tsx — TheThongTin) */
+.muc-gon-ds { display: flex; flex-direction: column; gap: 8px; max-width: 1100px; }
+.muc-gon-cong-cu { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.muc-gon-cong-cu > span { margin-right: auto; }
+.muc-gon { background: var(--be-mat); border: 1px solid var(--vien); border-radius: var(--r-lg); box-shadow: var(--bong-1); }
+.muc-gon > summary { display: flex; align-items: baseline; gap: 12px; padding: 12px 18px; cursor: pointer; list-style: none; flex-wrap: wrap; }
+.muc-gon > summary::-webkit-details-marker { display: none; }
+.muc-gon > summary::before { content: "▸"; display: inline-block; color: var(--chu-phu); width: 12px; flex: none; transition: transform var(--dur-fast) var(--ease-out); }
+.muc-gon[open] > summary::before { transform: rotate(90deg); }
+.muc-gon > summary:hover { background: var(--be-mat-2); border-radius: var(--r-lg); }
+.muc-gon > summary:focus-visible { outline: 2px solid var(--xanh-to); outline-offset: -2px; border-radius: var(--r-lg); }
+.muc-gon-ten { font-size: 15px; font-weight: 600; }
+.muc-gon-tom-tat { color: var(--chu-phu); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 200px; }
+.muc-gon[open] > summary { border-bottom: 1px solid var(--vien); }
+.muc-gon-than { padding: 16px 18px; }
+.muc-gon-nut { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+/* thẻ con (đợt, liên xã, thưởng, bộ chính sách) nằm trong mục: bỏ khung, tiêu đề trùng tên mục */
+.muc-gon-than > .the { border: 0; box-shadow: none; background: transparent; margin: 0; }
+.muc-gon-than > .the > .the-dau { padding: 0 0 10px; border-bottom: 0; }
+.muc-gon-than > .the > .the-dau > h3 { display: none; }
+.muc-gon-than > .the > .the-than { padding-left: 0; padding-right: 0; }
+@media (prefers-reduced-motion: reduce) { .muc-gon > summary::before { transition: none; } }

@@ -159,6 +159,7 @@ test("1.0.4: dự án liên xã — xã điền mã tỉnh cấp; tỉnh khai tu
   // --- cấp xã: Thông tin dự án → Dự án liên xã
   await p.keyboard.press("Alt+3");
   await p.locator("[role=tablist] button", { hasText: "Thông tin dự án" }).click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   await p.getByLabel("Là dự án liên xã").check();
   await p.getByLabel("Mã dự án dùng chung").fill("lx-2026-001");
   await p.getByLabel("Đoạn tuyến từ Km").fill("Km0+000");
@@ -292,6 +293,7 @@ test("cổng Cloudflare: tỉnh cấp mã cho xã; xã gửi gói lên cổng; t
   await expect(p.getByRole("button", { name: /Đưa danh sách lên cổng ✓/ })).toBeVisible();
   await p.keyboard.press("Alt+3");
   await p.locator("[role=tablist] button", { hasText: "Thông tin dự án" }).click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   await p.getByLabel("Là dự án liên xã").check();
   await p.getByRole("button", { name: "Lấy danh sách dự án liên xã từ cổng tỉnh" }).click();
   await expect(p.getByText("Đã lấy 1 dự án liên xã từ cổng tỉnh")).toBeVisible();

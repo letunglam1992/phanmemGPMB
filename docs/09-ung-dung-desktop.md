@@ -91,11 +91,12 @@ Không có máy chủ, không gọi mạng. Vỏ Rust chỉ mở cửa sổ; CSP
 
 </details>
 
-<details><summary><b>Văn bản, mẫu Word</b> (65)</summary>
+<details><summary><b>Văn bản, mẫu Word</b> (66)</summary>
 
 - Dự án: thông tin (xã, giá gạo, hạn mức, hệ số giá đất có văn bản), danh sách hộ — Đã chạy
 - Ngày làm việc (VM-25): danh mục ngày nghỉ lễ, Tết, nghỉ bù, làm bù theo năm (Cài đặt chung — Đã kiểm thử
 - Tra cứu đơn giá, giá đất — Đã chạy
+- Thông tin dự án chia mục thu gọn
 - Kiểm tra phương án từ Word (.docx)
 - Chọn nơi lưu khi xuất tệp — Đã chạy
 - P1-4 Bàn giao mặt bằng, thưởng bàn giao trước hạn — Đã kiểm thử
@@ -320,6 +321,7 @@ Ký hiệu: **Đã kiểm thử** = có kiểm thử tự động đạt · **Đ
 | **Tra cứu đơn giá, giá đất** (mẫu 28/9/2026): 5 thẻ nguồn (QĐ 32, PL VIII, PL V, NQ 152, bộ chính sách); danh mục dạng cây, tìm không dấu có tô sáng; kết quả theo nhóm (bảng/thẻ, sắp xếp); chi tiết: đơn giá, thông tin chung, căn cứ (văn bản, hiệu lực, lưu ý đối chiếu), dòng dữ liệu trích xuất; ghim, bộ lọc đã lưu (lưu trên máy), chọn nhiều dòng → sao chép dán Excel | Đã chạy (Playwright) | "Căn cứ" chỉ ghi thông tin có trong danh mục tài liệu (docs/01); phần trích là dòng dữ liệu đã trích xuất, không phải ảnh văn bản gốc — không có nút "xem toàn văn" vì phần mềm không kèm bản gốc |
 | **Hướng dẫn sử dụng** trong phần mềm (Trợ giúp): 7 mục, tìm kiếm, nút mở đúng màn hình | Đã chạy | Tóm tắt docs/13, docs/14 |
 | Tách **Dự án** (danh sách, thống kê, tạo mới) và **Hồ sơ** (không gian của một dự án: Tổng quan dự án, Thông tin dự án kèm thông tin dùng chung cho văn bản, Hộ cá nhân tổ chức, Bản đồ, Văn bản; đổi dự án ở đầu trang) — yêu cầu 28/9/2026 | Đã chạy (Playwright) | Tạo dự án mới → mở ngay thẻ Thông tin dự án. Thông tin dùng chung cho văn bản lưu một lần theo dự án (DuAn.vanBan), mọi mẫu văn bản của dự án dùng lại |
+| **Thông tin dự án chia mục thu gọn** (yêu cầu 08/12/2026; `man/KhongGianDuAn.tsx` — `TheThongTin`, `MUC_TT`; `FormDuAn` thêm `phan`): 9 mục (Thông tin chung; Giá gạo, hạn mức đất; Hệ số giá đất, làm tròn, lựa chọn mặc định; Thưởng bàn giao; Bộ chính sách; Đợt thu hồi; Liên xã; Mẫu mã hồ sơ; Thông tin dùng chung cho văn bản), mặc định đóng, dòng tóm tắt giá trị, nhãn đỏ khi thiếu tên/xã, thiếu căn cứ hệ số/làm tròn, đợt hoặc mẫu mã sai; nút Mở tất cả / Thu gọn tất cả; nhớ mục đang mở theo máy | Đã kiểm thử (Playwright `thong-tin-du-an-1-3-15.spec.ts`) | Hộp "Dự án mới" giữ đủ trường như cũ. Lỗi ở mục đang đóng chỉ thấy qua nhãn đỏ ở dòng tiêu đề mục |
 | Ảnh nền thanh tiêu đề: tranh núi đồi, ruộng bậc thang tự vẽ (SVG); **Cài đặt chung → Giao diện**: chọn ảnh chụp riêng (thu nhỏ còn rộng 2.000 px, lưu trong cài đặt, có trong sao lưu) | Đã chạy | Không tải ảnh từ Internet |
 | Tài khoản, 4 vai trò (QD-22 — đã nhất trí): đăng nhập (màn theo mẫu người dùng gửi: ô nhập có biểu tượng, hiện/ẩn mật khẩu, hộp chế độ dữ liệu thật của máy — cục bộ / máy chủ / máy trạm, nút Cài đặt mở chế độ kết nối), tạo tài khoản quản trị lần đầu, quản lý tài khoản (tạo, đổi vai trò, khóa, đặt lại mật khẩu → buộc đổi), đổi mật khẩu; khóa nút và chặn ghi theo quyền; tài khoản chỉ xem không sửa được hồ sơ | **Đã kiểm thử** (băm mật khẩu, ma trận quyền, luôn còn quản trị, tách người gửi – người duyệt); đã chạy giao diện với 4 tài khoản (cán bộ gửi duyệt → lãnh đạo xác nhận, chốt; chỉ xem bị khóa ô nhập) | Mật khẩu băm PBKDF2-SHA256 210.000 vòng, có muối; nhập sai 5 lần chờ 30 giây. **Giới hạn:** phân quyền mức ứng dụng để phân định trách nhiệm, tránh thao tác nhầm — dữ liệu trên máy không mã hóa, người đọc được thư mục dữ liệu của Windows vẫn can thiệp được ngoài phần mềm. Quên mật khẩu quản trị duy nhất thì không đặt lại được → nên có 2 tài khoản quản trị. Tài khoản lưu theo máy, không nằm trong tệp sao lưu |
 | Nhật ký hệ thống (đăng nhập, đăng nhập sai, tài khoản, chốt / phê duyệt / hủy phương án, sao lưu, khôi phục, nhập Excel, xóa hồ sơ, dự án) có chuỗi băm SHA-256 | **Đã kiểm thử** (phát hiện sửa, xóa dòng giữa); đã chạy giao diện | Phát hiện sửa/xóa dòng ở giữa; **không** phát hiện được nếu xóa toàn bộ cơ sở dữ liệu hoặc cắt các dòng cuối. Nhật ký từng hồ sơ ghi tên người thực hiện |

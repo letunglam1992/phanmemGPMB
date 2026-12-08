@@ -89,6 +89,7 @@ test("chuyển bộ theo hộ: bảng chênh lệch, Word giải trình, Excel; 
   await vao(p);
   await p.keyboard.press("Alt+3");
   await p.locator("[role=tablist] button", { hasText: "Thông tin dự án" }).click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   await p.getByRole("button", { name: "Chuyển theo hộ, đợt…" }).click();
   const hop = p.locator("[role=dialog]", { hasText: "Chuyển bộ chính sách theo hộ, đợt" });
   await hop.getByLabel("Phạm vi chuyển").selectOption("ho");

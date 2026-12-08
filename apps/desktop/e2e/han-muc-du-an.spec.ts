@@ -24,6 +24,7 @@ test("điền hạn mức đất NN theo Điều 7 (xã); chọn vị trí đấ
   await vao(p);
   await p.keyboard.press("Alt+3");
   await the(p, "Thông tin dự án").click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   await p.getByRole("button", { name: "Điền theo Điều 7 Phụ lục I (xã)" }).click();
   await expect(p.getByLabel("Hạn mức đất NN cây hằng năm, NTS")).toHaveValue("20.000");
   await expect(p.getByLabel("Hạn mức đất NN cây lâu năm")).toHaveValue("300.000");
@@ -44,6 +45,7 @@ test("điền hạn mức đất NN theo Điều 7 (xã); chọn vị trí đấ
   await expect(p.getByText("Đã lưu thông tin dự án")).toBeVisible();
   await the(p, "Tổng quan").click();
   await the(p, "Thông tin dự án").click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   await expect(p.getByLabel("Hạn mức đất NN cây lâu năm")).toHaveValue("300.000");
   await expect(p.getByLabel("Vị trí hạn mức đất ở của dự án")).toHaveValue("TRUNG_TAM");
 });

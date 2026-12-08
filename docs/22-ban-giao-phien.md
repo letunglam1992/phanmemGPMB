@@ -6,13 +6,13 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 
 - **Nhánh làm việc**: `claude/token-saving-rules-summary-g9xh6e` = `claude/great-rubin-4x4alw` (1.3.6) + các commit 1.3.7 của phiên
   28/11/2026. Nhánh mặc định trên GitHub đã là nhánh làm việc (K-7 xong).
-- **Phiên bản trong kho**: 1.3.14 (phát hành 07/12/2026). Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
+- **Phiên bản trong kho**: 1.3.14 (phát hành 08/12/2026). Sau 1.3.14 (chưa phát hành): trang Thông tin dự án chia 9 mục thu gọn. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
   nội dung 1.3.6 nằm trong 1.3.7. **Đã phát hành 1.3.9 (06/12/2026)**; 1.3.8 (29/11/2026, QD-53: bỏ dùng thử, khóa hoàn toàn khi chưa kích hoạt); 1.3.7 (28/11/2026); 1.3.5 (08/11/2026). Phiên bản trong kho: 1.3.9.
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
 
-## 1h. Phiên 07/12/2026 (tiếp) — 1.3.14 (phát hành 07/12/2026, nhãn v1.3.14)
+## 1h. Phiên 07/12/2026 (tiếp) — 1.3.14 (phát hành 08/12/2026, nhãn v1.3.14)
 
 - **Dò lớp nhanh hơn** (`packages/gis/src/thua.ts`): `noiDauMut` lấy ô lưới ≥ độ dài đoạn trung bình, khóa số (Cò Nòi: 1,2 s → 48 ms);
   gán nhãn vào thửa qua lưới điểm `luoiDiem` (giữ thứ tự duyệt cũ). `goiYCauHinh` đo Node: Cò Nòi 5,3 → 3,4 s, Hát Lót 5,5 → 4,2 s;

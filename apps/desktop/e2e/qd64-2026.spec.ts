@@ -47,6 +47,7 @@ test("QĐ 64/2026: ô tổ, thôn ở thửa; hộp Ghi tổ, thôn; giải trì
   await p.keyboard.press("Alt+3");
   // Thông tin dự án: dữ liệu mẫu dùng bộ mới — không có thông báo chuyển tiếp
   await p.locator("[role=tablist] button", { hasText: "Thông tin dự án" }).click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   await expect(p.locator(".the", { hasText: "Bộ chính sách áp dụng" })).toContainText("QĐ 64/2026");
   await expect(p.locator("[data-chuyen-tiep]")).toHaveCount(0);
   // chuyển sang bộ cũ → thấy điều khoản chuyển tiếp, nút chuyển lại

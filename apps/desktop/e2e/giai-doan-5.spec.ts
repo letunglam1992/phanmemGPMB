@@ -40,6 +40,7 @@ test("P3-1: khai báo đợt, xếp hộ vào đợt, tổng hợp theo đợt; 
   await vao(p);
   await p.keyboard.press("Alt+3");
   await the(p, "Thông tin dự án").click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   const dot = p.locator(".the", { hasText: "Đợt thu hồi" }).first();
   await dot.getByRole("button", { name: "Thêm đợt" }).click();
   await dot.getByRole("button", { name: "Thêm đợt" }).click();

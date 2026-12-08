@@ -246,9 +246,23 @@ function TheTongQuan({ duAn, kq, moHo, moDot, capNhatTd, keHoach }: { duAn: DuAn
   );
 }
 
+const KHOA_MO_TT = "gpmb-thong-tin-du-an-mo";
+/** Các mục thu gọn của trang Thông tin dự án (mặc định đóng hết; nhớ mục đang mở theo máy). */
+const MUC_TT = [
+  { ma: "chung", ten: "Thông tin chung" },
+  { ma: "dinhMuc", ten: "Giá gạo, hạn mức đất" },
+  { ma: "tinhToan", ten: "Hệ số giá đất, làm tròn, lựa chọn mặc định" },
+  { ma: "thuong", ten: "Thưởng bàn giao mặt bằng trước hạn" },
+  { ma: "boCs", ten: "Bộ chính sách áp dụng" },
+  { ma: "dot", ten: "Đợt thu hồi" },
+  { ma: "lienXa", ten: "Dự án liên xã" },
+  { ma: "mauMa", ten: "Mẫu mã hồ sơ" },
+  { ma: "vanBan", ten: "Thông tin dùng chung cho văn bản" },
+];
+
 /** Thông tin dự án + thông tin dùng chung cho mọi văn bản của dự án (lưu một lần vào DuAn.vanBan). */
 function TheThongTin({ duAn, tiep }: { duAn: DuAn; tiep: () => void }) {
-  const { luuDuAn, quyen, bao, dsDonVi, hoCua } = useUngDung();
+  const { luuDuAn, quyen, bao, dsDonVi, hoCua, chinhSach } = useUngDung();
   const [d, setD] = useState<DuAn>(duAn);
   const [chung, setChung] = useState<Record<string, string>>(() => ({ ...thongTinChungMacDinh(duAn), ...truongVanBanTuDonVi(dsDonVi), ...(duAn.vanBan ?? {}) }));
   const [dang, setDang] = useState(false);
@@ -260,6 +274,28 @@ function TheThongTin({ duAn, tiep }: { duAn: DuAn; tiep: () => void }) {
   const choSua = quyen("SUA_HO_SO");
   const maTiep = maHoTiepTheo(hoCua(duAn.id, true).map((h) => h.ma), mauMaCua(d));
   const nhom = [...new Set(TRUONG_CHUNG.map((t) => t.nhom))];
+  const [mo, setMo] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(KHOA_MO_TT) ?? "[]") as string[]; } catch { return []; } });
+  const datMo = (ds: string[]) => { setMo(ds); try { localStorage.setItem(KHOA_MO_TT, JSON.stringify(ds)); } catch { /* bỏ qua */ } };
+  const { heSoKhac1, thieuLyDoLamTron } = kiemTraDuAn(d);
+  const cs = chinhSach(d);
+  const soTruongVb = TRUONG_CHUNG.filter((t) => (chung[t.truong] ?? "").trim()).length;
+  const tomTat: Record<string, string> = {
+    chung: [d.ten || "Chưa có tên", d.xa || "chưa chọn xã", TEN_TRANG_THAI_DU_AN[d.trangThaiDuAn ?? "DANG_TRIEN_KHAI"], d.ngayThongBao ? `thông báo ${ngayVN(d.ngayThongBao)}` : ""].filter(Boolean).join(" · "),
+    dinhMuc: [d.giaGao?.dongKg ? `giá gạo ${hienSo(d.giaGao.dongKg)} đ/kg` : "chưa nhập giá gạo", d.hanMucNNLoai || d.hanMucNN ? "đã nhập hạn mức đất NN" : "chưa nhập hạn mức đất NN", d.hanMucDatO?.viTri ? "đất ở theo Phụ lục I" : d.hanMucDatO?.congNhan || d.hanMucDatO?.giao ? "đất ở tự nhập" : ""].filter(Boolean).join(" · "),
+    tinhToan: [`hệ số giá đất ${d.heSoGiaDat?.heSo || "1"}`, d.lamTron ? "làm tròn theo dự án" : "làm tròn theo bộ chính sách", d.luaChonMacDinh ? "có lựa chọn mặc định" : ""].filter(Boolean).join(" · "),
+    thuong: d.thuongBanGiao?.moc.length ? `${d.thuongBanGiao.moc.length} mốc thưởng` : "chưa khai báo mốc",
+    boCs: cs.ten ?? d.boChinhSach,
+    dot: d.dotThuHoi?.length ? `${d.dotThuHoi.length} đợt` : "chưa chia đợt",
+    lienXa: d.lienXa ? "dự án liên xã" : "không",
+    mauMa: `${d.mauMaHo || MAU_MA_MAC_DINH} · mã kế tiếp ${maTiep}`,
+    vanBan: `đã điền ${soTruongVb}/${TRUONG_CHUNG.length} trường`,
+  };
+  const canXem: Record<string, string | null> = {
+    chung: !d.ten.trim() || !d.xa ? "Thiếu tên hoặc xã" : null,
+    tinhToan: (heSoKhac1 && !d.heSoGiaDat?.vanBan) || thieuLyDoLamTron ? "Thiếu căn cứ" : null,
+    dot: loiDsDot(d) ? "Cần sửa" : null,
+    mauMa: loiMauMa(d.mauMaHo ?? "") ? "Mẫu mã sai" : null,
+  };
   const luu = async (sangBuocSau = false) => {
     setDang(true);
     try {
@@ -279,44 +315,57 @@ function TheThongTin({ duAn, tiep }: { duAn: DuAn; tiep: () => void }) {
         <button className="nut" disabled={!daDoi || !luuDuoc || dang} onClick={() => void luu()}><BieuTuong ten="luu" co={16} /> Lưu</button>
         <button className="nut nut-chinh" disabled={(daDoi && !luuDuoc) || dang} title="Lưu (nếu có thay đổi) rồi chuyển sang cập nhật bước chung 1–4 của dự án" onClick={() => (daDoi ? void luu(true) : tiep())}>{daDoi ? "Lưu và tiếp" : "Tiếp"}: Bước chung (1–4) →</button>
       </div>
-      <div className="luoi" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", alignItems: "start" }}>
-        <div className="the">
-          <div className="the-dau"><h3>Thông tin dự án</h3><span className="mo chu-nho">dùng cho tính toán</span></div>
-          <div className="the-than"><FormDuAn d={d} setD={setD} /></div>
+      <div className="muc-gon-ds" aria-label="Các mục thông tin dự án">
+        <div className="muc-gon-cong-cu">
+          <span className="mo chu-nho">Bấm vào tên mục để mở hoặc thu gọn; mục cần xem lại có nhãn đỏ.</span>
+          <button type="button" className="nut nut-nho" onClick={() => datMo(MUC_TT.map((m) => m.ma))}>Mở tất cả</button>
+          <button type="button" className="nut nut-nho" onClick={() => datMo([])}>Thu gọn tất cả</button>
         </div>
-        <CauHinhThuongBanGiao d={d} setD={setD} />
-        <TheBoChinhSachDuAn duAn={duAn} />
-        <TheDotThuHoi d={d} setD={setD} hos={hoCua(duAn.id, true)} />
-        <TheLienXa d={d} setD={setD} />
-        <div className="the" style={{ gridColumn: "1" }}>
-          <div className="the-dau"><h3>Mẫu mã hồ sơ</h3><span className="mo chu-nho">do đơn vị đặt</span></div>
-          <div className="the-than">
-            <O nhan="Mẫu mã" goiY={loiMauMa(d.mauMaHo ?? "") ?? <>Dãy <b>#</b> là chỗ đánh số (số dấu # = số chữ số). Ví dụ: <code>H###</code> → {taoMa("H###", 1)}; <code>CM-2026-####</code> → {taoMa("CM-2026-####", 1)}. Mã kế tiếp: <b>{maTiep}</b></>}>
-              <input className={loiMauMa(d.mauMaHo ?? "") ? "loi-nhap" : ""} value={d.mauMaHo ?? ""} placeholder={MAU_MA_MAC_DINH} onChange={(e) => setD({ ...d, mauMaHo: e.target.value })} />
-            </O>
-            <p className="mo chu-nho mb-0">Áp dụng cho hồ sơ tạo mới (thêm tay, nhập Excel không có cột mã, tạo từ bản đồ). Hồ sơ đã có giữ nguyên mã; mã luôn duy nhất trong dự án.</p>
-          </div>
-        </div>
-        <div className="the">
-          <div className="the-dau">
-            <h3>Thông tin dùng chung cho văn bản</h3>
-            <div className="phai"><button className="nut nut-nho" disabled={!dsDonVi.length} title={dsDonVi.length ? "Điền tên cơ quan, ký hiệu, người ký từ Công cụ → Thiết lập đơn vị" : "Chưa có đơn vị — vào Công cụ → Thiết lập đơn vị"} onClick={() => setChung({ ...chung, ...truongVanBanTuDonVi(dsDonVi) })}>Điền từ Thiết lập đơn vị</button></div>
-          </div>
-          <div className="the-than luoi">
-            {nhom.map((n) => (
-              <div key={n}>
-                <div className="chu-nho" style={{ fontWeight: 700, marginBottom: 6, color: "var(--chu-phu)" }}>{n}</div>
-                <div className="luoi luoi-2">
-                  {TRUONG_CHUNG.filter((t) => t.nhom === n).map((t) => (
-                    <O key={t.truong} nhan={t.nhan} goiY={t.goiY} style={t.nhieuDong && n === "Căn cứ" ? { gridColumn: "1/-1" } : undefined}>
-                      {t.nhieuDong ? <textarea rows={n === "Căn cứ" ? 5 : 2} value={chung[t.truong] ?? ""} onChange={(e) => setChung({ ...chung, [t.truong]: e.target.value })} /> : <input value={chung[t.truong] ?? ""} onChange={(e) => setChung({ ...chung, [t.truong]: e.target.value })} />}
-                    </O>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        {MUC_TT.map((m) => (
+          <details key={m.ma} className="muc-gon" data-muc={m.ma} open={mo.includes(m.ma)} onToggle={(e) => { const o = e.currentTarget.open; if (o !== mo.includes(m.ma)) datMo(o ? [...mo, m.ma] : mo.filter((x) => x !== m.ma)); }}>
+            <summary>
+              <span className="muc-gon-ten">{m.ten}</span>
+              <span className="muc-gon-tom-tat chu-nho">{tomTat[m.ma]}</span>
+              {canXem[m.ma] && <span className="nhan nhan-do">{canXem[m.ma]}</span>}
+            </summary>
+            <div className="muc-gon-than">
+              {m.ma === "chung" && <FormDuAn d={d} setD={setD} phan="chung" />}
+              {m.ma === "dinhMuc" && <FormDuAn d={d} setD={setD} phan="dinhMuc" />}
+              {m.ma === "tinhToan" && <FormDuAn d={d} setD={setD} phan="tinhToan" />}
+              {m.ma === "thuong" && <CauHinhThuongBanGiao d={d} setD={setD} />}
+              {m.ma === "boCs" && <TheBoChinhSachDuAn duAn={duAn} />}
+              {m.ma === "dot" && <TheDotThuHoi d={d} setD={setD} hos={hoCua(duAn.id, true)} />}
+              {m.ma === "lienXa" && <TheLienXa d={d} setD={setD} />}
+              {m.ma === "mauMa" && (
+                <>
+                  <O nhan="Mẫu mã" goiY={loiMauMa(d.mauMaHo ?? "") ?? <>Dãy <b>#</b> là chỗ đánh số (số dấu # = số chữ số). Ví dụ: <code>H###</code> → {taoMa("H###", 1)}; <code>CM-2026-####</code> → {taoMa("CM-2026-####", 1)}. Mã kế tiếp: <b>{maTiep}</b></>}>
+                    <input className={loiMauMa(d.mauMaHo ?? "") ? "loi-nhap" : ""} value={d.mauMaHo ?? ""} placeholder={MAU_MA_MAC_DINH} onChange={(e) => setD({ ...d, mauMaHo: e.target.value })} />
+                  </O>
+                  <p className="mo chu-nho mb-0">Áp dụng cho hồ sơ tạo mới (thêm tay, nhập Excel không có cột mã, tạo từ bản đồ). Hồ sơ đã có giữ nguyên mã; mã luôn duy nhất trong dự án.</p>
+                </>
+              )}
+              {m.ma === "vanBan" && (
+                <>
+                  <div className="muc-gon-nut"><button type="button" className="nut nut-nho" disabled={!dsDonVi.length} title={dsDonVi.length ? "Điền tên cơ quan, ký hiệu, người ký từ Công cụ → Thiết lập đơn vị" : "Chưa có đơn vị — vào Công cụ → Thiết lập đơn vị"} onClick={() => setChung({ ...chung, ...truongVanBanTuDonVi(dsDonVi) })}>Điền từ Thiết lập đơn vị</button></div>
+                  <div className="luoi">
+                    {nhom.map((n) => (
+                      <div key={n}>
+                        <div className="chu-nho" style={{ fontWeight: 700, marginBottom: 6, color: "var(--chu-phu)" }}>{n}</div>
+                        <div className="luoi luoi-2">
+                          {TRUONG_CHUNG.filter((t) => t.nhom === n).map((t) => (
+                            <O key={t.truong} nhan={t.nhan} goiY={t.goiY} style={t.nhieuDong && n === "Căn cứ" ? { gridColumn: "1/-1" } : undefined}>
+                              {t.nhieuDong ? <textarea rows={n === "Căn cứ" ? 5 : 2} value={chung[t.truong] ?? ""} onChange={(e) => setChung({ ...chung, [t.truong]: e.target.value })} /> : <input value={chung[t.truong] ?? ""} onChange={(e) => setChung({ ...chung, [t.truong]: e.target.value })} />}
+                            </O>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </details>
+        ))}
         <LichSuDuAn duAn={duAn} />
       </div>
     </fieldset>

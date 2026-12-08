@@ -30,6 +30,7 @@ test("Ngày hiển thị, nhập theo dd/mm/yyyy; thanh bên có Bản đồ", a
   await vao(p);
   await p.keyboard.press("Alt+3");
   await the(p, "Thông tin dự án").click();
+  await p.getByRole("button", { name: "Mở tất cả", exact: true }).click();
   const ngay = oNhap(p, "Ngày thông báo thu hồi đất");
   await expect(ngay).toHaveValue("15/04/2026"); // dữ liệu mẫu 2026-04-15
   await ngay.fill("09/01/2026");
