@@ -104,6 +104,13 @@ export function HopTaoHo(p: {
         </>
       }
     >
+      {lechPl21.length > 0 && (
+        <div className="thong-bao thong-bao-do" role="alert" data-chan-pl21>
+          <b>Chưa tạo được hồ sơ:</b> cấu hình lớp còn {lechPl21.length} lớp lệch Phụ lục 21 (TT 26/2024/TT-BTNMT) chưa xác nhận. Đóng hộp này → thẻ
+          “Đối chiếu Phụ lục 21” ở cột phải trang Bản đồ → <b>Xem</b> → kiểm tra từng lớp; đúng là quy ước của đơn vị đo đạc thì bấm
+          “Xác nhận các lớp lệch là quy ước của đơn vị đo đạc”, sai thì sửa ở <b>Cấu hình lớp</b>. Sau đó mở lại hộp này.
+        </div>
+      )}
       <div className="thong-bao thong-bao-xanh">
         Nhóm thửa theo tên chủ sử dụng đọc từ bản đồ (trùng tên có thể là người khác nhau — kiểm tra trước khi tạo). Loại đất giữ nguyên ký hiệu trên bản đồ (vd. "1L", "2L") — cán bộ đổi sang mã loại đất hiện hành và chọn giá đất trong hồ sơ.
         Bấm số thửa để xem thửa trên bản đồ (quay lại danh sách bằng nút “Quay lại”). DT thu hồi: thửa nằm trọn trong ranh lấy DT ghi trên bản đồ; thửa một phần lấy DT phần giao (làm tròn 2 số lẻ). Cần đối chiếu với hồ sơ trích đo được duyệt.

@@ -75,6 +75,11 @@ test("ranh từ tọa độ mốc → DT thu hồi từng thửa; tạo hồ sơ
 
   // Tạo hồ sơ cho 3 thửa trong ranh, rồi thu hẹp ranh (vẽ) → cập nhật DT vào hồ sơ
   // 1.3.11 (BĐ-20): bản vẽ theo bố cục lớp cũ — xác nhận các lớp lệch Phụ lục 21 trước khi tạo hồ sơ
+  // chưa xác nhận: hộp tạo hồ sơ báo rõ lý do (không chỉ ở chú thích nút)
+  await p.getByRole("button", { name: "Tạo hồ sơ từ thửa thu hồi" }).click();
+  await expect(p.locator(".hop-thoai [data-chan-pl21]")).toContainText("lớp lệch Phụ lục 21");
+  await expect(p.locator(".hop-thoai").getByRole("button", { name: /Tạo \d+ hồ sơ/ })).toBeDisabled();
+  await p.locator(".hop-thoai").getByRole("button", { name: "Hủy" }).click();
   const pl21 = p.getByLabel("Đối chiếu Phụ lục 21");
   await pl21.getByRole("button", { name: "Xem" }).click();
   await pl21.getByRole("button", { name: "Xác nhận các lớp lệch là quy ước của đơn vị đo đạc" }).click();
