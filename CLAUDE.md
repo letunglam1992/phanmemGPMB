@@ -7,6 +7,7 @@ Tác giả, bản quyền: Lê Tùng Lâm – Sở Nông nghiệp và Môi trư�
 - `docs/09-ung-dung-desktop.md`: bảng chức năng — trạng thái đã chạy / đã kiểm thử / hạn chế (cập nhật mỗi khi đổi chức năng).
 - `docs/22-ban-giao-phien.md`: bàn giao phiên gần nhất (trạng thái, việc còn mở) — đọc đầu tiên.
 - `docs/23-danh-gia-1-3-6.md`: đánh giá toàn diện, lộ trình BĐ/K/M (việc tiếp theo lấy từ đây). `docs/17` chỉ còn là lịch sử.
+- `docs/24-ra-soat-nguoi-moi.md`: rà soát thao tác cho người mới (bản đồ, văn bản, quyết định) — đề xuất N-01…N-13.
 - `docs/09`: mục "Tra nhanh theo nhóm" ở đầu mục 2 (`node tools/muc-luc-09.mjs` sau khi thêm dòng).
 - `docs/02` ma trận nghiệp vụ, `docs/03` sổ vướng mắc (VM-xx), `docs/06` quyết định nghiệp vụ (QD-xx).
 - `docs/19-van-ban-du-an-thuc-te.md` + `docs/mau-thuc-te/`: bộ văn bản dự án thực tế (đã ẩn danh) để soạn mẫu văn bản, biểu Excel; `docs/08` mục 9: lộ trình bản đồ.
