@@ -4,6 +4,24 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.4.0
+
+- Dễ dùng hơn cho người mới (rà soát docs/24, N-01…N-13).
+- Bản đồ: dải 5 bước (nạp tờ → chốt cấu hình lớp → đối chiếu Phụ lục 21 → chọn phạm vi thu hồi → tạo hồ sơ), bấm để mở đúng chỗ;
+  ghi chú nhận dạng lớp thu gọn một dòng; nhãn "khổ", "phạm vi" cho ô in PDF.
+- Phạm vi thu hồi: mỗi vùng ghi tờ, thửa, chủ của thửa chứa vùng, nút "Xem"; chọn tất cả hơn 20 vùng phải xác nhận.
+- Tạo hồ sơ từ bản đồ: báo số thửa thiếu số tờ/số thửa, chưa rõ chủ (thường gặp ở tổng tuyến) kèm cách bổ sung; có thể
+  chỉ tạo hồ sơ cho thửa đã đủ thông tin.
+- Biểu Excel, bảng tính giải trình (Word, PDF), mẫu văn bản: không còn mã nội bộ (QD-xx, VM-xx, docs/…) trong cột căn cứ,
+  ghi chú — chỉ giữ căn cứ pháp lý.
+- Quyết định phê duyệt phương án: khi chọn mẫu 14, T26, R5 hoặc T5 hiện hướng dẫn mẫu nào dùng khi nào; báo hộ chưa chốt
+  phương án, nút "Đi tới Chốt phương án".
+- Văn bản: "Dữ liệu tự điền" hiện tên thường; bỏ chữ "dự án" lặp khi tên dự án bắt đầu bằng "Dự án"; Thông báo thu hồi đất
+  không tự dẫn chính nó làm căn cứ.
+- Thẻ Tính toán: nút xuất chia nhóm "Phương án chi tiết" và "Phiếu cho hộ dân"; chú giải trạng thái có giải thích.
+- Hộp "Dự án mới" chỉ hiện thông tin chung (định mức, cách tính điền sau); nút bị khóa ghi lý do; màn rộng từ 1381 px hiện
+  tên bước của hồ sơ hộ.
+
 ## 1.3.15
 
 - Trang "Thông tin dự án" chia thành 9 mục thu gọn (thông tin chung; giá gạo, hạn mức đất; hệ số giá đất, làm tròn; thưởng bàn

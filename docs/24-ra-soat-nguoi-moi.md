@@ -75,7 +75,7 @@ N-01: ban đầu ghi "gợi ý sai lớp 14". Chạy lại nhận dạng trên h
 đã có bước xác nhận ở thẻ "Đối chiếu Phụ lục 21" (BĐ-18, BĐ-20). Lỗi thật: tổng tuyến không ghi số tờ, không có tên chủ → mỗi thửa thành một hồ sơ "Chưa rõ chủ", mã "?".
 Không loại lớp 14 khỏi gợi ý (sẽ làm hỏng hai tệp thật này); sửa ở hộp Tạo hồ sơ và danh sách vùng (mục 6).
 
-## 6. Kết quả thực hiện (sau 1.3.15, chưa phát hành)
+## 6. Kết quả thực hiện (bản 1.4.0)
 
 | Mã | Trạng thái | Đã làm |
 |---|---|---|
