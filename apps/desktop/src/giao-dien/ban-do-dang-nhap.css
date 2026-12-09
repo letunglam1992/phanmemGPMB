@@ -72,6 +72,7 @@
 .ds-vung { max-height: 180px; overflow: auto; border: 1px solid var(--vien); border-radius: 8px; padding: 4px 8px; display: grid; gap: 2px; font-size: 12.5px; }
 .ds-vung label { display: flex; gap: 6px; align-items: center; padding: 2px 0; cursor: pointer; }
 .chu-do { color: var(--do); }
+.chu-vang { color: var(--vang); }
 
 .thong-bao { padding: 10px 14px; border-radius: var(--r-md); font-size: 13px; margin-bottom: 12px; border: 1px solid var(--vien); border-left-width: 4px; background: var(--be-mat); }
 .thong-bao-vang { background: var(--vang-nen); border-color: color-mix(in srgb, var(--vang-to) 35%, transparent); border-left-color: var(--vang-to); color: var(--vang); }
@@ -221,3 +222,12 @@
 .bd-goi-y b { display: block; margin-bottom: 4px; }
 .bd-goi-y div { display: flex; justify-content: space-between; gap: 12px; color: var(--chu-phu); }
 .bd-goi-y span { font-variant-numeric: tabular-nums; color: var(--chu); }
+
+/* N-02 (docs/24): dải 5 bước trên trang Bản đồ */
+.buoc-ban-do { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.buoc-ban-do button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border: 1px solid var(--vien-dam); border-radius: 999px; background: var(--be-mat); color: var(--chu-phu); font: inherit; font-size: 13px; cursor: pointer; }
+.buoc-ban-do .so { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--be-mat-2); }
+.buoc-ban-do li.xong button { color: var(--chinh); border-color: var(--chinh); }
+.buoc-ban-do li.xong .so { background: var(--chinh-nhat); }
+.buoc-ban-do li.hien-tai button { color: var(--chu); border-color: var(--vang-to); background: var(--vang-nen); font-weight: 600; }
+.buoc-ban-do button:focus-visible { outline: 2px solid var(--chinh); outline-offset: 2px; }

@@ -16,6 +16,7 @@ import { dienMauExcel } from "./mau-excel";
 import { DINH_DANG_TIEN, FONT, colName, dongChiTiet, dongKe, so, taiVe, tenAnToan, tenTrang } from "./xuat-excel/chung";
 import { dongBan } from "./xuat-excel/chi-tra";
 import { duLieuMauExcel } from "./xuat-excel/mau";
+import { chuoiLuaChon } from "./ma-noi-bo";
 export * from "./xuat-excel/chung";
 export * from "./xuat-excel/chi-tra";
 export * from "./xuat-excel/mau";
@@ -110,7 +111,7 @@ function trangHo(wb: ExcelJS.Workbook, duAn: DuAn, h: Ho, kq: KetQuaHo, ten: str
   if (ghiChu.length) {
     dong("Lưu ý:", `Còn ${ghiChu.length} khoản chưa đủ căn cứ/cần xác nhận, không cộng vào tổng: ${ghiChu.map((x) => x.dong.noiDung).join("; ")}`);
   }
-  const luaChon = kq.tatCa.flatMap((x) => x.dong.luaChon.map((l) => `${x.dong.noiDung}: ${l.ma} – ${l.giaTri} (${l.lyDo})`));
+  const luaChon = kq.tatCa.flatMap((x) => x.dong.luaChon.map((l) => `${x.dong.noiDung}: ${chuoiLuaChon(l)}`));
   if (luaChon.length) dong("Lựa chọn:", [...new Set(luaChon)].join("\n"));
   r += 1;
   ws.getCell(r, 2).value = "NGƯỜI LẬP";

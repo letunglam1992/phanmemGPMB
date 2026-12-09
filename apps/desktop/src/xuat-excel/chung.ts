@@ -7,6 +7,7 @@ import { tenTep } from "../ten-tep";
 import { type KetQuaHo } from "../tinh-ho";
 import { taiXuong } from "../tai-xuong";
 import { type DongMau } from "../mau-excel";
+import { boMaNoiBo, chuoiCanCu } from "../ma-noi-bo";
 export const FONT = "Times New Roman";
 export const so = (d: Decimal | null | undefined) => (d ? d.toDecimalPlaces(0).toNumber() : null);
 const VIEN: Partial<ExcelJS.Borders> = { top: { style: "thin" }, left: { style: "thin" }, bottom: { style: "thin" }, right: { style: "thin" } };
@@ -38,8 +39,8 @@ export function dongChiTiet(h: Ho, kq: KetQuaHo): DongMau[] {
         const t = h.thua.find((y) => y.id === x.thuaId);
         const tenDong = x.dong.noiDung + (t && !x.dong.noiDung.includes(`Thửa ${t.soThua}`) ? ` (thửa ${t.soThua}, tờ ${t.soTo})` : "");
         const trangThai = x.dong.trangThai === "TAM_TINH" ? (x.dong.luaChon.length ? "Có lựa chọn" : "Tạm tính") : x.dong.trangThai === "CAN_XAC_NHAN" ? "Cần xác nhận" : "Thiếu căn cứ";
-        const canCu = x.dong.canCu.map((c) => [c.vanBan, c.viTri].filter(Boolean).join(", ")).join("; ");
-        const dienGiai = [x.dong.congThuc, ...Object.entries(x.dong.thamSo).map(([k, v]) => `${k}: ${v}`)].join("\n");
+        const canCu = chuoiCanCu(x.dong.canCu);
+        const dienGiai = [x.dong.congThuc, ...Object.entries(x.dong.thamSo).map(([k, v]) => `${k}: ${v}`)].map(boMaNoiBo).join("\n");
         const dsBieu = x.bieu && x.bieu.length ? x.bieu : [null];
         dsBieu.forEach((b, k) => {
           const thanhTien = b ? (b.heSo ? b.kl.mul(b.heSo).mul(b.donGia) : x.dong.thanhTien) : x.dong.thanhTien;

@@ -17,6 +17,7 @@ import { napPhong, taoPdfChu } from "../../van-ban/pdf-chu";
 import { taiXuong } from "../../tai-xuong";
 import { tenTep } from "../../ten-tep";
 import { useUngDung } from "../../ung-dung";
+import { chuoiCanCu, laCanCuNoiBo } from "../../ma-noi-bo";
 
 const KHOA_MO_GT = "gpmb-mo-giai-trinh";
 
@@ -70,7 +71,7 @@ export function TabTinhToan({ h, duAn, kq }: { h: Ho; duAn: DuAn; kq: KetQuaHo }
                       <td>{x.dong.noiDung}</td>
                       <td className="chu-nho mo" style={{ maxWidth: 360 }}>{ts || x.dong.canhBao[0]}</td>
                       <td className="so">{tien(x.dong.thanhTien)}</td>
-                      <td className="can-cu">{x.dong.canCu.map((c) => [c.vanBan, c.viTri].filter(Boolean).join(" – ")).slice(0, 2).join("; ")}</td>
+                      <td className="can-cu">{chuoiCanCu(x.dong.canCu.filter((c) => !laCanCuNoiBo(c)).slice(0, 2), " – ")}</td>
                       <td><NhanDong d={x.dong} /></td>
                     </tr>
                   );
@@ -89,18 +90,18 @@ export function TabTinhToan({ h, duAn, kq }: { h: Ho; duAn: DuAn; kq: KetQuaHo }
         <div className="the-dau">
           <h2>Bảng tính chi tiết</h2>
           <span className="nhom-nut chu-nho">
-            <span className="nhan nhan-xanh">Tạm tính</span><span className="nhan nhan-vang">Cần xác nhận</span><span className="nhan nhan-do">Thiếu căn cứ</span><span className="nhan nhan-tim">Có lựa chọn</span>
+            <span className="nhan nhan-xanh" title="Đã tính đủ theo căn cứ — được cộng vào tổng; số chính thức theo phương án được phê duyệt">Tạm tính</span><span className="nhan nhan-vang" title="Thiếu thông tin hoặc vượt ngưỡng (vd. mật độ cây, khấu hao) — mở dòng, nhập/xác nhận; chưa cộng vào tổng, chặn chốt phương án">Cần xác nhận</span><span className="nhan nhan-do" title="Phần mềm không có căn cứ để tính — nhập kèm căn cứ (số văn bản) hoặc xử lý ngoài phần mềm; chưa cộng vào tổng">Thiếu căn cứ</span><span className="nhan nhan-tim" title="Cán bộ đã chọn một cách xử lý (kèm lý do) — kiểm tra thống nhất giữa các hộ ở Soát phương án">Có lựa chọn</span>
           </span>
           <div className="phai">
             {!moGt && <button className="nut nut-nho" title="Mở khung giải trình bên phải (hoặc bấm một dòng)" onClick={() => datMoGt(true)}>Giải trình ‹</button>}
-            <button className="nut nut-nho" onClick={async () => xuatExcelHo(duAn, h, kq, await docMauExcel(duAn.xa))}>Xuất Excel phương án chi tiết</button>
+            {/* N-06 (docs/24): hai nhóm — phương án chi tiết (cơ quan) và phiếu cho hộ dân */}
+            <span className="nhan-nhom-nut chu-nho mo">Phương án chi tiết:</span>
+            <button className="nut nut-nho" aria-label="Xuất Excel phương án chi tiết" title="Biểu Excel phương án chi tiết của hộ (theo mẫu Excel của xã nếu có)" onClick={async () => xuatExcelHo(duAn, h, kq, await docMauExcel(duAn.xa))}>Excel</button>
             <button className="nut nut-nho" title="Bảng tính chi tiết kèm giải trình từng khoản (công thức, tham số, căn cứ) — tệp Word" onClick={async () => {
               const tl = taiLieuBangTinh(duAn, h, kq);
               if (await taiXuong(taoDocx(tl), tenTep(`Bang-tinh-giai-trinh_${h.ma} ${h.ten}.docx`), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")) bao("Đã xuất Word bảng tính, giải trình");
-            }}>Xuất Word (kèm giải trình)</button>
-            <button className="nut nut-nho" title="In bảng tính kèm giải trình; chọn máy in “Microsoft Print to PDF” để lưu PDF" onClick={() => inTaiLieu(taiLieuBangTinh(duAn, h, kq))}>In / PDF</button>
-            <button className="nut nut-nho" title="M-3: phiếu một trang cho hộ dân — thửa, các khoản tạm tính theo nhóm, căn cứ chính, tiến độ, nơi liên hệ (chỉ in, không gửi ra ngoài)" onClick={() => inTaiLieu(taiLieuPhieuTraCuu(duAn, h, kq, donViSuDung(dsDonVi)))}>Phiếu cho hộ dân</button>
-            <button className="nut nut-nho" title="Phiếu thông tin cho hộ dân dạng Word (sửa được trước khi in)" onClick={async () => { if (await taiXuong(taoDocx(taiLieuPhieuTraCuu(duAn, h, kq, donViSuDung(dsDonVi))), tenTep(`Phieu-thong-tin_${h.ma} ${h.ten}.docx`), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")) bao("Đã xuất Word phiếu thông tin"); }}>Phiếu (Word)</button>
+            }} aria-label="Xuất Word (kèm giải trình)">Word</button>
+            <button className="nut nut-nho" title="In bảng tính kèm giải trình; chọn máy in “Microsoft Print to PDF” để lưu PDF" aria-label="In / PDF" onClick={() => inTaiLieu(taiLieuBangTinh(duAn, h, kq))}>In</button>
             <button className="nut nut-nho" title="Tạo tệp PDF trực tiếp (không cần hộp in, máy in PDF) — chữ chọn, tìm được (phông Liberation Serif nhúng kèm)" onClick={async () => {
               try {
                 const tl = taiLieuBangTinh(duAn, h, kq);
@@ -110,7 +111,10 @@ export function TabTinhToan({ h, duAn, kq }: { h: Ho; duAn: DuAn; kq: KetQuaHo }
               } catch (e) {
                 bao(`Không tạo được PDF: ${e instanceof Error ? e.message : String(e)}`);
               }
-            }}>Lưu PDF</button>
+            }} aria-label="Lưu PDF">PDF</button>
+            <span className="nhan-nhom-nut chu-nho mo">Phiếu cho hộ dân:</span>
+            <button className="nut nut-nho" aria-label="Phiếu cho hộ dân" title="M-3: phiếu một trang cho hộ dân — thửa, các khoản tạm tính theo nhóm, căn cứ chính, tiến độ, nơi liên hệ (chỉ in, không gửi ra ngoài)" onClick={() => inTaiLieu(taiLieuPhieuTraCuu(duAn, h, kq, donViSuDung(dsDonVi)))}>In phiếu</button>
+            <button className="nut nut-nho" aria-label="Phiếu (Word)" title="Phiếu thông tin cho hộ dân dạng Word (sửa được trước khi in)" onClick={async () => { if (await taiXuong(taoDocx(taiLieuPhieuTraCuu(duAn, h, kq, donViSuDung(dsDonVi))), tenTep(`Phieu-thong-tin_${h.ma} ${h.ten}.docx`), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")) bao("Đã xuất Word phiếu thông tin"); }}>Word</button>
           </div>
         </div>
         <div className="bang-cuon">

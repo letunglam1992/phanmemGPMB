@@ -24,7 +24,7 @@ export function macDinh<T extends { lyDo: string }>(x: T | undefined): T | undef
 export function moTaLamTron(cach: string, buoc: number, lyDo?: string): string {
   const ten = TEN_CACH_LAM_TRON[cach as keyof typeof TEN_CACH_LAM_TRON] ?? cach;
   const co = cach === "KHONG" ? ten : `${ten} đến ${buoc.toLocaleString("vi-VN")} đ ở cấp hộ`;
-  return lyDo ? `${co} — lựa chọn của dự án: ${lyDo} (VM-36)` : `${co} (QD-03)`;
+  return lyDo ? `${co} — lựa chọn của dự án: ${lyDo}` : co;
 }
 
 /** Giá đất ở (đ/m²) của thửa: giá đã chọn, hoặc đơn giá bình quân theo phân lớp. */

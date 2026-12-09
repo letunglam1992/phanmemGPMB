@@ -36,7 +36,18 @@ export async function dienMau(mau: ArrayBuffer | Uint8Array, duLieu: Record<stri
     });
   }
   doc.render(chuanHoaObj(duLieu));
-  return (doc.getZip() as PizZip).generate({ type: "uint8array", compression: "DEFLATE" });
+  const z = doc.getZip() as PizZip;
+  const xml = z.file("word/document.xml")?.asText();
+  if (xml) z.file("word/document.xml", boLapDuAn(xml));
+  return z.generate({ type: "uint8array", compression: "DEFLATE" });
+}
+
+/**
+ * N-07 (docs/24): tên dự án bắt đầu bằng "Dự án …" điền sau chữ "dự án" của mẫu → "dự án Dự án …". Bỏ chữ lặp
+ * (kể cả khi hai chữ nằm ở hai đoạn chạy <w:r> khác nhau, chỉ cách nhau khoảng trắng / thẻ XML).
+ */
+export function boLapDuAn(xml: string): string {
+  return xml.replace(/(dự án|Dự án|DỰ ÁN)((?:\s|<[^>]+>)+)(?:dự án|Dự án|DỰ ÁN)(\s)/g, (all, a: string, giua: string) => (!giua.includes("</w:p>") && /\s/.test(giua.replace(/<[^>]+>/g, "")) ? a + giua : all));
 }
 
 /** Liệt kê các trường {…} có trong mẫu (để kiểm tra mẫu tải lên). */

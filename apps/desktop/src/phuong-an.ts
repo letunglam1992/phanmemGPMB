@@ -16,6 +16,7 @@ import { tinhHo, TEN_COT, type CotTongHop, type KetQuaHo } from "./tinh-ho";
 import { taoId, type DuAn, type Ho } from "./mo-hinh";
 import { soD } from "./so";
 import { boCuaHo, loiChotTheoDot, tenDot, timDot } from "./dot-thu-hoi";
+import { chuoiCanCu } from "./ma-noi-bo";
 
 export type TrangThaiPA = "DA_CHOT" | "DA_PHE_DUYET" | "DA_HUY";
 export const TEN_TT_PA: Record<TrangThaiPA, string> = { DA_CHOT: "Đã chốt, chờ phê duyệt", DA_PHE_DUYET: "Đã phê duyệt", DA_HUY: "Đã hủy" };
@@ -124,7 +125,7 @@ export function chupHo(h: Ho, k: KetQuaHo): HoChot {
       cot: x.cot,
       thanhTien: x.dong.thanhTien ? s(x.dong.thanhTien) : null,
       trangThai: x.dong.trangThai,
-      canCu: x.dong.canCu.map((c) => [c.vanBan, c.viTri].filter(Boolean).join(" ")).join("; "),
+      canCu: chuoiCanCu(x.dong.canCu, " "),
     })),
     duLieu: structuredClone(h),
   };

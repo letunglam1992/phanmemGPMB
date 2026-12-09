@@ -112,7 +112,7 @@ export function KhongGianDuAn({ duAnId, tab = "tong-quan", ma, hoId }: { duAnId:
         </div>
         <div className="phai">
           <button className={`nut ${tab === "van-ban" ? "nut-chinh" : ""}`} title="Tờ trình, niêm yết, lấy ý kiến, thẩm định, quyết định phê duyệt phương án… — văn bản của từng hộ soạn trong hồ sơ hộ (thẻ Văn bản)" onClick={() => moThe("van-ban")}><BieuTuong ten="vanBan" co={16} /> Văn bản dự án, đợt</button>
-          <button className="nut" disabled={dangXuat || kq.length === 0} onClick={async () => { setDangXuat(true); try { await xuatExcelDuAn(duAn, kq, undefined, await docMauExcel(duAn.xa)); } finally { setDangXuat(false); } }}>{dangXuat ? "Đang xuất…" : "Xuất Excel"}</button>
+          <button className="nut" disabled={dangXuat || kq.length === 0} title={kq.length === 0 ? "Dự án chưa có hồ sơ hộ, tổ chức — thêm hồ sơ (nút “Thêm hộ, tổ chức” hoặc tạo từ bản đồ) rồi xuất Excel phương án" : "Xuất Excel phương án: bảng tổng hợp đất, giá trị trình duyệt và biểu chi tiết từng hộ"} onClick={async () => { setDangXuat(true); try { await xuatExcelDuAn(duAn, kq, undefined, await docMauExcel(duAn.xa)); } finally { setDangXuat(false); } }}>{dangXuat ? "Đang xuất…" : "Xuất Excel"}</button>
           <div className="menu-nguoi">
             <button className="nut" aria-expanded={menuThem} onClick={() => setMenuThem(!menuThem)}><BieuTuong ten="baCham" co={16} /> Thêm</button>
             {menuThem && (

@@ -27,7 +27,7 @@ describe("Bảng tính, giải trình hộ → Word / in (1.0.4)", () => {
     for (const s of ["BẢNG TÍNH CHI TIẾT BỒI THƯỜNG, HỖ TRỢ VÀ GIẢI TRÌNH", "I. THỬA ĐẤT BỊ THU HỒI", "II. BẢNG TÍNH CHI TIẾT", "III. GIẢI TRÌNH TỪNG KHOẢN", h.ten, "Km1+200 – Km1+350", "Số tiền thực nhận"]) expect(chu).toContain(s);
     for (const x of kq.tatCa) {
       expect(chu).toContain(x.dong.noiDung);
-      for (const c of x.dong.canCu) expect(chu).toContain(c.vanBan);
+      for (const c of x.dong.canCu) if (!c.vanBan.startsWith("Quyết định nghiệp vụ")) expect(chu).toContain(c.vanBan);
     }
     expect(chu).toContain(kq.conLai.toNumber().toLocaleString("vi-VN"));
     // số ô mỗi dòng bảng khớp lưới cột (tính cả ô gộp)

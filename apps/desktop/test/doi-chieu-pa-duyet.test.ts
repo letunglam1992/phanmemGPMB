@@ -104,7 +104,7 @@ describe("VM-36: cách làm tròn do dự án chọn", () => {
     expect(tinhHo(cs, { ...duAn, lamTron: { cach: "KHONG", lyDo: "Theo phương án đã duyệt" } }, h).tong.tongLamTron.eq(t)).toBe(true);
     expect(tinhHo(cs, { ...duAn, lamTron: { cach: "XUONG", lyDo: "x" } }, h).tong.tongLamTron.toString()).toBe(t.div(1000).floor().mul(1000).toString());
     expect(tinhHo(cs, { ...duAn, lamTron: { cach: "KHONG", lyDo: " " } }, h).tong.tongLamTron.eq(goc.tong.tongLamTron)).toBe(true);
-    expect(tinhHo(cs, { ...duAn, lamTron: { cach: "KHONG", lyDo: "Theo PA" } }, h).moTaLamTron).toContain("VM-36");
+    expect(tinhHo(cs, { ...duAn, lamTron: { cach: "KHONG", lyDo: "Theo PA" } }, h).moTaLamTron).toContain("lựa chọn của dự án: Theo PA");
   });
 });
 

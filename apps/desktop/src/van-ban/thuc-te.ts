@@ -18,6 +18,7 @@ import { canhBaoCanCu } from "../van-ban-can-cu";
 import { tinhThuong } from "../ban-giao";
 import { NGAY_HL_ND155, TEN_DINH_CHI, TEN_KET_QUA_DON, type DonKhieuNai } from "../khieu-nai";
 import { donChoMau } from "../ghi-nguoc-van-ban";
+import { chuoiCanCu } from "../ma-noi-bo";
 
 const soM2 = (v: Decimal) => dinhDang(v, 2);
 const tien = (v: Decimal) => dinhDang(v.toDecimalPlaces(0), 0);
@@ -131,7 +132,7 @@ export function duLieuPhuongAnHo(h: Ho, k: KetQuaHo): Record<string, unknown> {
         noi_dung: x.dong.noiDung,
         ly_do: x.dong.thamSo["Lý do"] || "…",
         muc: x.dong.thanhTien ? `${tien(x.dong.thanhTien)} đồng` : "chưa đủ căn cứ",
-        can_cu: x.dong.canCu.map((c) => [c.vanBan, c.viTri].filter(Boolean).join(" ")).join("; "),
+        can_cu: chuoiCanCu(x.dong.canCu, " "),
       };
     }),
     pa_k13_tong: tien(k13Tong),

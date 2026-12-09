@@ -423,3 +423,4 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; 
 .xem-nen { height: 96px; border-radius: 12px; background-size: cover; background-position: center 62%; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 0 20px; text-shadow: 0 1px 3px rgba(0,0,0,.35); }
 .xem-nen b { font-size: 20px; }
 label.nut.tat { opacity: .55; pointer-events: none; }
+.nhan-nhom-nut { align-self: center; margin-left: 6px; white-space: nowrap; }

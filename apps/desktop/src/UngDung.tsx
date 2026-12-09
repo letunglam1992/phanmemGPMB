@@ -193,7 +193,7 @@ export function UngDung() {
           <nav className="ben-nhom" key={n.nhan} aria-label={n.nhan}>
             <div className="ben-nhan">{n.nhan}</div>
             {n.muc.filter((m) => !m.an).map((m) => (
-              <button key={m.ten} className={`ben-muc ${m.chon ? "chon" : ""}`} onClick={m.bam} disabled={m.tat} title={m.ten} aria-current={m.chon ? "page" : undefined}>
+              <button key={m.ten} className={`ben-muc ${m.chon ? "chon" : ""}`} onClick={m.bam} disabled={m.tat} title={m.tat ? `${m.ten} — mở hoặc tạo một dự án trước (mục Dự án)` : m.ten} aria-current={m.chon ? "page" : undefined}>
                 <BieuTuong ten={m.bt} co={18} />
                 <span className="chu">{m.ten}</span>
               </button>

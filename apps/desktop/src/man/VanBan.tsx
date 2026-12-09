@@ -75,6 +75,14 @@ const tenAnToan = (s: string) => tenTep(s, 70);
  * `nhung`: soạn ngay trong hồ sơ hộ (thẻ "Văn bản" sau "Tính toán, giải trình") — hộ đang mở được chọn sẵn và dùng số liệu
  * tính toán hiện tại để tự điền; hồ sơ đang sửa chưa lưu thì chặn tạo văn bản (tránh ghi số liệu chưa lưu vào văn bản).
  */
+/** N-04 (docs/24): các mẫu quyết định phê duyệt phương án — giải thích khi nào dùng mẫu nào. */
+const MAU_QD_PHE_DUYET_PA: { ma: string; dung: string }[] = [
+  { ma: "T26", dung: "theo đợt, theo Mẫu số 44 Phụ lục II NĐ 151/2025/NĐ-CP (kèm danh sách hộ đã chốt của đợt)" },
+  { ma: "14", dung: "một quyết định cho cả dự án, theo mẫu Sổ tay (QĐ 1966/QĐ-UBND)" },
+  { ma: "R5", dung: "theo đợt, mẫu riêng của xã (thay bằng mẫu của đơn vị ở nút “Thay mẫu…”)" },
+  { ma: "T5", dung: "từng hộ (01 quyết định cho 01 hộ), theo văn bản thực tế" },
+];
+
 export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: string; maDau?: string; hoIdDau?: string; nhung?: { ho: Ho; kq: KetQuaHo; daSua: boolean }; chiDuAn?: boolean }) {
   const { dsDuAn, hoCua, chinhSach, luuDuAn: luuDuAnGoc, luuHo: luuHoGoc, kho, di, quyen, nguoiDung, dsDonVi, tyLeCham } = useUngDung();
   // Tài khoản chỉ xem vẫn tạo được bản dự thảo nhưng không ghi số, ngày, nhật ký vào hồ sơ.
@@ -165,6 +173,9 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
   const hoLoc = dsDot_.filter(({ h }) => khopLocHo(locHo, h));
   const hoLocChon = hoLoc.filter(({ h }) => duocChon(h.id));
   const soChuaChot = canChot ? dsDot_.filter(({ h }) => !hoDaChot.has(h.id)).length : 0;
+  // N-04 (docs/24): mẫu cấp dự án từ bước phê duyệt phương án (9) trở đi — nhắc khi còn hộ chưa chốt phương án
+  const soChuaChotDuAn = mau.phamVi === "DU_AN" && Number(mau.buoc) >= 9 ? dsDot_.filter(({ h }) => !hoDaChot.has(h.id)).length : 0;
+  const diChot = () => di({ ten: "du-an", duAnId, tab: "ho" });
   const hoXemTruoc = mau.phamVi === "HO" ? dsHoChon[0] : undefined;
   const duLieuXem = hoXemTruoc
     ? ghepDuLieu({ mau, ...choHo(hoXemTruoc.h), ds, ho: hoXemTruoc, rieng, so, ngayKy, tyLeCham })
@@ -420,6 +431,23 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
             <div className="the-than luoi">
               {thongBao && <div className={`thong-bao thong-bao-${thongBao.loai}`} style={{ marginBottom: 0 }}>{thongBao.noiDung}</div>}
               {mau.moTa && <div className="mo chu-nho">{mau.moTa}</div>}
+              {MAU_QD_PHE_DUYET_PA.some((x) => x.ma === ma) && (
+                <div className="thong-bao thong-bao-xanh chu-nho" style={{ marginBottom: 0 }} data-goi-y-qd-pa>
+                  <b>Có {MAU_QD_PHE_DUYET_PA.length} mẫu quyết định phê duyệt phương án</b> — chọn một mẫu theo cách đơn vị ban hành:
+                  <ul style={{ margin: "4px 0 0 18px", padding: 0 }}>
+                    {MAU_QD_PHE_DUYET_PA.map((x) => (
+                      <li key={x.ma}>{x.ma === ma ? <b>{x.ma} (đang chọn)</b> : chiDuAn && DANH_MUC_MAU.find((m) => m.ma === x.ma)?.phamVi === "HO" ? <span>{x.ma} (lập ở thẻ Văn bản trong hồ sơ hộ)</span> : <button className="nut-lien-ket" onClick={() => setMa(x.ma)}>{x.ma}</button>} — {x.dung}</li>
+                    ))}
+                  </ul>
+                  Số liệu lấy từ bản phương án đã chốt; hộ chưa chốt: Hồ sơ dự án → thẻ Hộ, cá nhân, tổ chức → <b>Chốt phương án…</b>
+                </div>
+              )}
+              {soChuaChotDuAn > 0 && (
+                <div className="thong-bao thong-bao-vang chu-nho" style={{ marginBottom: 0 }} data-chua-chot-du-an>
+                  Còn <b>{soChuaChotDuAn}/{dsDot_.length}</b> hộ chưa chốt phương án — số liệu trong văn bản đang lấy theo tính toán hiện tại, có thể còn thay đổi. Nên chốt phương án trước khi lập văn bản này.{" "}
+                  <button className="nut nut-nho" onClick={diChot}>Đi tới Chốt phương án</button>
+                </div>
+              )}
               {mau.phamVi === "DU_AN" && hoDau && <div className="thong-bao thong-bao-xanh chu-nho" style={{ marginBottom: 0 }}>Mẫu <b>cấp dự án</b> — một văn bản chung cho cả dự án (không riêng hộ đang mở). Mẫu theo từng hộ ghi “Từng hộ” ở danh sách bên trái.</div>}
               {(mau.phamVi === "HO" || mau.phamVi === "DOT") && (
                 <div>
@@ -445,7 +473,7 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
                     {ds.length === 0 && <span className="mo">Dự án chưa có hồ sơ.</span>}
                     {ds.length > 0 && !hoLoc.length && <span className="mo">Không có hộ khớp “{locHo}”.</span>}
                   </div>
-                  {soChuaChot > 0 && <div className="chu-nho mo mt-4" role="note">{soChuaChot} hộ chưa có trong bản phương án đã chốt (hiện mờ, không chọn được) — văn bản này chỉ lập cho hộ đã chốt phương án.</div>}
+                  {soChuaChot > 0 && <div className="chu-nho mo mt-4" role="note">{soChuaChot} hộ chưa có trong bản phương án đã chốt (hiện mờ, không chọn được) — văn bản này chỉ lập cho hộ đã chốt phương án. <button className="nut nut-nho" onClick={diChot}>Đi tới Chốt phương án</button></div>}
                 </div>
               )}
               <div className="luoi luoi-3">
@@ -542,8 +570,8 @@ export function VanBan({ duAnId, maDau, hoIdDau, nhung, chiDuAn }: { duAnId: str
               <ul>
                 <li>Ô để trống được in thành “…………” để viết tay.</li>
                 <li>Văn bản xuất ra là bản dự thảo: cán bộ kiểm tra, chỉnh sửa trước khi trình ký.</li>
-                {mau.ghiLai && <li>Nhập số, ngày → phần mềm ghi lại để tự điền vào các mẫu sau ({mau.ghiLai.khoa.replace("_", " ")}).</li>}
-                {(ma === "14" || ma === "15") && <li>Thứ tự Mẫu 14/15 theo nội dung Sổ tay (VM-23).</li>}
+                {mau.ghiLai && <li>Nhập số, ngày → phần mềm ghi lại để tự điền vào các mẫu sau.</li>}
+                {(ma === "14" || ma === "15") && <li>Thứ tự Mẫu 14/15 theo nội dung Sổ tay.</li>}
               </ul>
             </div>
           </div>
@@ -581,11 +609,20 @@ function ChonCanCu({ chung, setChung }: { chung: Record<string, string>; setChun
   );
 }
 
+/** N-05 (docs/24): tên thường của trường tự điền; mã trường {…} chỉ hiện nhỏ khi rê chuột (dùng khi tự sửa mẫu). */
+const TEN_TRUONG_XEM: Record<string, string> = {
+  ten_du_an: "Tên dự án", ho_ten: "Họ tên người có đất", dia_chi: "Địa chỉ", dt_thu_hoi: "Diện tích thu hồi", thua_mo_ta: "Thửa đất thu hồi",
+  tong_tien: "Tổng tiền bồi thường, hỗ trợ", tong_tien_chu: "Tổng tiền (bằng chữ)", tong_dt_thu_hoi: "Tổng diện tích thu hồi", so_doi_tuong: "Số hộ, tổ chức",
+  so_doi_tuong_mo_ta: "Mô tả số hộ, tổ chức", tong_gia_tri: "Tổng giá trị", tong_gia_tri_chu: "Tổng giá trị (bằng chữ)", dt_duoc_bt: "Diện tích được bồi thường",
+  dt_khong_bt: "Diện tích không được bồi thường", ds_thua_thu_hoi: "Danh sách thửa thu hồi", tong_dt_co_gcn: "Diện tích có giấy chứng nhận",
+  dt_theo_phap_ly: "Diện tích theo tình trạng pháp lý", tb_thu_hoi_so: "Số thông báo thu hồi đất", tb_thu_hoi_ngay: "Ngày thông báo thu hồi đất", can_cu: "Căn cứ ban hành",
+};
+
 function FragmentXem({ k, v }: { k: string; v: unknown }) {
   return (
     <>
-      <dt><code style={{ fontSize: 11 }}>{k}</code></dt>
-      <dd>{v === undefined || v === null || v === "" ? <span className="mo">(trống → …………)</span> : String(v)}</dd>
+      <dt title={`Trường trong mẫu: {${k}}`}>{TEN_TRUONG_XEM[k] ?? <code style={{ fontSize: 11 }}>{k}</code>}</dt>
+      <dd>{v === undefined || v === null || v === "" ? <span className="chu-vang">(chưa có — in “…………” để viết tay)</span> : String(v)}</dd>
     </>
   );
 }

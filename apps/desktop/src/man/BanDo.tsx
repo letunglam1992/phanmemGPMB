@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { HopTimTuyen } from "../thanh-phan/TimTuyen";
 import { TheLyTrinhBanDo } from "../thanh-phan/LyTrinh";
 import { hienSo } from "../so";
-import { doiChieuPl21, loaiHienTrangBanDo, thuaPhuBoiLop, tinhDienTichThuHoi, type CauHinhLop, type DienTichThuHoi, type ThuaBanDo } from "@gpmb/gis";
+import { diemTrongThua, doiChieuPl21, loaiHienTrangBanDo, thuaPhuBoiLop, tinhDienTichThuHoi, type CauHinhLop, type DienTichThuHoi, type ThuaBanDo } from "@gpmb/gis";
 import { useUngDung } from "../ung-dung";
 import { type DuAn, type Ho } from "../mo-hinh";
 import { HopThoai } from "../thanh-phan/chung";
@@ -18,7 +18,7 @@ import { RaLoiNhanDien } from "./ban-do/RaLoi";
 import { TheChiaTo } from "./ban-do/ChiaTo";
 import { ChoNapBanDo } from "./ban-do/ChoNap";
 import { TheMauCauHinh } from "./ban-do/MauCauHinh";
-import { TheDoiChieuPl21 } from "./ban-do/DoiChieuPl21";
+import { TheDoiChieuPl21, lechCanXacNhan } from "./ban-do/DoiChieuPl21";
 import { TheThuaXoa } from "./ban-do/ThuaXoa";
 import { HopCauHinhLop } from "./ban-do/CauHinhLop";
 import { TomTatThuHoi, KiemTraBanDo, ChiTietThua } from "./ban-do/KiemTra";
@@ -156,6 +156,19 @@ export function BanDo({ duAnId }: { duAnId: string }) {
     return dl.kq.thua.filter((t) => !phu.has(t)).map((t) => t.ma);
   }, [dl, lopNgoai]);
   const thuaChon = useMemo(() => new Set([...(duAn?.banDo?.thuaChon ?? []), ...thuaTheoLop]), [duAn?.banDo?.thuaChon, thuaTheoLop]);
+  // N-01 (docs/24): mỗi vùng ranh GPMB nằm trong thửa nào (tờ, thửa, chủ) — để cán bộ biết đang chọn gì, không chỉ m²
+  const thuaCuaVung = useMemo(() => {
+    const m = new Map<string, ThuaBanDo>();
+    if (!dl) return m;
+    for (const v of dl.kq.vungGpmb) {
+      const d = v.vong[0];
+      if (!d?.length) continue;
+      const tam = { x: d.reduce((a, p) => a + p.x, 0) / d.length, y: d.reduce((a, p) => a + p.y, 0) / d.length };
+      const t = dl.kq.thua.find((t) => diemTrongThua(tam, t.vong));
+      if (t) m.set(v.ma, t);
+    }
+    return m;
+  }, [dl]);
   const ranhNhap = useMemo(() => duAn?.banDo?.ranhNhap ?? [], [duAn?.banDo?.ranhNhap]);
   const ranhVe = useMemo(() => ranhNhap.map((r) => r.vong), [ranhNhap]);
   const thuHoi = useMemo(() => {
@@ -448,7 +461,9 @@ export function BanDo({ duAnId }: { duAnId: string }) {
           {dl && <button className="nut" onClick={() => setHopPhu("SO_SANH")} title="So sánh với bản trích đo khác: thửa đổi diện tích, hình dạng, thửa mới/không còn">So sánh bản đồ…</button>}
           {dl && (
             <span className="nhom-nut" style={{ gap: 4 }}>
+              <span className="chu-nho mo" style={{ alignSelf: "center" }}>In PDF — khổ:</span>
               <Chon value={khoGiay} onChange={(e) => setKhoGiay(e.target.value as KhoGiay)} aria-label="Khổ giấy PDF"><option value="A3">A3 ngang</option><option value="A4">A4 ngang</option></Chon>
+              <span className="chu-nho mo" style={{ alignSelf: "center" }}>phạm vi:</span>
               <Chon value={phamViIn} onChange={(e) => setPhamViIn(e.target.value as "RANH" | "KHUNG" | "VE")} aria-label="Phạm vi in" title="Theo ranh thu hồi (mặc định), đúng khung đang xem, hoặc khung vẽ bằng công cụ “Vẽ khung in” (⎙) trên thanh công cụ bản đồ"><option value="RANH">Theo ranh thu hồi</option><option value="KHUNG">Khung đang xem</option><option value="VE" disabled={!khungIn}>Khung đã vẽ{khungIn ? "" : " (chưa vẽ)"}</option></Chon>
               {khungIn && <button className="nut nut-chu nut-nho" title="Bỏ khung in đã vẽ" onClick={() => { setKhungIn(null); if (phamViIn === "VE") setPhamViIn("RANH"); }}>Bỏ khung in</button>}
               <label className="chu-nho" title="Dùng ảnh vệ tinh trực tuyến làm nền bản in (nguồn, kinh tuyến trục, độ dịch theo mục “Ảnh vệ tinh” trong bảng lớp bản đồ) — cần Internet; chỉ gửi số hiệu ô ảnh"><input type="checkbox" aria-label="Nền ảnh vệ tinh khi xuất PDF" checked={nenVeTinh} onChange={(e) => setNenVeTinh(e.target.checked)} /> Nền ảnh vệ tinh</label>
@@ -490,6 +505,28 @@ export function BanDo({ duAnId }: { duAnId: string }) {
         </div>
       </div>
       {loi && <div className="thong-bao thong-bao-do">{loi}</div>}
+      {dl && (() => {
+        // N-02 (docs/24): dải 5 bước cho người mới — làm theo thứ tự, bấm để mở đúng chỗ
+        const lech = lechCanXacNhan(duAn, dl).length;
+        const cuon = (nhan: string) => document.querySelector(`[aria-label="${nhan}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const buoc: { ten: string; xong: boolean; goiY: string; bam?: () => void }[] = [
+          { ten: "Nạp tờ bản đồ", xong: true, goiY: "Đã nạp. Nhiều tờ: nút “Tờ bản đồ…” → Thêm tờ bản đồ", bam: () => setHopPhu("GHEP") },
+          { ten: "Chốt cấu hình lớp", xong: !dl.laGoiY, goiY: dl.laGoiY ? "Cấu hình lớp đang là gợi ý — mở, kiểm tra từng vai trò lớp rồi Lưu" : "Đã chốt", bam: () => setMoCauHinh(true) },
+          { ten: "Đối chiếu Phụ lục 21", xong: lech === 0, goiY: lech ? `Còn ${lech} lớp lệch Phụ lục 21 chưa xác nhận` : "Không còn lớp lệch chưa xác nhận", bam: () => cuon("Đối chiếu Phụ lục 21") },
+          { ten: "Chọn phạm vi thu hồi", xong: coPhamVi, goiY: coPhamVi ? "Đã có phạm vi thu hồi" : "Chọn vùng ranh GPMB hoặc chọn thửa ở thẻ Phạm vi thu hồi", bam: () => cuon("Phạm vi thu hồi") },
+          { ten: "Tạo hồ sơ", xong: daLienKet.size > 0, goiY: daLienKet.size ? `${daLienKet.size} thửa đã có hồ sơ` : "Tạo hồ sơ hộ từ các thửa thu hồi", bam: () => (coPhamVi ? setTaoHo(true) : setThieuPhamVi(true)) },
+        ];
+        const dau = buoc.findIndex((b) => !b.xong);
+        return (
+          <ol className="buoc-ban-do" aria-label="Các bước làm trên bản đồ" data-buoc-ban-do>
+            {buoc.map((b, i) => (
+              <li key={b.ten} className={b.xong ? "xong" : i === dau ? "hien-tai" : ""}>
+                <button type="button" title={b.goiY} onClick={b.bam}><span className="so">{b.xong ? "✓" : i + 1}</span>{b.ten}</button>
+              </li>
+            ))}
+          </ol>
+        );
+      })()}
       {dl && duAn.banDo && thamChieuThieu(dl, duAn.banDo).length > 0 && (
         <div className="thong-bao thong-bao-vang" style={{ marginBottom: 12 }}>
           Bản đồ nhắc tới tệp chưa nạp (có thể là tờ tham chiếu — phần mềm không dựng tham chiếu ngoài): {thamChieuThieu(dl, duAn.banDo).map((x) => x.ten).join(", ")}.{" "}
@@ -497,10 +534,14 @@ export function BanDo({ duAnId }: { duAnId: string }) {
         </div>
       )}
       {dl && dl.laGoiY && dl.ghiChuGoiY.length > 0 && (
-        <div className="thong-bao thong-bao-vang" style={{ marginBottom: 12 }}>
-          <b>Cấu hình lớp đang dùng là gợi ý, chưa được chốt.</b> {dl.ghiChuGoiY.join(" ")}{" "}
-          <button className="nut nut-chu nut-nho" onClick={() => setMoCauHinh(true)}>Xem và chốt</button>
-        </div>
+        <details className="thong-bao thong-bao-vang" style={{ marginBottom: 12 }}>
+          <summary style={{ cursor: "pointer" }}>
+            <b>Cấu hình lớp đang dùng là gợi ý, chưa được chốt</b> — phần mềm tự đoán lớp nào là ranh thửa, số thửa, ranh thu hồi; cán bộ kiểm tra rồi chốt.{" "}
+            <button className="nut nut-chu nut-nho" onClick={(e) => { e.preventDefault(); setMoCauHinh(true); }}>Xem và chốt</button>{" "}
+            <span className="mo chu-nho">(bấm để xem {dl.ghiChuGoiY.length} ghi chú nhận dạng)</span>
+          </summary>
+          <ul className="mt-4 mb-0">{dl.ghiChuGoiY.map((g, i) => <li key={i}>{g}</li>)}</ul>
+        </details>
       )}
       {dangDoc && tepDangDoc && <ChoNapBanDo key={tepDangDoc} tenTep={tepDangDoc} nhanDangLai buoc={buocNap} huy={() => huyNap.current?.abort()} />}
       {!dl && !loi && duAn.banDo && !tepDangDoc && <ChoNapBanDo tenTep={duAn.banDo.tenTep} nhanDangLai={!duAn.banDo.cauHinh && duAn.banDo.goiYLuu?.khoa !== khoaTepBanDo(duAn.banDo)} buoc={buocNap} />}
@@ -541,13 +582,13 @@ export function BanDo({ duAnId }: { duAnId: string }) {
             <TheChiaTo dl={dl} chon={(ds) => { setQuet(new Set(ds.map(khoaThua))); setPhongToi({ vong: ds.map((t) => t.vong[0]!), n: Date.now(), vua: true }); }} gan={quyen("SUA_HO_SO") ? (n) => void ganSoToNhieu(n) : undefined} hoSo={thuaHoSo} />
             <TheMauCauHinh />
             <RaLoiNhanDien dl={dl} thuHoi={coPhamVi ? thuHoi : null} khoaThua={khoaThua} xemThua={(t) => { setChon(t); setPhongToi({ vong: t.vong, n: Date.now() }); }} xemDiem={(d) => setPhongToi({ vong: [[{ x: d.x - 8, y: d.y - 8 }, { x: d.x + 8, y: d.y - 8 }, { x: d.x + 8, y: d.y + 8 }, { x: d.x - 8, y: d.y + 8 }]], n: Date.now(), vua: true })} moNhanDien={duAn.banDo ? () => setHoiNhanDien(duAn.banDo!.tenTep) : undefined} />
-            <div className="the co-dinh">
+            <div className="the co-dinh" aria-label="Phạm vi thu hồi">
               <div className="the-dau"><h3>Phạm vi thu hồi</h3><span className="mo chu-nho">{vungDs.length} vùng · {ranhNhap.length} ranh nhập · {thuaChon.size} thửa chọn{lopNgoai !== undefined ? ` (${thuaTheoLop.length} thửa không thuộc lớp ${lopNgoai})` : " tay"}</span></div>
               <div className="the-than" style={{ display: "grid", gap: 6 }}>
                 <div className="mo chu-nho">Cách 1 — chọn các vùng ranh GPMB / vùng thửa thu hồi (lớp {dl.cauHinh.ranhGpmb.join(", ")}): phần mềm tính phần giao, phân biệt thu hồi toàn bộ / một phần. Phần mềm không tự chọn — cán bộ chọn theo hồ sơ được duyệt.</div>
                 {dl.kq.vungGpmb.length > 0 && (
                   <div className="nhom-nut">
-                    <button className="nut nut-nho" disabled={!quyen("SUA_HO_SO")} onClick={() => void luuBanDoDa({ vungChonDs: dl.kq.vungGpmb.map((v) => v.ma), vungChon: null })}>Chọn tất cả {dl.kq.vungGpmb.length} vùng</button>
+                    <button className="nut nut-nho" disabled={!quyen("SUA_HO_SO")} title="Chỉ chọn tất cả khi toàn bộ vùng trên lớp này đều thuộc phạm vi thu hồi theo hồ sơ được duyệt" onClick={() => { if (dl.kq.vungGpmb.length <= 20 || confirm(`Chọn cả ${dl.kq.vungGpmb.length} vùng trên lớp ${dl.cauHinh.ranhGpmb.join(", ")} làm phạm vi thu hồi?\n\nChỉ đồng ý khi đã đối chiếu: mọi vùng của lớp này đều thuộc phạm vi thu hồi theo hồ sơ được duyệt. Có thể chọn từng vùng bên dưới (bấm “Xem” để xem vị trí).`)) void luuBanDoDa({ vungChonDs: dl.kq.vungGpmb.map((v) => v.ma), vungChon: null }); }}>Chọn tất cả {dl.kq.vungGpmb.length} vùng</button>
                     <button className="nut nut-nho" disabled={!maVungChon.length || !quyen("SUA_HO_SO")} onClick={() => void luuBanDoDa({ vungChonDs: [], vungChon: null })}>Bỏ chọn</button>
                   </div>
                 )}
@@ -556,9 +597,11 @@ export function BanDo({ duAnId }: { duAnId: string }) {
                     <label key={v.ma} className="nhom-nut giua-doc">
                       <input type="checkbox" disabled={!quyen("SUA_HO_SO")} checked={maVungChon.includes(v.ma)} onChange={(e) => void luuBanDoDa({ vungChonDs: e.target.checked ? [...maVungChon, v.ma] : maVungChon.filter((m) => m !== v.ma), vungChon: null })} />
                       <span>
+                        {(() => { const t = thuaCuaVung.get(v.ma); return t ? <span className="chu-nho" data-vung-thua>Tờ {t.soTo ?? "?"}, thửa {t.soThua ?? "?"}{t.chuSuDung ? ` — ${t.chuSuDung}` : ""} · </span> : <span className="chu-nho mo">Ngoài thửa đã dựng · </span>; })()}
                         <b>{v.dienTich.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} m²</b>{" "}
                         <span className="mo chu-nho">· chu vi {v.chuVi.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} m · {v.nguon === "VUNG_KHEP_KIN" ? "vùng khép kín" : v.nguon === "NOI_HAI_DAU" ? "nối đầu mút hai nét mép tuyến — cán bộ xác nhận" : "khép từ đường"}</span>
                       </span>
+                      <button type="button" className="nut nut-chu nut-nho" title="Xem vùng này trên bản đồ" onClick={(e) => { e.preventDefault(); setPhongToi({ vong: v.vong, n: Date.now() }); }}>Xem</button>
                     </label>
                   ))}
                 </div>

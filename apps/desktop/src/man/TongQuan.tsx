@@ -245,7 +245,18 @@ export function HopTaoDuAn({ dong, duAn }: { dong: () => void; duAn?: DuAn }) {
         </>
       }
     >
-      <FormDuAn d={d} setD={setD} />
+      {duAn ? <FormDuAn d={d} setD={setD} /> : (
+        // N-09 (docs/24): dự án mới chỉ cần thông tin chung (bắt buộc Tên, Xã); định mức, cách tính điền sau
+        <>
+          <div className="thong-bao thong-bao-xanh chu-nho">Chỉ bắt buộc <b>Tên dự án</b> và <b>Xã, phường</b>. Các mục khác có thể điền sau ở thẻ <b>Thông tin dự án</b>.</div>
+          <FormDuAn d={d} setD={setD} phan="chung" />
+          <details className="muc-gon mt-8" data-du-an-moi-them>
+            <summary>Định mức, cách tính của dự án (điền sau cũng được)</summary>
+            <FormDuAn d={d} setD={setD} phan="dinhMuc" />
+            <FormDuAn d={d} setD={setD} phan="tinhToan" />
+          </details>
+        </>
+      )}
     </HopThoai>
   );
 }

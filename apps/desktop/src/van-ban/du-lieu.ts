@@ -233,7 +233,7 @@ export function duLieuDuAn(duAn: DuAn, ds: { h: Ho; k: KetQuaHo }[]): Record<str
     }
   const khoan = [...theoNhom].sort(([a], [b]) => a.localeCompare(b)).map(([, x]) => ({ ten: x.ten, tien: x.tien }));
   const chenhLech = tongLamTron.minus(khoan.reduce((s, x) => s.plus(x.tien), D(0)));
-  if (!chenhLech.isZero()) khoan.push({ ten: `Chênh lệch làm tròn (${ds[0]?.k.moTaLamTron ?? "QD-03"})`, tien: chenhLech });
+  if (!chenhLech.isZero()) khoan.push({ ten: `Chênh lệch làm tròn (${ds[0]?.k.moTaLamTron ?? "làm tròn ở cấp hộ"})`, tien: chenhLech });
   const CHU = "abcdđeghiklmnopqrstuvxy";
   const demLoai = (["HO_GIA_DINH", "CA_NHAN", "TO_CHUC"] as const)
     .map((l) => [ds.filter((x) => x.h.loai === l).length, TEN_DOI_TUONG[l].toLowerCase()] as const)
@@ -314,7 +314,9 @@ export function ghepDuLieu(p: {
   // Căn cứ: căn cứ chung + căn cứ riêng của dự án, mỗi dòng một căn cứ
   // Căn cứ bỏ chọn (người dùng tự chọn căn cứ theo dự án — lưu ở can_cu_bo, mỗi dòng một căn cứ) không in vào văn bản
   const bo = new Set((p.chung.can_cu_bo ?? "").split("\n").map((s) => s.trim()).filter(Boolean));
-  chung.can_cu = [...(p.chung.can_cu_chung ?? "").split("\n"), ...(p.chung.can_cu_du_an ?? "").split("\n")].map((s) => s.trim()).filter((s) => s && !bo.has(s));
+  chung.can_cu = [...(p.chung.can_cu_chung ?? "").split("\n"), ...(p.chung.can_cu_du_an ?? "").split("\n")].map((s) => s.trim()).filter((s) => s && !bo.has(s))
+    // N-07 (docs/24): Thông báo thu hồi đất không lấy chính thông báo thu hồi làm căn cứ
+    .filter((s) => !(["01", "T3"].includes(p.mau.ma) && /^Căn cứ Thông báo thu hồi đất\b/i.test(s)));
   chung.TEN_DON_VI_BT = (p.chung.ten_don_vi_bt ?? "").toUpperCase();
   chung.CO_QUAN_CAP_TREN_BT = (p.chung.co_quan_cap_tren_bt ?? "").toUpperCase();
   chung.TEN_PHONG = (p.chung.ten_phong ?? "").toUpperCase();

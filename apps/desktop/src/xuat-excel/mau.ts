@@ -8,6 +8,7 @@ import { type DuAn, type Ho } from "../mo-hinh";
 import { TEN_COT, type CotTongHop, type KetQuaHo } from "../tinh-ho";
 import { type DongMau, type DuLieuMauExcel } from "../mau-excel";
 import { DINH_DANG_TIEN, FONT, colName, dongChiTiet, dongKe, so } from "./chung";
+import { chuoiLuaChon } from "../ma-noi-bo";
 
 const COT = Object.keys(TEN_COT) as CotTongHop[];
 const ngayVN = (d = new Date()) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
@@ -125,7 +126,7 @@ export function duLieuMauExcel(duAn: DuAn, ds: { h: Ho; k: KetQuaHo }[], ban?: s
     cot: { loai_dat: maLoai },
     ho: ds.map(({ h, k }, i) => {
       const chuaDu = k.tatCa.filter((x) => x.dong.trangThai !== "TAM_TINH");
-      const luaChon = [...new Set(k.tatCa.flatMap((x) => x.dong.luaChon.map((l) => `${x.dong.noiDung}: ${l.ma} – ${l.giaTri} (${l.lyDo})`)))];
+      const luaChon = [...new Set(k.tatCa.flatMap((x) => x.dong.luaChon.map((l) => `${x.dong.noiDung}: ${chuoiLuaChon(l)}`)))];
       return {
         chung: {
           stt: i + 1,

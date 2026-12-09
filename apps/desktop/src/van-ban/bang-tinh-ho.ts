@@ -11,12 +11,13 @@ import { hienSo } from "../so";
 import { hienLyTrinh } from "../ly-trinh";
 import { laGiaK8, moTaNguonGia } from "../nguon-gia";
 import type { Chu, Doan, TaiLieu } from "./tai-lieu-don-gian";
+import { boMaNoiBo, chuoiCanCu, chuoiLuaChon } from "../ma-noi-bo";
 
 const tien = (d: Decimal | null | undefined) => (d ? dinhDang(d, 0) : "—");
 const DO = "B03A2E", VANG = "8A5A00", TIM = "5A47A3";
 export const tenTrangThai = (d: DongTinh): Chu =>
   d.trangThai === "THIEU_CAN_CU" ? { t: "Thiếu căn cứ", mau: DO, dam: true } : d.trangThai === "CAN_XAC_NHAN" ? { t: "Cần xác nhận", mau: VANG, dam: true } : d.luaChon.length ? { t: "Có lựa chọn", mau: TIM } : { t: "Tạm tính" };
-const canCuNgan = (d: DongTinh) => d.canCu.map((c) => [c.vanBan, c.viTri].filter(Boolean).join(" – ")).join("; ");
+const canCuNgan = (d: DongTinh) => chuoiCanCu(d.canCu, " – ");
 
 export function taiLieuBangTinh(duAn: DuAn, h: Ho, kq: KetQuaHo, ngay = new Date()): TaiLieu {
   const khoi: Doan[] = [];
@@ -96,10 +97,10 @@ export function taiLieuBangTinh(duAn: DuAn, h: Ho, kq: KetQuaHo, ngay = new Date
     khoi.push({ loai: "tieu-de", cap: 3, chu: `${i + 1}. ${d.noiDung}${coThua ? ` — ${tenThua(x.thuaId)}` : ""}` });
     khoi.push({ loai: "doan", chu: [{ t: "Thành tiền: ", dam: true }, d.thanhTien ? `${tien(d.thanhTien)} đồng` : "Chưa tính được", d.thanhTien && !d.thanhTien.isInteger() ? { t: ` (đầy đủ ${hienSo(d.thanhTien.toString())} đ, làm tròn ở tổng hộ)`, nghieng: true } : "", "   ", tenTrangThai(d)] });
     if (d.congThuc) khoi.push({ loai: "doan", chu: [{ t: "Công thức: ", dam: true }, d.congThuc] });
-    for (const [k, v] of Object.entries(d.thamSo)) khoi.push({ loai: "doan", chu: [`– ${k}: `, { t: v }] });
-    if (d.canCu.length) khoi.push({ loai: "doan", chu: [{ t: "Căn cứ: ", dam: true }, d.canCu.map((c) => [c.vanBan, c.viTri].filter(Boolean).join(" – ") + (c.ghiChu ? ` (${c.ghiChu})` : "")).join("; ")] });
-    for (const l of d.luaChon) khoi.push({ loai: "doan", chu: [{ t: "Lựa chọn của người dùng: ", dam: true, mau: TIM }, `${l.ma} = ${l.giaTri} — lý do: ${l.lyDo}`] });
-    for (const c of d.canhBao) khoi.push({ loai: "doan", chu: [{ t: "Lưu ý: ", dam: true, mau: VANG }, c] });
+    for (const [k, v] of Object.entries(d.thamSo)) khoi.push({ loai: "doan", chu: [`– ${k}: `, { t: boMaNoiBo(v) }] });
+    if (d.canCu.length) khoi.push({ loai: "doan", chu: [{ t: "Căn cứ: ", dam: true }, chuoiCanCu(d.canCu, " – ", true)] });
+    for (const l of d.luaChon) khoi.push({ loai: "doan", chu: [{ t: "Lựa chọn của người dùng: ", dam: true, mau: TIM }, chuoiLuaChon(l)] });
+    for (const c of d.canhBao) khoi.push({ loai: "doan", chu: [{ t: "Lưu ý: ", dam: true, mau: VANG }, boMaNoiBo(c)] });
   });
   khoi.push({ loai: "doan", truoc: 12, canh: "phai", chu: [{ t: "NGƯỜI LẬP BIỂU", dam: true }] });
   khoi.push({ loai: "doan", canh: "phai", chu: [{ t: "(Ký, ghi rõ họ tên)", nghieng: true }] });

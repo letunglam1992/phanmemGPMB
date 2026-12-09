@@ -19,11 +19,15 @@ export function HopTaoHo(p: {
   xemThua?: (t: ThuaBanDo) => void;
 }) {
   const { kho, taiLai, di, quyen, bao, nguoiDung, hoCua } = useUngDung();
-  const nhom = useMemo(() => {
+  // N-01 (docs/24): bản đồ tổng tuyến thường không ghi số tờ, chủ → cho phép chỉ tạo hồ sơ cho thửa đã đủ số tờ, số thửa, chủ
+  const [chiThuaDu, setChiThuaDu] = useState(false);
+  const thuaDu = (t: ThuaBanDo) => !!(t.chuSuDung && t.soTo && t.soThua);
+  const nhomDu = useMemo(() => {
     const m = new Map<string, { ten: string; thua: { t: ThuaBanDo; th: DienTichThuHoi }[] }>();
     for (const t of p.dl.kq.thua) {
       const th = p.thuHoi.get(p.khoaThua(t));
       if (!th || th.phamVi === "NGOAI" || p.daLienKet.has(t.ma)) continue;
+      if (chiThuaDu && !thuaDu(t)) continue;
       const ten = t.chuSuDung ?? `Chưa rõ chủ – tờ ${t.soTo ?? "?"} thửa ${t.soThua ?? "?"}`;
       // Thửa chưa rõ chủ: mỗi thửa một hồ sơ riêng; cùng tên có thể là người khác nhau → cán bộ kiểm tra
       const k = t.chuSuDung ? ten.toLowerCase() : `?${p.khoaThua(t)}`;
@@ -31,7 +35,14 @@ export function HopTaoHo(p: {
       m.get(k)!.thua.push({ t, th });
     }
     return [...m.values()].sort((a, b) => a.ten.localeCompare(b.ten, "vi"));
-  }, [p]);
+  }, [p, chiThuaDu]);
+  const nhom = nhomDu;
+  // Đếm trên toàn bộ thửa thu hồi chưa có hồ sơ (không phụ thuộc lựa chọn lọc)
+  const tatCaThua = p.dl.kq.thua.filter((t) => { const th = p.thuHoi.get(p.khoaThua(t)); return !!th && th.phamVi !== "NGOAI" && !p.daLienKet.has(t.ma); });
+  const soThieuTo = tatCaThua.filter((t) => !t.soTo || !t.soThua).length;
+  const soChuaRoChu = tatCaThua.filter((t) => !t.chuSuDung).length;
+  const soThieu = tatCaThua.filter((t) => !thuaDu(t)).length;
+  const thieuNhieu = tatCaThua.length > 0 && soThieu * 2 > tatCaThua.length;
   const [dangTao, setDangTao] = useState(false);
   const [daXacNhan, setDaXacNhan] = useState(false);
   // BĐ-20 (1.3.11): lớp lệch Phụ lục 21 chưa xác nhận (thẻ Đối chiếu Phụ lục 21) → chưa tạo hồ sơ
@@ -109,6 +120,17 @@ export function HopTaoHo(p: {
           <b>Chưa tạo được hồ sơ:</b> cấu hình lớp còn {lechPl21.length} lớp lệch Phụ lục 21 (TT 26/2024/TT-BTNMT) chưa xác nhận. Đóng hộp này → thẻ
           “Đối chiếu Phụ lục 21” ở cột phải trang Bản đồ → <b>Xem</b> → kiểm tra từng lớp; đúng là quy ước của đơn vị đo đạc thì bấm
           “Xác nhận các lớp lệch là quy ước của đơn vị đo đạc”, sai thì sửa ở <b>Cấu hình lớp</b>. Sau đó mở lại hộp này.
+        </div>
+      )}
+      {soThieu > 0 && (
+        <div className={`thong-bao ${thieuNhieu ? "thong-bao-do" : "thong-bao-vang"}`} data-thua-thieu>
+          <b>{soThieu}/{tatCaThua.length} thửa chưa đủ thông tin</b> ({soThieuTo} thửa thiếu số tờ/số thửa, {soChuaRoChu} thửa chưa rõ chủ sử dụng).
+          {thieuNhieu && <> Thường gặp ở bản đồ tổng tuyến (không ghi số tờ, không có nút thuộc tính chủ sử dụng): nếu tạo ngay, mỗi thửa chưa rõ chủ thành một hồ sơ riêng mang tên “Chưa rõ chủ”, mã thửa “?”, phải sửa tay từng hồ sơ.</>}
+          {" "}Nên bổ sung trước: số tờ (nút <b>Tờ bản đồ…</b>, hoặc nạp bản trích đo từng tờ), chủ sử dụng (cấu hình nút thuộc tính / lớp tên chủ ở <b>Cấu hình lớp</b>).
+          <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 6 }}>
+            <input type="checkbox" checked={chiThuaDu} onChange={(e) => { setChiThuaDu(e.target.checked); setDaXacNhan(false); }} data-chi-thua-du />
+            <span>Chỉ tạo hồ sơ cho {tatCaThua.length - soThieu} thửa đã đủ số tờ, số thửa, chủ sử dụng (thửa còn lại tạo sau)</span>
+          </label>
         </div>
       )}
       <div className="thong-bao thong-bao-xanh">

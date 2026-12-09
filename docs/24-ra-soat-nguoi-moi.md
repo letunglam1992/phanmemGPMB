@@ -10,7 +10,7 @@ Cách làm: chạy bản xem trước bằng Playwright, đóng vai cán bộ m�
 | Phần | Chạy được | Người mới vướng ở đâu |
 |---|---|---|
 | Nạp bản đồ DGN (4 bước) | Có — tệp thật 2,7 s | Sau khi nạp: 3 thông báo vàng dài, 2 hàng nút, cột phải 7 thẻ; không có chỉ dẫn thứ tự bước |
-| Chọn phạm vi thu hồi → tạo hồ sơ | Có | **Gợi ý lớp sai dẫn tới 86 hồ sơ sai** (N-01) |
+| Chọn phạm vi thu hồi → tạo hồ sơ | Có | **Tổng tuyến không có số tờ, chủ → 86 hồ sơ "Chưa rõ chủ", mã "?"** (N-01) |
 | Xuất PDF/GeoJSON/DXF | Có (PDF A3 3,7 s, chú giải đủ) | Nút GeoJSON/DXF chỉ hiện sau khi chọn vùng — không biết tìm ở đâu |
 | Văn bản dự án, đợt | Có — mẫu 08 xuất đúng thể thức | Danh sách "Dữ liệu tự điền" hiện mã trường (`tb_thu_hoi_so`…) |
 | Quyết định phê duyệt phương án | Có (mẫu 14) | **4 mẫu cùng tên** (14, T26, R5, T5 hộ), điều kiện khác nhau (N-04) |
@@ -19,7 +19,7 @@ Cách làm: chạy bản xem trước bằng Playwright, đóng vai cán bộ m�
 
 ## 2. Đề xuất sửa — bản đồ
 
-**N-01 🔴 Chặn tạo hàng loạt hồ sơ từ lớp không phải ranh GPMB.**
+**N-01 🔴 Chặn tạo hàng loạt hồ sơ khi thửa thiếu số tờ, chủ (đính chính ở mục 5).**
 Hiện trạng: với tệp Hát Lót, cấu hình gợi ý lấy lớp 14 (theo Phụ lục 21 là "Tường nhà") làm ranh thu hồi; thẻ "Phạm vi thu hồi" liệt kê 126 vùng chỉ có m², chu vi; nút "Chọn tất cả 126 vùng" → "Tạo 86 hồ sơ (90 thửa)" với mã "?-4", chủ "Chưa rõ chủ – tờ ? thửa ?", mọi thửa ⚠.
 Sửa:
 - Gợi ý lớp ranh thu hồi không được lấy lớp mà bảng PL21 gắn nghĩa khác (nhà, tường, giao thông…); nếu không có lớp hợp lệ thì để trống, yêu cầu người dùng chọn.
@@ -68,7 +68,32 @@ Sửa: khi xuất, thay căn cứ QD-xx bằng điều khoản gốc mà QĐ đ�
 
 **N-11 🟢 Báo đã lưu tệp.** Trên trình duyệt (bản web, chế độ thử) sau khi xuất không có thông báo; bản .exe đã có hộp lưu. Thêm thông báo "Đã lưu …" sau `taiXuong` cho cả hai.
 
-## 5. Thứ tự đề nghị làm
+## 5. Đính chính sau khi đo lại trên tệp thật (09/12/2026)
+
+N-01: ban đầu ghi "gợi ý sai lớp 14". Chạy lại nhận dạng trên hai tổng tuyến thật (Hát Lót, Cò Nòi): lớp 14 là ranh GPMB do đơn vị tư vấn vẽ
+(Hát Lót: 100/121 vùng khép kín trùng thửa đất; Cò Nòi: 90/95 vùng nằm trong thửa) — quy ước riêng của đơn vị, lệch Phụ lục 21 (lớp 14 = "Tường nhà"),
+đã có bước xác nhận ở thẻ "Đối chiếu Phụ lục 21" (BĐ-18, BĐ-20). Lỗi thật: tổng tuyến không ghi số tờ, không có tên chủ → mỗi thửa thành một hồ sơ "Chưa rõ chủ", mã "?".
+Không loại lớp 14 khỏi gợi ý (sẽ làm hỏng hai tệp thật này); sửa ở hộp Tạo hồ sơ và danh sách vùng (mục 6).
+
+## 6. Kết quả thực hiện (sau 1.3.15, chưa phát hành)
+
+| Mã | Trạng thái | Đã làm |
+|---|---|---|
+| N-01 | Đã làm | Hộp Tạo hồ sơ: báo số thửa thiếu số tờ / chưa rõ chủ (đỏ khi > 50 %), nêu nguyên nhân, cách bổ sung; ô "Chỉ tạo hồ sơ cho thửa đã đủ số tờ, số thửa, chủ". Thẻ Phạm vi thu hồi: mỗi vùng ghi tờ, thửa, chủ của thửa chứa vùng, nút "Xem"; "Chọn tất cả" > 20 vùng phải xác nhận |
+| N-02 | Đã làm | Dải 5 bước trên trang Bản đồ (✓ / bước hiện tại, bấm mở đúng chỗ); ghi chú nhận dạng lớp thu gọn thành một dòng mở ra được |
+| N-03 | Đã làm | `ma-noi-bo.ts`: bỏ căn cứ "Quyết định nghiệp vụ QD-xx (docs/06)" và mã QD-xx, VM-xx khỏi Excel phương án, biểu mẫu Excel, Word/PDF bảng tính giải trình, mẫu văn bản thực tế; màn Tính toán cũng không hiện căn cứ nội bộ. Căn cứ pháp lý gốc (NQ 152/2025…) giữ nguyên |
+| N-04 | Đã làm | Chọn bất kỳ mẫu QĐ phê duyệt phương án (14, T26, R5, T5) hiện bảng "mẫu nào dùng khi nào", bấm chuyển mẫu; mẫu cấp dự án từ bước 9 báo số hộ chưa chốt; nút "Đi tới Chốt phương án" |
+| N-05 | Đã làm | "Dữ liệu tự điền" hiện tên thường (mã trường khi rê chuột); ô trống ghi rõ "in …… để viết tay"; bỏ mã VM-23, tên khóa nội bộ ở ghi chú |
+| N-06 | Đã làm | Nút xuất chia hai nhóm "Phương án chi tiết: Excel · Word · In · PDF" và "Phiếu cho hộ dân: In phiếu · Word"; chú giải trạng thái có giải thích khi rê chuột |
+| N-07 | Đã làm | Bỏ chữ "dự án" lặp khi tên dự án bắt đầu bằng "Dự án" (mọi mẫu Word); Mẫu 01, T3 không lấy chính Thông báo thu hồi đất làm căn cứ |
+| N-08 | Đã làm | Mục Hồ sơ, Bản đồ ở thanh bên và nút "Xuất Excel" khi bị khóa có chú thích lý do |
+| N-09 | Đã làm | Hộp "Dự án mới": chỉ hiện thông tin chung; định mức, cách tính gập lại, điền sau |
+| N-10 | Đã làm | Màn ≤ 1440 px vẫn hiện tên bước (chữ nhỏ, 2 dòng) dưới số bước |
+| N-11 | Không cần | Đã có sẵn: sau khi lưu phần mềm báo đường dẫn (sự kiện `gpmb-da-tai`); lúc rà soát không thấy do kịch bản thử tắt hộp lưu |
+| N-12 | Làm một phần | Nhãn hiện "In PDF — khổ:", "phạm vi:"; nút GeoJSON/DXF vẫn chỉ hiện khi có phạm vi; cột phải chưa đổi thành mục gập |
+| N-13 | Làm một phần | Bảng lớp đã có cột "Theo PL 21 TT 26/2024"; đoạn hướng dẫn dài thu vào "Hướng dẫn chi tiết…"; chưa nhóm lớp theo vai trò |
+
+## 7. Thứ tự đề nghị làm (ban đầu)
 
 1. N-01, N-03, N-04 (🔴 — ảnh hưởng tính đúng của hồ sơ trình duyệt).
 2. N-02, N-13, N-05, N-06, N-07, N-08.
