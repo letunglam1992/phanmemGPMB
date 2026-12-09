@@ -346,3 +346,8 @@ tr.noi-bat > td { background: var(--vang-nen) !important; transition: background
 .muc-gon-than > .the > .the-dau > h3 { display: none; }
 .muc-gon-than > .the > .the-than { padding-left: 0; padding-right: 0; }
 @media (prefers-reduced-motion: reduce) { .muc-gon > summary::before { transition: none; } }
+/* N-10: laptop nhỏ (≤ 1380 px hoặc cao ≤ 800 px) giữ thanh bước gọn ≤ 56 px — tên bước xem khi rê chuột */
+@media (max-width: 1380px), (max-height: 800px) {
+  .buoc-tron { min-width: 640px; }
+  .buoc-tron .ten { display: none; }
+}

@@ -88,7 +88,7 @@ Không loại lớp 14 khỏi gợi ý (sẽ làm hỏng hai tệp thật này);
 | N-07 | Đã làm | Bỏ chữ "dự án" lặp khi tên dự án bắt đầu bằng "Dự án" (mọi mẫu Word); Mẫu 01, T3 không lấy chính Thông báo thu hồi đất làm căn cứ |
 | N-08 | Đã làm | Mục Hồ sơ, Bản đồ ở thanh bên và nút "Xuất Excel" khi bị khóa có chú thích lý do |
 | N-09 | Đã làm | Hộp "Dự án mới": chỉ hiện thông tin chung; định mức, cách tính gập lại, điền sau |
-| N-10 | Đã làm | Màn ≤ 1440 px vẫn hiện tên bước (chữ nhỏ, 2 dòng) dưới số bước |
+| N-10 | Làm một phần | Màn 1381–1440 px hiện tên bước (chữ nhỏ, 2 dòng); laptop ≤ 1380 px hoặc cao ≤ 800 px vẫn chỉ số (giữ thanh bước ≤ 56 px theo P1-7), tên xem khi rê chuột |
 | N-11 | Không cần | Đã có sẵn: sau khi lưu phần mềm báo đường dẫn (sự kiện `gpmb-da-tai`); lúc rà soát không thấy do kịch bản thử tắt hộp lưu |
 | N-12 | Làm một phần | Nhãn hiện "In PDF — khổ:", "phạm vi:"; nút GeoJSON/DXF vẫn chỉ hiện khi có phạm vi; cột phải chưa đổi thành mục gập |
 | N-13 | Làm một phần | Bảng lớp đã có cột "Theo PL 21 TT 26/2024"; đoạn hướng dẫn dài thu vào "Hướng dẫn chi tiết…"; chưa nhóm lớp theo vai trò |
