@@ -21,7 +21,7 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
   N-07 bỏ "dự án Dự án" (`boLapDuAn` trong `van-ban/dien-mau.ts`) và căn cứ tự dẫn chiếu ở mẫu 01/T3.
 - **Phát hiện khi rà**: lớp 14 trên hai tổng tuyến thật (Hát Lót 121 vùng, Cò Nòi 95 vùng) là ranh GPMB của tư vấn, không phải nhận sai (docs/24 §5).
 - **Sau 1.4.0 (chưa phát hành)**: N-12 cột phải trang Bản đồ thành mục gập (`MucBenPhai` trong `man/BanDo.tsx`: Tim tuyến, lý trình /
-  Kiểm tra bản đồ / Phạm vi thu hồi / Ghi chú, điểm đo — mặc định chỉ mở mục của bước đang làm; dải bước mở mục rồi cuộn tới); N-13 bảng lớp
+  Kiểm tra bản đồ / Phạm vi thu hồi / Ghi chú, điểm đo — mặc định mở Kiểm tra bản đồ, Phạm vi thu hồi, gập công cụ phụ; dải bước mở mục rồi cuộn tới); N-13 bảng lớp
   trong Cấu hình lớp chia nhóm theo vai trò (Ranh thửa, Ranh GPMB, Nhãn, Không dùng — theo cấu hình lúc mở hộp, hàng không nhảy nhóm khi tích).
 - **BĐ-10 dựng lại từng phần — không cần làm thêm**: đổi cấu hình lớp dựng lại trên luồng chính dùng bộ nhớ khép ranh 1.3.13 (`nhoKhep`,
   `packages/gis/src/thua.ts`); đo tại chỗ 10/12/2026: Cò Nòi 1.276 thửa ~95 ms, Hát Lót 779 thửa ~50 ms khi đổi lớp nhãn hoặc ranh GPMB.

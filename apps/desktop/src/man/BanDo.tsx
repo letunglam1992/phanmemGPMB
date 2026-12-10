@@ -169,7 +169,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
     }
     return m;
   }, [dl]);
-  // N-12 (docs/24): cột phải chia mục gập — mặc định chỉ mở mục của bước đang làm; cán bộ mở/đóng thì giữ theo ý cán bộ
+  // N-12 (docs/24): cột phải chia mục gập — mặc định mở Kiểm tra bản đồ, Phạm vi thu hồi; gập công cụ phụ; cán bộ mở/đóng thì giữ theo ý cán bộ
   const soLechPl21 = useMemo(() => (dl && duAn ? lechCanXacNhan(duAn, dl).length : 0), [dl, duAn]);
   const [moMuc, setMoMuc] = useState<Record<string, boolean>>({});
   const ranhNhap = useMemo(() => duAn?.banDo?.ranhNhap ?? [], [duAn?.banDo?.ranhNhap]);
@@ -585,14 +585,14 @@ export function BanDo({ duAnId }: { duAnId: string }) {
               return ds.length;
             }} />
             </MucBenPhai>
-            <MucBenPhai ma="kiem-tra" ten="Kiểm tra bản đồ" tomTat={dl.laGoiY ? "cấu hình lớp chưa chốt" : soLechPl21 ? `${soLechPl21} lớp lệch Phụ lục 21 chưa xác nhận` : "đã chốt cấu hình lớp, không còn lớp lệch"} mo={moMuc} datMo={setMoMuc} macDinh={dl.laGoiY || soLechPl21 > 0}>
+            <MucBenPhai ma="kiem-tra" ten="Kiểm tra bản đồ" tomTat={dl.laGoiY ? "cấu hình lớp chưa chốt" : soLechPl21 ? `${soLechPl21} lớp lệch Phụ lục 21 chưa xác nhận` : "đã chốt cấu hình lớp, không còn lớp lệch"} mo={moMuc} datMo={setMoMuc} macDinh>
             <KiemTraBanDo dl={dl} coPhamVi={coPhamVi} soVung={dl.kq.vungGpmb.length} moCauHinh={() => setMoCauHinh(true)} ttThua={ttThua} tongThuHoi={coPhamVi ? [...thuHoi.values()].reduce((a, x) => a + x.dienTichThuHoi, 0) : null} />
             <TheDoiChieuPl21 duAn={duAn} dl={dl} xacNhan={quyen("SUA_HO_SO") ? (lech) => void luuBanDoDa({ xacNhanPl21: { lech, ngay: new Date().toISOString(), nguoi: nguoiDung } }) : undefined} />
             <TheChiaTo dl={dl} chon={(ds) => { setQuet(new Set(ds.map(khoaThua))); setPhongToi({ vong: ds.map((t) => t.vong[0]!), n: Date.now(), vua: true }); }} gan={quyen("SUA_HO_SO") ? (n) => void ganSoToNhieu(n) : undefined} hoSo={thuaHoSo} />
             <TheMauCauHinh />
             <RaLoiNhanDien dl={dl} thuHoi={coPhamVi ? thuHoi : null} khoaThua={khoaThua} xemThua={(t) => { setChon(t); setPhongToi({ vong: t.vong, n: Date.now() }); }} xemDiem={(d) => setPhongToi({ vong: [[{ x: d.x - 8, y: d.y - 8 }, { x: d.x + 8, y: d.y - 8 }, { x: d.x + 8, y: d.y + 8 }, { x: d.x - 8, y: d.y + 8 }]], n: Date.now(), vua: true })} moNhanDien={duAn.banDo ? () => setHoiNhanDien(duAn.banDo!.tenTep) : undefined} />
             </MucBenPhai>
-            <MucBenPhai ma="pham-vi" ten="Phạm vi thu hồi" tomTat={coPhamVi ? `${maVungChon.length} vùng · ${thuaChon.size} thửa chọn tay · ${ranhNhap.length} ranh nhập` : "chưa chọn"} mo={moMuc} datMo={setMoMuc} macDinh={!(dl.laGoiY || soLechPl21 > 0) || coPhamVi}>
+            <MucBenPhai ma="pham-vi" ten="Phạm vi thu hồi" tomTat={coPhamVi ? `${maVungChon.length} vùng · ${thuaChon.size} thửa chọn tay · ${ranhNhap.length} ranh nhập` : "chưa chọn"} mo={moMuc} datMo={setMoMuc} macDinh>
             <div className="the co-dinh" aria-label="Phạm vi thu hồi">
               <div className="the-dau"><h3>Phạm vi thu hồi</h3><span className="mo chu-nho">{vungDs.length} vùng · {ranhNhap.length} ranh nhập · {thuaChon.size} thửa chọn{lopNgoai !== undefined ? ` (${thuaTheoLop.length} thửa không thuộc lớp ${lopNgoai})` : " tay"}</span></div>
               <div className="the-than" style={{ display: "grid", gap: 6 }}>
@@ -734,7 +734,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
   );
 }
 
-/** N-12 (docs/24): một mục gập của cột phải trang Bản đồ — trạng thái mở do cán bộ chọn được giữ, chưa chọn thì theo bước đang làm. */
+/** N-12 (docs/24): một mục gập của cột phải trang Bản đồ — trạng thái mở do cán bộ chọn được giữ, chưa chọn thì theo mặc định của mục. */
 function MucBenPhai({ ma, ten, tomTat, macDinh, mo, datMo, children }: { ma: string; ten: string; tomTat?: string; macDinh: boolean; mo: Record<string, boolean>; datMo: (f: (m: Record<string, boolean>) => Record<string, boolean>) => void; children: ReactNode }) {
   const dangMo = mo[ma] ?? macDinh;
   return (
