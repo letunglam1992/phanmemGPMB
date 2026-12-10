@@ -4,6 +4,14 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.4.2
+
+- Mở trang Bản đồ nhanh hơn với bản đồ tổng tuyến: tính diện tích thu hồi chỉ cắt mỗi thửa với các vùng ranh nằm cạnh thửa
+  (tổng tuyến 1.276 thửa, 95 vùng: từ khoảng 4 giây xuống khoảng 2 giây, màn hình không còn bị đứng khi tính); kết quả diện tích
+  không đổi. Thời gian tăng theo độ dài tuyến, không tăng vọt khi tuyến dài.
+- Bản đồ: nút ▸ thu gọn cả cột bên phải để bản đồ rộng hết khung (nhớ theo máy); bấm "◂ Bảng thông tin" hoặc một bước trên
+  dải 5 bước để mở lại.
+
 ## 1.4.1
 
 - Bản đồ: cột bên phải chia mục thu gọn — "Kiểm tra bản đồ", "Phạm vi thu hồi" mở sẵn; "Tim tuyến, lý trình" và "Ghi chú,

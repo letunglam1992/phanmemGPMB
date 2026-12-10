@@ -6,7 +6,7 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 
 - **Nhánh làm việc**: `claude/token-saving-rules-summary-g9xh6e` = `claude/great-rubin-4x4alw` (1.3.6) + các commit 1.3.7 của phiên
   28/11/2026. Nhánh mặc định trên GitHub đã là nhánh làm việc (K-7 xong).
-- **Phiên bản trong kho**: 1.4.1 (10/12/2026: N-12 cột phải Bản đồ mục gập, N-13 nhóm lớp — mục 1i "Sau 1.4.0"). 1.4.0 phát hành 10/12/2026 (nhãn v1.4.0 — rà soát người mới N-01…N-13, mục 1i). 1.3.15 phát hành 08/12/2026 (Thông tin dự án chia 9 mục thu gọn; hộp tạo hồ sơ báo lớp lệch PL 21). 1.3.14 phát hành 08/12/2026. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
+- **Phiên bản trong kho**: 1.4.2 (10/12/2026: mở bản đồ nhanh hơn, thu gọn cột phải — mục 1i). 1.4.1 phát hành 10/12/2026 (N-12 cột phải Bản đồ mục gập, N-13 nhóm lớp). 1.4.0 phát hành 10/12/2026 (nhãn v1.4.0 — rà soát người mới N-01…N-13, mục 1i). 1.3.15 phát hành 08/12/2026 (Thông tin dự án chia 9 mục thu gọn; hộp tạo hồ sơ báo lớp lệch PL 21). 1.3.14 phát hành 08/12/2026. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
   nội dung 1.3.6 nằm trong 1.3.7. **Đã phát hành 1.3.9 (06/12/2026)**; 1.3.8 (29/11/2026, QD-53: bỏ dùng thử, khóa hoàn toàn khi chưa kích hoạt); 1.3.7 (28/11/2026); 1.3.5 (08/11/2026). Phiên bản trong kho: 1.3.9.
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
@@ -23,7 +23,7 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 - **1.4.1 (sau 1.4.0)**: N-12 cột phải trang Bản đồ thành mục gập (`MucBenPhai` trong `man/BanDo.tsx`: Tim tuyến, lý trình /
   Kiểm tra bản đồ / Phạm vi thu hồi / Ghi chú, điểm đo — mặc định mở Kiểm tra bản đồ, Phạm vi thu hồi, gập công cụ phụ; dải bước mở mục rồi cuộn tới); N-13 bảng lớp
   trong Cấu hình lớp chia nhóm theo vai trò (Ranh thửa, Ranh GPMB, Nhãn, Không dùng — theo cấu hình lúc mở hộp, hàng không nhảy nhóm khi tích).
-- **Sau 1.4.1 (chưa phát hành, 10/12/2026)**: mở trang Bản đồ nhanh hơn — `tinhDienTichThuHoi` cắt thửa chỉ với vùng chạm khung bao
+- **1.4.2 (10/12/2026)**: mở trang Bản đồ nhanh hơn — `tinhDienTichThuHoi` cắt thửa chỉ với vùng chạm khung bao
   (Cò Nòi 95 vùng: 3,9 s → 0,1 s, chạy trên luồng giao diện nên trước đây đơ màn hình), `timThamChieu` chỉ quét quanh ".dgn" (~1 s → 0,17 s);
   đo trình duyệt: 4,35 s → 1,94 s. Nút thu gọn cột phải (`anPhai`, khóa `gpmb-ban-do-an-phai`). Còn lại ~1,1 s là đọc + dựng thửa ở luồng nền
   mỗi lần khởi động — hướng tiếp: lưu kết quả dựng vào IndexedDB theo khóa tệp + cấu hình (chưa làm).
