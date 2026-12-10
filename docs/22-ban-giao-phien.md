@@ -23,6 +23,10 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 - **1.4.1 (sau 1.4.0)**: N-12 cột phải trang Bản đồ thành mục gập (`MucBenPhai` trong `man/BanDo.tsx`: Tim tuyến, lý trình /
   Kiểm tra bản đồ / Phạm vi thu hồi / Ghi chú, điểm đo — mặc định mở Kiểm tra bản đồ, Phạm vi thu hồi, gập công cụ phụ; dải bước mở mục rồi cuộn tới); N-13 bảng lớp
   trong Cấu hình lớp chia nhóm theo vai trò (Ranh thửa, Ranh GPMB, Nhãn, Không dùng — theo cấu hình lúc mở hộp, hàng không nhảy nhóm khi tích).
+- **Sau 1.4.1 (chưa phát hành, 10/12/2026)**: mở trang Bản đồ nhanh hơn — `tinhDienTichThuHoi` cắt thửa chỉ với vùng chạm khung bao
+  (Cò Nòi 95 vùng: 3,9 s → 0,1 s, chạy trên luồng giao diện nên trước đây đơ màn hình), `timThamChieu` chỉ quét quanh ".dgn" (~1 s → 0,17 s);
+  đo trình duyệt: 4,35 s → 1,94 s. Nút thu gọn cột phải (`anPhai`, khóa `gpmb-ban-do-an-phai`). Còn lại ~1,1 s là đọc + dựng thửa ở luồng nền
+  mỗi lần khởi động — hướng tiếp: lưu kết quả dựng vào IndexedDB theo khóa tệp + cấu hình (chưa làm).
 - **BĐ-10 dựng lại từng phần — không cần làm thêm**: đổi cấu hình lớp dựng lại trên luồng chính dùng bộ nhớ khép ranh 1.3.13 (`nhoKhep`,
   `packages/gis/src/thua.ts`); đo tại chỗ 10/12/2026: Cò Nòi 1.276 thửa ~95 ms, Hát Lót 779 thửa ~50 ms khi đổi lớp nhãn hoặc ranh GPMB.
 - **BĐ-11 (lọc màu / kiểu nét) đã làm từ 1.3.7** (`locRanhThua`, `locRanhGpmb`) — đề xuất ngày 10/12 ghi nhầm là còn mở.

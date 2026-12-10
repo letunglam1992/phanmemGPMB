@@ -985,13 +985,30 @@ export function tinhDienTichThuHoi(
   ranh: Diem[][][],
   dungSai = 0.05,
 ): DienTichThuHoi[] {
+  // 1.4.2: mỗi thửa chỉ cắt với các vùng ranh có khung bao chạm khung bao thửa (gộp tại chỗ khi chạm từ hai vùng) —
+  // không gộp mọi vùng thành một khối phủ cả tuyến rồi cắt từng thửa với cả khối (tổng tuyến 95 vùng: 3,6 s → dưới 0,3 s).
+  // Kết quả như cũ: phần giao của thửa với hợp các vùng chỉ phụ thuộc các vùng chạm thửa.
   const vungRanh = ranh.map(thanhDaGiac);
-  const hopRanh = vungRanh.length === 1 ? vungRanh[0]! : UnaryUnionOp.union(gf.createGeometryCollection(vungRanh));
-  const envR = hopRanh.getEnvelopeInternal();
+  const envVung = vungRanh.map((v) => v.getEnvelopeInternal());
+  type HinhRanh = Polygon | ReturnType<typeof UnaryUnionOp.union>;
+  const hopTaiCho = new Map<string, HinhRanh>();
+  const hopCua = (ds: number[]): HinhRanh => {
+    if (ds.length === 1) return vungRanh[ds[0]!]!;
+    const k = ds.join(",");
+    let h = hopTaiCho.get(k);
+    if (!h) {
+      h = UnaryUnionOp.union(gf.createGeometryCollection(ds.map((i) => vungRanh[i]!)));
+      hopTaiCho.set(k, h);
+    }
+    return h;
+  };
   return thua.map((t) => {
     const p = thanhDaGiac(t.vong);
+    const envT = p.getEnvelopeInternal();
+    const cham: number[] = [];
+    envVung.forEach((e, i) => { if (e.intersects(envT)) cham.push(i); });
     let giao: Geometry | null = null;
-    if (p.getEnvelopeInternal().intersects(envR)) giao = OverlayOp.intersection(p, hopRanh);
+    if (cham.length) giao = OverlayOp.intersection(p, hopCua(cham));
     const dt = giao ? giao.getArea() : 0;
     const vongThuHoi: Diem[][][] = [];
     if (giao)

@@ -155,3 +155,18 @@ describe("1.3.5 — nhãn kép trên ba lớp riêng (loại đất · số th�
     expect(ds.every((t) => t.loaiDatBanDo === "CLN" && t.dienTichGhi === 100 && t.soTo === "TĐ 52-2025" && t.chuSuDung?.startsWith("Nguyễn Văn"))).toBe(true);
   });
 });
+
+describe("1.4.2 — diện tích thu hồi chỉ cắt với vùng chạm thửa", () => {
+  const vuong = (x0: number, y0: number, x1: number, y1: number) => [[{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }, { x: x0, y: y0 }]];
+  const thua = (ma: string, x0: number, y0: number, x1: number, y1: number) => ({ ma, vong: vuong(x0, y0, x1, y1), dienTichHinhHoc: (x1 - x0) * (y1 - y0) }) as unknown as Parameters<typeof tinhDienTichThuHoi>[0][number];
+  test("thửa chạm hai vùng chồng nhau: lấy phần giao với hợp hai vùng (không cộng trùng); thửa xa không giao", () => {
+    // thửa A 0–20 × 0–10; vùng 1: 0–12, vùng 2: 8–15 (chồng 8–12) → hợp 0–15 → 150 m²
+    const kq = tinhDienTichThuHoi([thua("A", 0, 0, 20, 10), thua("B", 1000, 0, 1010, 10), thua("C", 2000, 0, 2010, 10)], [vuong(0, -5, 12, 15), vuong(8, -5, 15, 15), vuong(1995, -5, 2020, 15)]);
+    expect(kq[0]!.dienTichThuHoi).toBeCloseTo(150, 6);
+    expect(kq[0]!.phamVi).toBe("MOT_PHAN");
+    expect(kq[1]!.phamVi).toBe("NGOAI");
+    expect(kq[1]!.dienTichThuHoi).toBe(0);
+    expect(kq[2]!.phamVi).toBe("TOAN_BO");
+    expect(kq[2]!.dienTichThuHoi).toBeCloseTo(100, 6);
+  });
+});

@@ -57,6 +57,19 @@ test("nạp bản đồ lớn: màn chờ theo bước, Hủy giữ nguyên dự
   await o.setInputFiles(tep);
   await expect(p.getByRole("button", { name: "Để sau" })).toBeVisible({ timeout: 120_000 });
   await expect(p.getByText("lon.dgn ·")).toBeVisible();
+
+  // 1.4.2: thu gọn cột phải — bản đồ rộng hết khung; dải bước mở lại cột phải đúng mục
+  await p.getByRole("button", { name: "Để sau" }).click();
+  const khung = p.locator(".ban-do-khung canvas").first();
+  const rong0 = (await khung.boundingBox())!.width;
+  await p.getByRole("button", { name: "Thu gọn bảng bên phải" }).click();
+  await expect(p.locator(".ben-phai")).toHaveCount(0);
+  await expect.poll(async () => (await khung.boundingBox())!.width).toBeGreaterThan(rong0 + 300);
+  await p.locator("[data-buoc-ban-do] button", { hasText: "Chọn phạm vi thu hồi" }).click();
+  await expect(p.getByLabel("Phạm vi thu hồi")).toBeVisible();
+  await p.getByRole("button", { name: "Thu gọn bảng bên phải" }).click();
+  await p.getByRole("button", { name: "Mở bảng bên phải" }).click();
+  await expect(p.locator(".ben-phai")).toBeVisible();
 });
 
 /** Tổng tuyến 2 tờ không ghi số tờ, mỗi tờ thửa 85, 73, 12; tờ đầu có diện tích trùng hồ sơ dự án mẫu (tờ 5). */

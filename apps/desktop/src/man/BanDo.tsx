@@ -38,6 +38,7 @@ import { tenDayDu } from "../van-ban/loai-dat";
 import { napSuaNq28 } from "../du-lieu";
 import type { SuaBangGia } from "../bang-gia-nq28";
 import { tuyenCoToaDo, tuyenGanNhat } from "./ban-do/tuyen-gia";
+import { docLuu, ghiLuu } from "./ban-do/khung-ve-chung";
 /** Nạp bản đồ đã lưu của dự án (dùng lại bộ nhớ đệm) — cho bản đồ nhỏ ở màn Dự án. */
 export async function napBanDoDuAn(kho: { docBanDo(id: string): Promise<Uint8Array | null> }, duAn: DuAn): Promise<DuLieuBanDo | null> {
   if (!duAn.banDo) return null;
@@ -172,6 +173,9 @@ export function BanDo({ duAnId }: { duAnId: string }) {
   // N-12 (docs/24): cột phải chia mục gập — mặc định mở Kiểm tra bản đồ, Phạm vi thu hồi; gập công cụ phụ; cán bộ mở/đóng thì giữ theo ý cán bộ
   const soLechPl21 = useMemo(() => (dl && duAn ? lechCanXacNhan(duAn, dl).length : 0), [dl, duAn]);
   const [moMuc, setMoMuc] = useState<Record<string, boolean>>({});
+  // 1.4.2: thu gọn cả cột phải để bản đồ rộng hết khung (nhớ theo máy, như thanh công cụ, bảng lớp bên trái)
+  const [anPhai, setAnPhai] = useState<boolean>(() => docLuu("gpmb-ban-do-an-phai", false));
+  useEffect(() => { ghiLuu("gpmb-ban-do-an-phai", anPhai); }, [anPhai]);
   const ranhNhap = useMemo(() => duAn?.banDo?.ranhNhap ?? [], [duAn?.banDo?.ranhNhap]);
   const ranhVe = useMemo(() => ranhNhap.map((r) => r.vong), [ranhNhap]);
   const thuHoi = useMemo(() => {
@@ -512,6 +516,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
         // N-02 (docs/24): dải 5 bước cho người mới — làm theo thứ tự, bấm để mở đúng chỗ
         const lech = soLechPl21;
         const cuon = (nhan: string, muc: string) => {
+          setAnPhai(false);
           setMoMuc((m) => ({ ...m, [muc]: true }));
           setTimeout(() => document.querySelector(`[aria-label="${nhan}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
         };
@@ -560,12 +565,19 @@ export function BanDo({ duAnId }: { duAnId: string }) {
         </div>
       )}
       {dl && (
-        <div className="ban-do-khung">
+        <div className={`ban-do-khung${anPhai ? " an-phai" : ""}`}>
           <KhungVe key={khoaNap} khungNhin={khungNhin} khungIn={khungIn} datKhungIn={(r) => { setKhungIn(r); if (r) setPhamViIn("VE"); }} xaDuAn={duAn.xa} dl={dl} vungChon={maVungChon} thuHoi={thuHoi} khoaThua={khoaThua} chon={chon} setChon={setChon} daLienKet={daLienKet} ttThua={ttThua} thuaDaGiaoCdt={thuaDaGiaoCdt} bamThua={cheDoChonThua && quyen("SUA_HO_SO") ? batTatThua : undefined} thuaChon={thuaChon} khoaLuu={duAnId} ranhThem={ranhVe} luuVung={quyen("SUA_HO_SO") ? luuRanhVe : undefined} batVeVung={veRanh} quet={(ds, them) => setQuet(new Set([...(them ? quet : []), ...ds.map(khoaThua)]))} thuaQuet={quet} phongToi={phongToi} lopPhu={lopPhu} batGhiChu={batGhiChu} tuyenGia={tuyenGia}
             themGhiChu={quyen("SUA_HO_SO") ? (loai, diem) => setGhiChuMoi({ loai, diem }) : undefined}
             luuDo={quyen("SUA_HO_SO") ? (loai, diem, giaTri) => void luuBanDoDa({ ketQuaDo: [...lopPhu.ketQuaDo, taoKetQuaDo(lopPhu.ketQuaDo, loai, diem, giaTri, nguoiDung)] }) : undefined} />
+          {anPhai ? (
+            <button type="button" className="nut nut-nho bd-mo-phai" aria-label="Mở bảng bên phải" aria-expanded={false} title="Mở bảng bên phải (tìm thửa, kiểm tra bản đồ, phạm vi thu hồi, danh sách thửa)" onClick={() => setAnPhai(false)}>
+              <span aria-hidden>◂</span><span className="bd-mo-phai-chu">Bảng thông tin</span>
+            </button>
+          ) : (
           <div className="ben-phai">
-            <div className="nhom-nut"><TimThua dl={dl} daLienKet={daLienKet} chon={(t) => { setChon(t); setPhongToi({ vong: t.vong, n: Date.now() }); }} /></div>
+            <div className="nhom-nut">
+              <button type="button" className="nut nut-nho" aria-label="Thu gọn bảng bên phải" aria-expanded title="Thu gọn bảng bên phải — bản đồ rộng hết khung" onClick={() => setAnPhai(true)}>▸</button>
+              <TimThua dl={dl} daLienKet={daLienKet} chon={(t) => { setChon(t); setPhongToi({ vong: t.vong, n: Date.now() }); }} /></div>
             {quet.size > 0 && <TheVungChon xoa={quyen("SUA_HO_SO") ? (ds) => void xoaThua(ds) : undefined} ganSoTo={quyen("SUA_HO_SO") ? (ds, v) => void ganSoTo(ds, v) : undefined} duAn={duAn} dl={dl} chon={quet} boChon={() => setQuet(new Set())} thuHoi={thuHoi} khoaThua={khoaThua} daLienKet={daLienKet} ttThua={ttThua} />}
             {(duAn.banDo?.thuaXoa?.length ?? 0) > 0 && <TheThuaXoa ds={duAn.banDo!.thuaXoa!} sua={quyen("SUA_HO_SO")} khoiPhuc={(id) => void khoiPhucThua(id === null ? () => false : (x) => x.ma + x.ngay !== id)} />}
             <MucBenPhai ma="ly-trinh" ten="Tim tuyến, lý trình" tomTat="tính lý trình từ tim tuyến, chọn thửa theo lý trình" mo={moMuc} datMo={setMoMuc} macDinh={false}>
@@ -689,6 +701,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
             </div>}
             {chon && <ChiTietThua quayLai={() => { setXemLai(chon.ma); setChon(null); }} xoa={quyen("SUA_HO_SO") ? () => void xoaThua([chon]) : undefined} t={chon} th={thuHoi.get(khoaThua(chon))} ho={daLienKet.get(chon.ma)} tt={ttThua.get(chon.ma)} moHo={(h) => di({ ten: "ho", duAnId, hoId: h.id, tab: "thua" })} goiYTuyen={(() => { const g = tuyenGanNhat(tuyenGia, chon.tamNhan); return g ? `${g.t.tuyen} — cách điểm ghi trong phụ biểu NQ 28/2026 khoảng ${Math.round(g.m)} m; giá đất ở ${g.t.vt.map((v, i) => `VT${i + 1} ${v ?? "—"}`).join(", ")} nghìn đ/m² (tham khảo — xác nhận vị trí, tuyến theo hồ sơ địa chính)` : undefined; })()} tomTat={daLienKet.get(chon.ma) ? <TomTatHo duAn={duAn} h={daLienKet.get(chon.ma)!} tt={ttThua.get(chon.ma)} moHo={() => di({ ten: "ho", duAnId, hoId: daLienKet.get(chon.ma)!.id })} /> : undefined} />}
           </div>
+          )}
         </div>
       )}
       {dl && dl.ban.canhBao.length > 0 && <div className="mo chu-nho mt-8">Ghi chú đọc tệp: {dl.ban.canhBao.join(" ")}</div>}

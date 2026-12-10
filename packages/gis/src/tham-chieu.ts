@@ -41,6 +41,22 @@ function vungDo(bytes: Uint8Array): Uint8Array[] {
   return out;
 }
 
+/**
+ * 1.4.2: chỉ chạy MAU trên các đoạn quanh chữ ".dgn" (241 ký tự trước, 4 ký tự sau, gộp đoạn chồng nhau) — kết quả như chạy
+ * trên cả chuỗi (mọi khớp kết thúc bằng ".dgn", dài ≤ 244), nhưng không quét từng vị trí của tệp lớn (tổng tuyến ~1 s → vài ms).
+ */
+function khopQuanhDgn(s: string): string[] {
+  const thap = s.toLowerCase();
+  const doan: [number, number][] = [];
+  for (let j = thap.indexOf(".dgn"); j >= 0; j = thap.indexOf(".dgn", j + 1)) {
+    const a = Math.max(0, j - 241), b = Math.min(s.length, j + 5);
+    const cuoi = doan[doan.length - 1];
+    if (cuoi && a <= cuoi[1]) cuoi[1] = b;
+    else doan.push([a, b]);
+  }
+  return doan.flatMap(([a, b]) => [...s.slice(a, b).matchAll(MAU)].map((m) => m[0]));
+}
+
 export function timThamChieu(bytes: Uint8Array, tenTep?: string): string[] {
   const ds = new Map<string, string>();
   const them = (s: string) => {
@@ -53,11 +69,11 @@ export function timThamChieu(bytes: Uint8Array, tenTep?: string): string[] {
   };
   for (const vung of vungDo(bytes)) {
     const latin = new TextDecoder("latin1").decode(vung);
-    for (const m of latin.matchAll(MAU)) them(m[0]);
+    for (const m of khopQuanhDgn(latin)) them(m);
     for (const lech of [0, 1]) {
       const n = Math.floor((vung.length - lech) / 2) * 2;
       const u16 = new TextDecoder("utf-16le").decode(vung.subarray(lech, lech + n));
-      for (const m of u16.matchAll(MAU)) them(m[0]);
+      for (const m of khopQuanhDgn(u16)) them(m);
     }
   }
   return [...ds.values()];

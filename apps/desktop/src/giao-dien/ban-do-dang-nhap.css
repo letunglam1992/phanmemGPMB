@@ -240,3 +240,7 @@
 .ben-phai .muc-ben-phai-than .the:last-child { min-height: 0; }
 /* N-13: hàng tiêu đề nhóm lớp trong hộp Cấu hình lớp */
 .bang tr.hang-nhom td { background: var(--be-mat-2); font-size: 12px; padding-top: 6px; padding-bottom: 6px; }
+/* 1.4.2: thu gọn cột phải bản đồ — chỉ còn dải nút hẹp, bản đồ rộng hết khung */
+.ban-do-khung.an-phai { grid-template-columns: minmax(0, 1fr) 36px; }
+.bd-mo-phai { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0; height: 100%; justify-content: flex-start; }
+.bd-mo-phai-chu { writing-mode: vertical-rl; font-size: 12px; }
