@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { HopTimTuyen } from "../thanh-phan/TimTuyen";
 import { TheLyTrinhBanDo } from "../thanh-phan/LyTrinh";
 import { hienSo } from "../so";
@@ -169,6 +169,9 @@ export function BanDo({ duAnId }: { duAnId: string }) {
     }
     return m;
   }, [dl]);
+  // N-12 (docs/24): cột phải chia mục gập — mặc định chỉ mở mục của bước đang làm; cán bộ mở/đóng thì giữ theo ý cán bộ
+  const soLechPl21 = useMemo(() => (dl && duAn ? lechCanXacNhan(duAn, dl).length : 0), [dl, duAn]);
+  const [moMuc, setMoMuc] = useState<Record<string, boolean>>({});
   const ranhNhap = useMemo(() => duAn?.banDo?.ranhNhap ?? [], [duAn?.banDo?.ranhNhap]);
   const ranhVe = useMemo(() => ranhNhap.map((r) => r.vong), [ranhNhap]);
   const thuHoi = useMemo(() => {
@@ -507,13 +510,16 @@ export function BanDo({ duAnId }: { duAnId: string }) {
       {loi && <div className="thong-bao thong-bao-do">{loi}</div>}
       {dl && (() => {
         // N-02 (docs/24): dải 5 bước cho người mới — làm theo thứ tự, bấm để mở đúng chỗ
-        const lech = lechCanXacNhan(duAn, dl).length;
-        const cuon = (nhan: string) => document.querySelector(`[aria-label="${nhan}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const lech = soLechPl21;
+        const cuon = (nhan: string, muc: string) => {
+          setMoMuc((m) => ({ ...m, [muc]: true }));
+          setTimeout(() => document.querySelector(`[aria-label="${nhan}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+        };
         const buoc: { ten: string; xong: boolean; goiY: string; bam?: () => void }[] = [
           { ten: "Nạp tờ bản đồ", xong: true, goiY: "Đã nạp. Nhiều tờ: nút “Tờ bản đồ…” → Thêm tờ bản đồ", bam: () => setHopPhu("GHEP") },
           { ten: "Chốt cấu hình lớp", xong: !dl.laGoiY, goiY: dl.laGoiY ? "Cấu hình lớp đang là gợi ý — mở, kiểm tra từng vai trò lớp rồi Lưu" : "Đã chốt", bam: () => setMoCauHinh(true) },
-          { ten: "Đối chiếu Phụ lục 21", xong: lech === 0, goiY: lech ? `Còn ${lech} lớp lệch Phụ lục 21 chưa xác nhận` : "Không còn lớp lệch chưa xác nhận", bam: () => cuon("Đối chiếu Phụ lục 21") },
-          { ten: "Chọn phạm vi thu hồi", xong: coPhamVi, goiY: coPhamVi ? "Đã có phạm vi thu hồi" : "Chọn vùng ranh GPMB hoặc chọn thửa ở thẻ Phạm vi thu hồi", bam: () => cuon("Phạm vi thu hồi") },
+          { ten: "Đối chiếu Phụ lục 21", xong: lech === 0, goiY: lech ? `Còn ${lech} lớp lệch Phụ lục 21 chưa xác nhận` : "Không còn lớp lệch chưa xác nhận", bam: () => cuon("Đối chiếu Phụ lục 21", "kiem-tra") },
+          { ten: "Chọn phạm vi thu hồi", xong: coPhamVi, goiY: coPhamVi ? "Đã có phạm vi thu hồi" : "Chọn vùng ranh GPMB hoặc chọn thửa ở thẻ Phạm vi thu hồi", bam: () => cuon("Phạm vi thu hồi", "pham-vi") },
           { ten: "Tạo hồ sơ", xong: daLienKet.size > 0, goiY: daLienKet.size ? `${daLienKet.size} thửa đã có hồ sơ` : "Tạo hồ sơ hộ từ các thửa thu hồi", bam: () => (coPhamVi ? setTaoHo(true) : setThieuPhamVi(true)) },
         ];
         const dau = buoc.findIndex((b) => !b.xong);
@@ -562,6 +568,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
             <div className="nhom-nut"><TimThua dl={dl} daLienKet={daLienKet} chon={(t) => { setChon(t); setPhongToi({ vong: t.vong, n: Date.now() }); }} /></div>
             {quet.size > 0 && <TheVungChon xoa={quyen("SUA_HO_SO") ? (ds) => void xoaThua(ds) : undefined} ganSoTo={quyen("SUA_HO_SO") ? (ds, v) => void ganSoTo(ds, v) : undefined} duAn={duAn} dl={dl} chon={quet} boChon={() => setQuet(new Set())} thuHoi={thuHoi} khoaThua={khoaThua} daLienKet={daLienKet} ttThua={ttThua} />}
             {(duAn.banDo?.thuaXoa?.length ?? 0) > 0 && <TheThuaXoa ds={duAn.banDo!.thuaXoa!} sua={quyen("SUA_HO_SO")} khoiPhuc={(id) => void khoiPhucThua(id === null ? () => false : (x) => x.ma + x.ngay !== id)} />}
+            <MucBenPhai ma="ly-trinh" ten="Tim tuyến, lý trình" tomTat="tính lý trình từ tim tuyến, chọn thửa theo lý trình" mo={moMuc} datMo={setMoMuc} macDinh={false}>
             {quyen("SUA_HO_SO") && (
               <div className="the co-dinh" aria-label="Tim tuyến">
                 <div className="the-dau"><h3>Tim tuyến → lý trình</h3><div className="phai"><button className="nut nut-nho" onClick={() => setMoTimTuyen(true)}>Tính lý trình từ tim tuyến…</button></div></div>
@@ -577,11 +584,15 @@ export function BanDo({ duAnId }: { duAnId: string }) {
               if (ds.length) setPhongToi({ vong: ds.flatMap((t) => t.vong), n: Date.now() });
               return ds.length;
             }} />
+            </MucBenPhai>
+            <MucBenPhai ma="kiem-tra" ten="Kiểm tra bản đồ" tomTat={dl.laGoiY ? "cấu hình lớp chưa chốt" : soLechPl21 ? `${soLechPl21} lớp lệch Phụ lục 21 chưa xác nhận` : "đã chốt cấu hình lớp, không còn lớp lệch"} mo={moMuc} datMo={setMoMuc} macDinh={dl.laGoiY || soLechPl21 > 0}>
             <KiemTraBanDo dl={dl} coPhamVi={coPhamVi} soVung={dl.kq.vungGpmb.length} moCauHinh={() => setMoCauHinh(true)} ttThua={ttThua} tongThuHoi={coPhamVi ? [...thuHoi.values()].reduce((a, x) => a + x.dienTichThuHoi, 0) : null} />
             <TheDoiChieuPl21 duAn={duAn} dl={dl} xacNhan={quyen("SUA_HO_SO") ? (lech) => void luuBanDoDa({ xacNhanPl21: { lech, ngay: new Date().toISOString(), nguoi: nguoiDung } }) : undefined} />
             <TheChiaTo dl={dl} chon={(ds) => { setQuet(new Set(ds.map(khoaThua))); setPhongToi({ vong: ds.map((t) => t.vong[0]!), n: Date.now(), vua: true }); }} gan={quyen("SUA_HO_SO") ? (n) => void ganSoToNhieu(n) : undefined} hoSo={thuaHoSo} />
             <TheMauCauHinh />
             <RaLoiNhanDien dl={dl} thuHoi={coPhamVi ? thuHoi : null} khoaThua={khoaThua} xemThua={(t) => { setChon(t); setPhongToi({ vong: t.vong, n: Date.now() }); }} xemDiem={(d) => setPhongToi({ vong: [[{ x: d.x - 8, y: d.y - 8 }, { x: d.x + 8, y: d.y - 8 }, { x: d.x + 8, y: d.y + 8 }, { x: d.x - 8, y: d.y + 8 }]], n: Date.now(), vua: true })} moNhanDien={duAn.banDo ? () => setHoiNhanDien(duAn.banDo!.tenTep) : undefined} />
+            </MucBenPhai>
+            <MucBenPhai ma="pham-vi" ten="Phạm vi thu hồi" tomTat={coPhamVi ? `${maVungChon.length} vùng · ${thuaChon.size} thửa chọn tay · ${ranhNhap.length} ranh nhập` : "chưa chọn"} mo={moMuc} datMo={setMoMuc} macDinh={!(dl.laGoiY || soLechPl21 > 0) || coPhamVi}>
             <div className="the co-dinh" aria-label="Phạm vi thu hồi">
               <div className="the-dau"><h3>Phạm vi thu hồi</h3><span className="mo chu-nho">{vungDs.length} vùng · {ranhNhap.length} ranh nhập · {thuaChon.size} thửa chọn{lopNgoai !== undefined ? ` (${thuaTheoLop.length} thửa không thuộc lớp ${lopNgoai})` : " tay"}</span></div>
               <div className="the-than" style={{ display: "grid", gap: 6 }}>
@@ -631,9 +642,12 @@ export function BanDo({ duAnId }: { duAnId: string }) {
                 })()}
               </div>
             </div>
+            </MucBenPhai>
+            <MucBenPhai ma="ghi-chu" ten="Ghi chú, điểm đo, kết quả đo" tomTat={`${lopPhu.ketQuaDo.length} kết quả đo`} mo={moMuc} datMo={setMoMuc} macDinh={false}>
             <TheGhiChu duAn={duAn} hos={hos} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} batCongCu={() => setBatGhiChu((x) => x + 1)} />
             <TheDiemDo duAn={duAn} dl={dl} daLienKet={daLienKet} hos={hos} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} />
             <TheKetQuaDo duAn={duAn} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} />
+            </MucBenPhai>
             {soSanh && (
               <div className="the co-dinh" aria-label="Kết quả so sánh bản đồ">
                 <div className="the-dau"><h3>So sánh với {soSanh.tep}</h3><div className="phai"><button className="nut nut-chu nut-nho" onClick={() => setSoSanh(null)}>Tắt</button></div></div>
@@ -717,5 +731,16 @@ export function BanDo({ duAnId }: { duAnId: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** N-12 (docs/24): một mục gập của cột phải trang Bản đồ — trạng thái mở do cán bộ chọn được giữ, chưa chọn thì theo bước đang làm. */
+function MucBenPhai({ ma, ten, tomTat, macDinh, mo, datMo, children }: { ma: string; ten: string; tomTat?: string; macDinh: boolean; mo: Record<string, boolean>; datMo: (f: (m: Record<string, boolean>) => Record<string, boolean>) => void; children: ReactNode }) {
+  const dangMo = mo[ma] ?? macDinh;
+  return (
+    <details className="muc-gon muc-ben-phai" data-muc-ban-do={ma} open={dangMo} onToggle={(e) => { const o = e.currentTarget.open; if (o !== dangMo) datMo((m) => ({ ...m, [ma]: o })); }}>
+      <summary><span className="muc-gon-ten">{ten}</span>{tomTat && <span className="muc-gon-tom-tat chu-nho">{tomTat}</span>}</summary>
+      <div className="muc-ben-phai-than">{children}</div>
+    </details>
   );
 }

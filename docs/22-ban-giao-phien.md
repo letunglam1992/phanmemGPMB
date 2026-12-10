@@ -1,4 +1,4 @@
-# Bàn giao phiên làm việc (cập nhật 07/12/2026) — để mở phiên mới
+# Bàn giao phiên làm việc (cập nhật 10/12/2026) — để mở phiên mới
 
 Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi làm tiếp trên nhánh claude/token-saving-rules-summary-g9xh6e."*
 
@@ -6,11 +6,28 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 
 - **Nhánh làm việc**: `claude/token-saving-rules-summary-g9xh6e` = `claude/great-rubin-4x4alw` (1.3.6) + các commit 1.3.7 của phiên
   28/11/2026. Nhánh mặc định trên GitHub đã là nhánh làm việc (K-7 xong).
-- **Phiên bản trong kho**: 1.3.15 (phát hành 08/12/2026: Thông tin dự án chia 9 mục thu gọn; hộp tạo hồ sơ báo lớp lệch PL 21). 1.3.14 phát hành 08/12/2026. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
+- **Phiên bản trong kho**: 1.4.0 (phát hành 10/12/2026, nhãn v1.4.0 — rà soát người mới N-01…N-13, mục 1i). 1.3.15 phát hành 08/12/2026 (Thông tin dự án chia 9 mục thu gọn; hộp tạo hồ sơ báo lớp lệch PL 21). 1.3.14 phát hành 08/12/2026. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
   nội dung 1.3.6 nằm trong 1.3.7. **Đã phát hành 1.3.9 (06/12/2026)**; 1.3.8 (29/11/2026, QD-53: bỏ dùng thử, khóa hoàn toàn khi chưa kích hoạt); 1.3.7 (28/11/2026); 1.3.5 (08/11/2026). Phiên bản trong kho: 1.3.9.
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
+
+## 1i. Phiên 08–10/12/2026 — 1.3.15, 1.4.0 (phát hành 10/12/2026, nhãn v1.4.0) và phần tiếp sau 1.4.0
+
+- **1.3.15**: Thông tin dự án chia 9 mục gập (`KhongGianDuAn.tsx`, lớp `.muc-gon`); hộp Tạo hồ sơ báo lớp lệch PL 21 chưa xác nhận.
+- **1.4.0 — rà soát cho người mới** (`docs/24-ra-soat-nguoi-moi.md`, bảng trạng thái §6): N-01 cảnh báo thửa thiếu số tờ/số thửa/chủ +
+  "chỉ tạo hồ sơ thửa đủ" (`ban-do/TaoHo.tsx`); mỗi vùng GPMB ghi tờ, thửa, chủ + nút Xem; N-02 dải 5 bước trên trang Bản đồ; N-03 bỏ mã nội bộ
+  QD-xx/VM-xx khỏi Excel/Word/màn hình (`src/ma-noi-bo.ts`); N-05/N-06 gợi ý mẫu QĐ phê duyệt phương án, nhãn nhóm nút xuất;
+  N-07 bỏ "dự án Dự án" (`boLapDuAn` trong `van-ban/dien-mau.ts`) và căn cứ tự dẫn chiếu ở mẫu 01/T3.
+- **Phát hiện khi rà**: lớp 14 trên hai tổng tuyến thật (Hát Lót 121 vùng, Cò Nòi 95 vùng) là ranh GPMB của tư vấn, không phải nhận sai (docs/24 §5).
+- **Sau 1.4.0 (chưa phát hành)**: N-12 cột phải trang Bản đồ thành mục gập (`MucBenPhai` trong `man/BanDo.tsx`: Tim tuyến, lý trình /
+  Kiểm tra bản đồ / Phạm vi thu hồi / Ghi chú, điểm đo — mặc định chỉ mở mục của bước đang làm; dải bước mở mục rồi cuộn tới); N-13 bảng lớp
+  trong Cấu hình lớp chia nhóm theo vai trò (Ranh thửa, Ranh GPMB, Nhãn, Không dùng — theo cấu hình lúc mở hộp, hàng không nhảy nhóm khi tích).
+- **BĐ-10 dựng lại từng phần — không cần làm thêm**: đổi cấu hình lớp dựng lại trên luồng chính dùng bộ nhớ khép ranh 1.3.13 (`nhoKhep`,
+  `packages/gis/src/thua.ts`); đo tại chỗ 10/12/2026: Cò Nòi 1.276 thửa ~95 ms, Hát Lót 779 thửa ~50 ms khi đổi lớp nhãn hoặc ranh GPMB.
+- **BĐ-11 (lọc màu / kiểu nét) đã làm từ 1.3.7** (`locRanhThua`, `locRanhGpmb`) — đề xuất ngày 10/12 ghi nhầm là còn mở.
+- **Kiểm thử 1.4.0**: `npm test` (desktop 823), e2e 130 kịch bản (cần `PW_CHROMIUM=/opt/pw-browsers/chromium`; tắt `vite preview` cũ ở cổng 4173
+  trước khi chạy vì `reuseExistingServer` sẽ dùng bản dựng cũ).
 
 ## 1h. Phiên 07/12/2026 (tiếp) — 1.3.14 (phát hành 08/12/2026, nhãn v1.3.14)
 
@@ -112,7 +129,7 @@ Kết quả kiểm thử cuối phiên: xem mục 1 (đã cập nhật số li�
 | Chọn nơi lưu tệp tải xuống (hỏi mỗi lần / lưu thẳng vào thư mục) | — | `tai-xuong.ts`, `NoiLuu.tsx`, Rust `chon_thu_muc_luu` |
 | Mẫu Excel phương án riêng theo xã: nhập tệp sẵn có, tự nhận diện bố cục | QD-48 | `mau-excel-nhan-dien.ts`, `thanh-phan/MauExcel.tsx` |
 
-## 3. Việc còn mở (cập nhật 06/12/2026)
+## 3. Việc còn mở (cập nhật 10/12/2026)
 
 1. **K-7 — xong**: 3 commit của nhánh cũ `claude/gallant-shannon-g30812` đã gộp (commit `5b8ebd4`, 06/12/2026); nhánh mặc
    định trên GitHub đã là `claude/token-saving-rules-summary-g9xh6e` (kiểm 07/12/2026). Giữ nhánh cũ làm lịch sử.
@@ -121,12 +138,14 @@ Kết quả kiểm thử cuối phiên: xem mục 1 (đã cập nhật số li�
 3. **Cần người dùng cung cấp**: tệp Excel phương án thật của xã (K-5; bảng thứ hai trên cùng trang mới chỉ báo, chưa điền);
    tệp bản đồ để thử mở GeoJSON/DXF xuất ra bằng QGIS/MicroStation (chỉ đọc ở thư mục tạm); bảng quy đổi mã loại đất cũ (BĐ-5);
    2–3 tệp bản đồ thật đang nhận sai.
-4. **Bản đồ còn**: TĐ48 thật còn 6 vùng chứa 2 nút + 18 mảnh (docs/08 §10). (Tim tuyến: bề rộng theo đoạn lý trình
+4. **Bản đồ còn**: TĐ48 thật còn 6 vùng chứa 2 nút + 18 mảnh (docs/08 §10) — cần tệp TĐ48 thật (phiên 10/12 không có). (Tim tuyến: bề rộng theo đoạn lý trình
    đã làm ở 1.3.12 — `ranhTuTimTuyenTheoDoan`.)
 5. **Đề xuất cho 1.4.0** (06/12/2026, chờ tác giả chọn): chuẩn bị Luật Đất đai sửa đổi 47/2026/QH16 (hiệu lực 01/7/2027 —
    nguyên văn, bảng so sánh, chọn bộ quy định theo ngày, khoản 4 Điều 110 chuyển tiếp, giá đất cũ đến 31/12/2027); theo dõi
    người sử dụng đất đã chết (XXI.1, 9, 10 Sổ tay); ràng buộc kê biên/thế chấp/tranh chấp/chưa sang tên chặn chi trả
    (XXI.6, 7, 11); phiếu kiểm đếm in sẵn theo tiêu chí bảng đơn giá; danh mục giấy tờ còn thiếu theo hộ.
+6. **Sau 1.4.0** (10/12/2026): lịch nghỉ 2027 (chờ thông báo chính thức); Luật Đất đai sửa đổi 47/2026/QH16 (mục 5); rà soát người mới
+   đợt 2 (chi trả, khiếu nại, báo cáo tổng hợp, gửi tỉnh, chạy thử bản .exe trên Windows); N-12 phần "bảng lớp bản đồ thu nhỏ" (docs/24 §6).
 
 ## 4. Quy ước cần nhớ (bổ sung cho CLAUDE.md)
 

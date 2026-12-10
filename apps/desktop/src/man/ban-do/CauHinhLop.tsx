@@ -137,6 +137,14 @@ export function HopCauHinhLop(p: { dl: DuLieuBanDo; sua: boolean; soTo: string; 
     const ds = dsLop(f[k]).filter((x) => x !== lop);
     setF({ ...f, [k]: (bat ? [...ds, lop].sort((a, b) => a - b) : ds).join(", ") });
   };
+  // N-13 (docs/24): nhóm lớp theo vai trò ở cấu hình lúc mở hộp (giữ nguyên chỗ khi cán bộ tích, hàng không nhảy nhóm)
+  const nhomLop = useMemo(() => {
+    const vai = (lop: number) =>
+      c0.ranhThua.includes(lop) ? 0 : c0.ranhGpmb.includes(lop) ? 1
+        : [c0.nhanThua, c0.soThua, c0.soTo, c0.chuSuDung, c0.loaiDat ?? [], c0.dienTich ?? [], c0.nhanHienTrang ?? [], c0.nutThuocTinh?.lop ?? []].some((d) => d.includes(lop)) ? 2 : 3;
+    const TEN = ["Ranh thửa", "Ranh GPMB / thửa thu hồi", "Nhãn (số thửa, số tờ, loại đất, diện tích, chủ sử dụng, nút thuộc tính)", "Không dùng (bỏ qua khi dựng thửa)"];
+    return TEN.map((ten, i) => ({ ten, ds: tk.filter((x) => vai(x.lop) === i) })).filter((n) => n.ds.length);
+  }, [tk, c0]);
   const truong = (k: KhoaDoiTuong, nhan: string, goiY: string) => (
     <O nhan={nhan} goiY={goiY}><input value={f[k]} onChange={(e) => dat(k, e.target.value)} disabled={!p.sua} /></O>
   );
@@ -201,8 +209,10 @@ export function HopCauHinhLop(p: { dl: DuLieuBanDo; sua: boolean; soTo: string; 
         <div className="bang-cuon" style={{ maxHeight: 360 }}>
           <table className="bang">
             <thead><tr><th className="so">Lớp</th><th>{p.dl.ban.tenLop ? "Tên lớp (trong tệp) / PL 21 TT 26/2024" : "Theo PL 21 TT 26/2024"}</th><th className="so">Đường</th><th className="so">Vùng</th><th className="so">Chữ</th><th className="so">Nút</th><th>Chữ mẫu</th>{DOI_TUONG.map((d) => <th key={d.k} className="giua chu-nho" title={d.ten} style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", padding: "4px 2px" }}>{d.ngan}</th>)}</tr></thead>
-            <tbody>
-              {tk.map((x) => (
+            {nhomLop.map((n) => (
+            <tbody key={n.ten} data-nhom-lop={n.ten}>
+              <tr className="hang-nhom"><td colSpan={7 + DOI_TUONG.length}><b>{n.ten}</b> <span className="mo">· {n.ds.length} lớp</span></td></tr>
+              {n.ds.map((x) => (
                 <tr key={x.lop}>
                   <td className="so"><b>{x.lop}</b></td>
                   <td className="chu-nho mo">{p.dl.ban.tenLop?.[x.lop] ? <b>{p.dl.ban.tenLop[x.lop]}</b> : tenLopPl21(x.lop) ?? "(lớp trống — địa phương dùng)"}</td>
@@ -219,6 +229,7 @@ export function HopCauHinhLop(p: { dl: DuLieuBanDo; sua: boolean; soTo: string; 
                 </tr>
               ))}
             </tbody>
+            ))}
           </table>
         </div>
       </div>

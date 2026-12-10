@@ -231,3 +231,12 @@
 .buoc-ban-do li.xong .so { background: var(--chinh-nhat); }
 .buoc-ban-do li.hien-tai button { color: var(--chu); border-color: var(--vang-to); background: var(--vang-nen); font-weight: 600; }
 .buoc-ban-do button:focus-visible { outline: 2px solid var(--chinh); outline-offset: 2px; }
+/* N-12 (docs/24): cột phải bản đồ chia mục gập */
+.ben-phai .muc-ben-phai { flex: none; }
+.muc-ben-phai > summary { padding: 8px 12px; }
+.muc-ben-phai .muc-gon-ten { font-size: 14px; }
+.muc-ben-phai-than { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+.muc-ben-phai-than > .the { box-shadow: none; }
+.ben-phai .muc-ben-phai-than .the:last-child { min-height: 0; }
+/* N-13: hàng tiêu đề nhóm lớp trong hộp Cấu hình lớp */
+.bang tr.hang-nhom td { background: var(--be-mat-2); font-size: 12px; padding-top: 6px; padding-bottom: 6px; }

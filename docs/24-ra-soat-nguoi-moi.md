@@ -90,8 +90,8 @@ Không loại lớp 14 khỏi gợi ý (sẽ làm hỏng hai tệp thật này);
 | N-09 | Đã làm | Hộp "Dự án mới": chỉ hiện thông tin chung; định mức, cách tính gập lại, điền sau |
 | N-10 | Làm một phần | Màn 1381–1440 px hiện tên bước (chữ nhỏ, 2 dòng); laptop ≤ 1380 px hoặc cao ≤ 800 px vẫn chỉ số (giữ thanh bước ≤ 56 px theo P1-7), tên xem khi rê chuột |
 | N-11 | Không cần | Đã có sẵn: sau khi lưu phần mềm báo đường dẫn (sự kiện `gpmb-da-tai`); lúc rà soát không thấy do kịch bản thử tắt hộp lưu |
-| N-12 | Làm một phần | Nhãn hiện "In PDF — khổ:", "phạm vi:"; nút GeoJSON/DXF vẫn chỉ hiện khi có phạm vi; cột phải chưa đổi thành mục gập |
-| N-13 | Làm một phần | Bảng lớp đã có cột "Theo PL 21 TT 26/2024"; đoạn hướng dẫn dài thu vào "Hướng dẫn chi tiết…"; chưa nhóm lớp theo vai trò |
+| N-12 | Làm một phần | Nhãn hiện "In PDF — khổ:", "phạm vi:"; sau 1.4.0: cột phải thành 4 mục gập, mặc định mở mục của bước đang làm. Còn: nút GeoJSON/DXF chỉ hiện khi có phạm vi; bảng lớp bản đồ chưa thu nhỏ |
+| N-13 | Đã làm | Bảng lớp có cột "Theo PL 21 TT 26/2024"; hướng dẫn dài thu vào "Hướng dẫn chi tiết…"; sau 1.4.0: lớp chia nhóm Ranh thửa / Ranh GPMB / Nhãn / Không dùng |
 
 ## 7. Thứ tự đề nghị làm (ban đầu)
 
