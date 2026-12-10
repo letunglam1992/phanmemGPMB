@@ -140,6 +140,7 @@ test("1.0.5: lý trình trên bản đồ — dải Km, bấm đoạn còn vư�
   await expect(p.getByRole("button", { name: "Lưu hồ sơ" })).toBeDisabled();
   await p.keyboard.press("Alt+3");
   await p.locator("[role=tablist] button", { hasText: "Bản đồ" }).click();
+  await p.locator('[data-muc-ban-do="ly-trinh"]').evaluate((e) => { (e as HTMLDetailsElement).open = true; }); // N-12: mục gập mặc định
   const the = p.getByLabel("Lý trình trên bản đồ");
   await expect(the.locator("[data-dai-km]")).toBeVisible();
   await the.getByRole("button", { name: "Km0+100 – Km0+300" }).click();
@@ -173,6 +174,7 @@ test("1.0.5: tim tuyến → lý trình gợi ý cho thửa hồ sơ, ghi vào h
   await expect(p.getByRole("button", { name: "Lưu hồ sơ" })).toBeDisabled();
   await p.keyboard.press("Alt+3");
   await p.locator("[role=tablist] button", { hasText: "Bản đồ" }).click();
+  await p.locator('[data-muc-ban-do="ly-trinh"]').evaluate((e) => { (e as HTMLDetailsElement).open = true; }); // N-12: mục gập mặc định
   await p.getByRole("button", { name: "Tính lý trình từ tim tuyến…" }).click();
   const hop = p.locator("[role=dialog]", { hasText: "Tính lý trình từ tim tuyến" });
   await hop.getByLabel("Lớp tim tuyến").selectOption("20");

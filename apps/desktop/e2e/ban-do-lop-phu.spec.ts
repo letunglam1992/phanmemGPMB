@@ -75,6 +75,7 @@ test("ghi chú hiện trường, điểm đo, bắt điểm và lưu kết quả
   };
 
   // Ghi chú hiện trường: nút + Ghi chú → bấm vị trí → nhóm, nội dung → danh sách; đánh dấu đã xử lý
+  await p.locator('[data-muc-ban-do="ghi-chu"]').evaluate((e) => { (e as HTMLDetailsElement).open = true; }); // N-12: mục gập mặc định
   const gc = p.getByLabel("Danh sách ghi chú hiện trường");
   await gc.getByRole("button", { name: "+ Ghi chú" }).click();
   const hop = p.locator(".hop-thoai");
@@ -219,6 +220,7 @@ test("1.0.7 — điểm đo gắn tài sản kiểm đếm: đúng thửa → v�
   const hop = p.getByRole("button", { name: "Để sau" });
   if (await hop.isVisible().catch(() => false)) await hop.click();
   await p.getByLabel("Tệp điểm đo").setInputFiles({ name: "diem.csv", mimeType: "text/csv", buffer: Buffer.from("Tên điểm;X;Y;Mô tả\nP1;1350010;500030;Góc nhà\n") });
+  await p.locator('[data-muc-ban-do="ghi-chu"]').evaluate((e) => { (e as HTMLDetailsElement).open = true; }); // N-12: mục gập mặc định
   const dd = p.getByLabel("Điểm đo hiện trạng");
   await expect(dd).toContainText(`Góc nhà · thửa 7-2 · ${ten}`);
   const chon = dd.getByLabel("Tài sản của điểm P1");
