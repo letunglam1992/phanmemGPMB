@@ -4,6 +4,12 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.4.1
+
+- Bản đồ: cột bên phải chia mục thu gọn — "Kiểm tra bản đồ", "Phạm vi thu hồi" mở sẵn; "Tim tuyến, lý trình" và "Ghi chú,
+  điểm đo, kết quả đo" thu gọn, bấm để mở. Bấm bước trên dải 5 bước tự mở đúng mục.
+- Cấu hình lớp: bảng lớp chia nhóm Ranh thửa, Ranh GPMB, Nhãn, Không dùng.
+
 ## 1.4.0
 
 - Dễ dùng hơn cho người mới (rà soát docs/24, N-01…N-13).
