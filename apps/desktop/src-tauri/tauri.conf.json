@@ -31,7 +31,7 @@
     "targets": [
       "nsis"
     ],
-    "publisher": "Lê Tùng Lâm – Sở Nông nghiệp và Môi trường tỉnh Sơn La",
+    "publisher": "GPMB Sơn La",
     "shortDescription": "Hỗ trợ bồi thường, hỗ trợ, tái định cư",
     "icon": [
       "icons/32x32.png",
@@ -51,8 +51,7 @@
         ],
         "displayLanguageSelector": false
       }
-    },
-    "copyright": "© 2026 Lê Tùng Lâm. All rights reserved."
+    }
   },
   "plugins": {
     "updater": {

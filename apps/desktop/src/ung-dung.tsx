@@ -21,7 +21,6 @@ import { KHOA_DON_VI, type DonVi } from "./don-vi";
 import { KHOA_NGUONG_LECH, loiNguong, type NguongLechDt } from "./doi-chieu-dt";
 import { homNayIso } from "./trang-thai";
 import { KHOA_GOI, coBoChinhSach, dangKyGoi, type GoiDaNap } from "./goi-chinh-sach";
-import { boQuaKhoaKiemThu } from "./giay-phep-kiem-thu";
 import { KHOA_GIAY_PHEP, KHOA_MA_CAI_DAT, SO_DU_AN_DUNG_THU, baoGioiHan, demDuAnTinh, kiemThemDuAn, laDuAnMau, moTaGiayPhep, taoMaCaiDat, trangThaiGiayPhep, type TrangThaiGiayPhep } from "./giay-phep";
 import { KHOA_LICH } from "./sao-luu";
 import { coQuyen, dungMatKhau, taoTaiKhoan, tenHienThi, type NguoiDung, type Quyen, type VaiTro } from "./tai-khoan";
@@ -159,9 +158,9 @@ export function NhaCungCap({ children, kho: khoVao, chiXem, phienDau }: { childr
       if (await kho.luuCaiDat(KHOA_MA_CAI_DAT, moi).then(() => true, () => false)) mc = moi;
     }
     setMaCaiDat(mc);
-    const ttGp = await trangThaiGiayPhep(await kho.docCaiDat<string>(KHOA_GIAY_PHEP), mc, homNayIso());
     // Bản kiểm thử giao diện (Playwright, trình duyệt): bỏ qua màn khóa trừ kịch bản kiểm màn khóa — không áp dụng cho bản cài
-    setGiayPhep(ttGp.loai !== "HOP_LE" && boQuaKhoaKiemThu() ? { loai: "HOP_LE", gioiHan: Infinity, gp: { v: 1, donVi: "Bản kiểm thử giao diện", maCaiDat: mc ?? "", soDuAn: null, hetHan: null, cap: homNayIso() } } : ttGp);
+    // Bản sạch (nhánh claude/ban-sach): không khóa, không giới hạn số dự án
+    setGiayPhep({ loai: "HOP_LE", gioiHan: Infinity, gp: { v: 1, donVi: "", maCaiDat: mc ?? "", soDuAn: null, hetHan: null, cap: homNayIso() } });
     const goi = (await kho.docCaiDat<GoiDaNap[]>(KHOA_GOI)) ?? [];
     dangKyGoi(goi); // trước khi nạp dự án: tính toán dùng đúng bộ chính sách của dự án
     setGoiDaNap(goi);

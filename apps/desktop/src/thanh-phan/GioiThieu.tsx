@@ -1,10 +1,8 @@
 import { HopThoai } from "./chung";
-import { BAN_QUYEN, MA_BUILD, NGAY_BUILD, PHIEN_BAN } from "../phien-ban";
-import { TheCapNhat } from "./CapNhat";
+import { MA_BUILD, NGAY_BUILD, PHIEN_BAN } from "../phien-ban";
 import type { KetQuaKiemTra } from "../cap-nhat";
 import { taiXuong } from "../tai-xuong";
 import { taoBieuMauThu } from "../bieu-mau-thu";
-import { TheGiayPhep } from "./GiayPhep";
 import { tachThayDoi } from "../nhung-thay-doi";
 import { DsThayDoi } from "./NhungThayDoi";
 import { useEffect, useState } from "react";
@@ -58,10 +56,10 @@ function ThayDoiGanDay() {
   return md === null ? <div className="mo chu-nho">Đang nạp…</div> : <DsThayDoi muc={(tachThayDoi(md) ?? []).slice(0, 5)} />;
 }
 
-export function HopGioiThieu({ dong, kqCapNhat }: { dong: () => void; kqCapNhat?: KetQuaKiemTra | null }) {
+export function HopGioiThieu({ dong }: { dong: () => void; kqCapNhat?: KetQuaKiemTra | null }) {
   return (
-    <HopThoai tieuDe="Giới thiệu, bản quyền" rong={620} dong={dong} chan={<>
-      <button className="nut" title="Danh sách việc cần thử trên máy thật (theo từng phiên bản) kèm cột Đạt / Không đạt / Ghi chú — điền rồi gửi lại tác giả" onClick={async () => void taiXuong(await taoBieuMauThu(), `Bieu-ghi-ket-qua-thu_${PHIEN_BAN}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}>Biểu ghi kết quả thử (Excel)</button>
+    <HopThoai tieuDe="Giới thiệu" rong={620} dong={dong} chan={<>
+      <button className="nut" title="Danh sách việc cần thử trên máy thật (theo từng phiên bản) kèm cột Đạt / Không đạt / Ghi chú — điền rồi gửi lại người phụ trách phần mềm" onClick={async () => void taiXuong(await taoBieuMauThu(), `Bieu-ghi-ket-qua-thu_${PHIEN_BAN}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}>Biểu ghi kết quả thử (Excel)</button>
       <button className="nut nut-chinh" onClick={dong}>Đóng</button>
     </>}>
       <div className="gt-dau">
@@ -76,24 +74,15 @@ export function HopGioiThieu({ dong, kqCapNhat }: { dong: () => void; kqCapNhat?
       <table className="bang gt-bang">
         <tbody>
           <tr><th>Phiên bản</th><td><b>{PHIEN_BAN}</b>{NGAY_BUILD && <> · bản dựng ngày {NGAY_BUILD.split("-").reverse().join("/")}</>}{MA_BUILD && <span className="mo"> · mã {MA_BUILD}</span>}</td></tr>
-          <tr><th>Tác giả, bản quyền</th><td><b>{BAN_QUYEN.tacGia}</b> – {BAN_QUYEN.donVi}</td></tr>
-          <tr><th>Liên hệ</th><td>Điện thoại: <b>{BAN_QUYEN.dienThoai}</b></td></tr>
           <tr><th>Bộ chính sách</th><td>Sơn La, hiệu lực 31/3/2026 (QĐ 106/2025, QĐ 14/2026, QĐ 32/2025, NQ 152/2025); từ 06/10/2026 theo QĐ 64/2026/QĐ-UBND sửa đổi QĐ 106/2025, QĐ 14/2026</td></tr>
         </tbody>
       </table>
-      <TheGiayPhep />
-      <TheCapNhat kqDau={kqCapNhat} />
       <TheNhatKyLoi />
       <details className="mt-8">
         <summary className="chu-nho">Những thay đổi của các phiên bản gần đây</summary>
         <ThayDoiGanDay />
       </details>
       <p className="chu-nho mb-0">
-        <b>© {BAN_QUYEN.nam} {BAN_QUYEN.tacGia}. All rights reserved.</b>
-        <br />
-        Phần mềm được bảo hộ quyền tác giả. Nghiêm cấm sao chép, sửa đổi, phân phối, dịch ngược hoặc khai thác thương mại khi chưa được chủ sở hữu cho phép.
-      </p>
-      <p className="chu-nho mo mb-0">
         Phần mềm hỗ trợ tính toán, theo dõi và soạn thảo; số liệu, văn bản do phần mềm lập là dự thảo — cán bộ có thẩm quyền kiểm tra, phê duyệt theo quy định.
         Dữ liệu hồ sơ lưu trên máy (hoặc máy chủ mạng nội bộ của đơn vị), không gửi ra ngoài.
       </p>

@@ -247,10 +247,7 @@ pub(super) fn ghi_ban_ghi(c: &Connection, st: &MayChu, u: &NguoiGoi, loai: &str,
     if !ghi_de && (loai == "ho" || loai == "duAn") {
         kiem_tra_xoa_mem(c, st, u, loai, id, cu_v.as_ref(), &mut moi)?;
     }
-    if loai == "duAn" {
-        // 1.0.10: giới hạn dự án của bản dùng thử / mã kích hoạt (cùng quy tắc với giao diện)
-        crate::giay_phep::kiem_ghi_du_an(c, cu_v.as_ref(), &moi, &hom_nay_vn()).map_err(|e| loi(StatusCode::FORBIDDEN, e))?;
-    }
+    // Bản sạch (nhánh claude/ban-sach): máy chủ không kiểm mã kích hoạt, không giới hạn số dự án
     if cu_v.as_ref() == Some(&moi) {
         // không có gì thay đổi: không tăng phiên bản, không ghi lịch sử
         return Ok((moi, cu.as_ref().map(|x| x.1).unwrap_or(1)));

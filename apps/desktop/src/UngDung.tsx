@@ -33,8 +33,8 @@ import { RaoLoi } from "./thanh-phan/RaoLoi";
 import { useTongHop } from "./thanh-phan/dung-canh-bao";
 import { donViSuDung } from "./don-vi";
 import { HopGioiThieu } from "./thanh-phan/GioiThieu";
-import { denLucKiemTra, docCaiDat, kiemTraCapNhat, type KetQuaKiemTra } from "./cap-nhat";
-import { BAN_QUYEN, MA_BUILD, moTaPhienBan } from "./phien-ban";
+import { type KetQuaKiemTra } from "./cap-nhat";
+import { MA_BUILD, moTaPhienBan } from "./phien-ban";
 
 // K-3 (docs/23): màn ít dùng, nặng — tách khối JS, nạp khi mở lần đầu.
 const TongHopTinh = lazy(() => import("./man/TongHopTinh").then((m) => ({ default: m.TongHopTinh })));
@@ -86,10 +86,8 @@ export function UngDung() {
   // Tự kiểm tra bản mới khi mở (bản cài Windows, tối đa 1 lần/ngày, tắt được ở Giới thiệu); lỗi mạng bỏ qua im lặng
   const [banMoi, setBanMoi] = useState<KetQuaKiemTra | null>(null);
   useEffect(() => {
-    if (!taiKhoan || chiXem || !denLucKiemTra(docCaiDat())) return;
-    kiemTraCapNhat()
-      .then((kq) => { if (kq.ban_moi && kq.ban_moi.phien_ban !== docCaiDat().boQua) setBanMoi(kq); })
-      .catch(() => undefined);
+    // Bản sạch (nhánh claude/ban-sach): không tự kiểm tra, không cập nhật lên bản phát hành có khóa
+    setBanMoi(null);
   }, [taiKhoan, chiXem]);
   // 1.0.6: hồ sơ mới được giao cho tài khoản (thông báo một lần, nhãn ở thanh bên đến khi mở Việc của tôi)
   const [lanXem, setLanXem] = useState(0);
@@ -152,7 +150,7 @@ export function UngDung() {
       nhan: "Trợ giúp",
       muc: [
         { ten: "Hướng dẫn sử dụng", bt: "hoiDap", chon: man.ten === "huong-dan", bam: () => di({ ten: "huong-dan" }) },
-        { ten: "Giới thiệu, bản quyền", bt: "thongTin", chon: false, bam: () => setGioiThieu(true) },
+        { ten: "Giới thiệu", bt: "thongTin", chon: false, bam: () => setGioiThieu(true) },
       ],
     },
     {
@@ -203,8 +201,8 @@ export function UngDung() {
         <div className="ben-chan">
           <span className="chip" title={moTaCheDo(cheDo)}><span className="cham" style={cheDo.cheDo === "MAY_DON" ? undefined : { background: "var(--xanh-duong-to)" }} />{cheDo.cheDo === "MAY_DON" ? "Lưu trên máy này" : cheDo.cheDo === "MAY_CHU" ? "Máy chủ mạng nội bộ" : "Máy trạm"}</span>
           {banMoi?.ban_moi && <button className="nut nut-nho nut-chinh ben-ban-moi" onClick={() => setGioiThieu(true)} title="Mở Giới thiệu để xem nội dung và cập nhật">Có bản mới {banMoi.ban_moi.phien_ban}</button>}
-          <button className="ben-phien-ban" onClick={() => setGioiThieu(true)} title={`${moTaPhienBan()}${MA_BUILD ? ` · mã ${MA_BUILD}` : ""} — bấm để xem giới thiệu, bản quyền`}>
-            {moTaPhienBan()}<br />© {BAN_QUYEN.nam} {BAN_QUYEN.tacGia}
+          <button className="ben-phien-ban" onClick={() => setGioiThieu(true)} title={`${moTaPhienBan()}${MA_BUILD ? ` · mã ${MA_BUILD}` : ""} — bấm để xem giới thiệu`}>
+            {moTaPhienBan()}
           </button>
         </div>
       </aside>

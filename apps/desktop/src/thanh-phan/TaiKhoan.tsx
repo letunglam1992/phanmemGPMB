@@ -20,7 +20,7 @@ import { HopKetNoi } from "./KetNoi";
 import { BieuTuong } from "./BieuDo";
 import { docCheDo, laKhoMang } from "../kho-mang";
 import { Chon } from "./Chon";
-import { BAN_QUYEN, moTaPhienBan } from "../phien-ban";
+import { moTaPhienBan } from "../phien-ban";
 
 const ngayGio = (iso?: string) => (iso ? new Date(iso).toLocaleString("vi-VN", { hour12: false }) : "—");
 
@@ -127,7 +127,7 @@ export function ManDangNhap() {
           </div>
         </div>
         <div className="dn-chan">
-          <span title={`© ${BAN_QUYEN.nam} ${BAN_QUYEN.tacGia} – ${BAN_QUYEN.donVi} · ĐT ${BAN_QUYEN.dienThoai}`}>{moTaPhienBan()} · © {BAN_QUYEN.nam} {BAN_QUYEN.tacGia}</span>
+          <span>{moTaPhienBan()}</span>
           <button type="button" onClick={() => setKetNoi(true)} title="Chế độ kết nối: máy đơn, máy chủ, máy trạm">
             <BieuTuong ten="caiDat" co={15} /> Cài đặt
           </button>
