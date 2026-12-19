@@ -4,6 +4,18 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.4.3
+
+- Bản phát hành đầu tiên qua kênh thử nghiệm.
+- Cập nhật phần mềm: chọn kênh Ổn định (mặc định) hoặc Thử nghiệm (nhận bản mới sớm hơn). Bản mới bị lỗi thì cài lại được bản
+  trước, từ 1.4.2 trở lên. Phần mềm vẫn kiểm chữ ký số và sao lưu trước khi cài.
+- Tự động sao lưu: sau mỗi lần sao lưu, phần mềm khôi phục thử bản vừa tạo (không đụng dữ liệu đang dùng) để chắc chắn bản sao
+  lưu khôi phục được. Kết quả hiện ở Cài đặt chung, dòng "Diễn tập khôi phục".
+- Bản đồ: mở lại bản đồ đã dựng nhanh hơn. Phần mềm lưu kết quả dựng trên máy, không đọc và dựng lại tệp khi tệp và cấu hình
+  không đổi.
+- Kiểm tra tự động chặt hơn cho phần tính tiền, với hàng trăm hồ sơ sinh ngẫu nhiên. Bản sao lưu của các phiên bản trước phải
+  khôi phục được và cho ra đúng số tiền cũ.
+
 ## 1.4.2
 
 - Mở trang Bản đồ nhanh hơn với bản đồ tổng tuyến: tính diện tích thu hồi chỉ cắt mỗi thửa với các vùng ranh nằm cạnh thửa
