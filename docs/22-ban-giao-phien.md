@@ -32,7 +32,7 @@ Theo đánh giá "chuyên gia" (yêu cầu: làm mục kỹ thuật 1, 2, 4, 5, 
   `chon_diem_cuoi_kenh_va_quay_lai`); giao diện chọn kênh, "Cài lại bản trước" (≥ `TOI_THIEU_QUAY_LAI` = 1.4.2). Hướng dẫn: docs/20.
   **Chưa chạy thật** (cần một lần phát hành thử nghiệm trên GitHub Actions).
 - **KT-7**: docs/25 (đặc tả quy tắc tính cho người nghiệp vụ), docs/26 (hồ sơ quyết định kỹ thuật).
-- Kiểm thử phiên này: typecheck, eslint, `npm test` (core 89, gis 110, desktop 839), `cargo test chon_diem_cuoi…`, Playwright toàn bộ (xem kết quả cuối phiên).
+- Kiểm thử phiên này: typecheck, eslint, `npm test` (core 89, gis 110, desktop 839), `cargo test chon_diem_cuoi…`, Playwright toàn bộ 130/130 đạt.
 - Container mới cần `apt-get install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev` để `cargo test`.
 
 ## 1i. Phiên 08–10/12/2026 — 1.3.15, 1.4.0 (phát hành 10/12/2026, nhãn v1.4.0) và phần tiếp sau 1.4.0
