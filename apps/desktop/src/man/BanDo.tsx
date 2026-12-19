@@ -13,6 +13,7 @@ import { PhanBoTrangThai } from "../thanh-phan/BieuDo";
 import { Chon } from "../thanh-phan/Chon";
 import { type BuocNap, type DuLieuBanDo, type MauCauHinh, MA_MAU_CAU_HINH, boNho, layDem, TEN_CO, dungLai, khoaNapBanDo, khoaTepGhep, napTatCa, thamChieuThieu, locThuaXoa, apDieuChinh, apSoToGan, docMauCauHinh, ghiMauCauHinh, goiYDeLuu, khoaTepBanDo } from "./ban-do/du-lieu";
 import { phanTichNen } from "./ban-do/phan-tich-nen";
+import { xoaDemBen } from "./ban-do/dem-ben";
 import { HopNhanDien, type KetQuaNhanDien } from "./ban-do/NhanDien";
 import { RaLoiNhanDien } from "./ban-do/RaLoi";
 import { TheChiaTo } from "./ban-do/ChiaTo";
@@ -359,6 +360,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
       await kho.xoaBanDo(duAnId);
       for (const t of duAn.banDo.tepGhep ?? []) await kho.xoaBanDo(khoaTepGhep(duAnId, t.id));
       boNho.delete(duAnId);
+      void xoaDemBen(duAnId); // 1.4.3 (KT-5): bỏ cả kết quả dựng đã lưu trên máy
       setChon(null);
       setCheDoChonThua(false);
       setLoi(null);

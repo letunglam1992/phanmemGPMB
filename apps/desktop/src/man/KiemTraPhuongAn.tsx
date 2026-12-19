@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ONgay } from "../thanh-phan/ONgay";
 import { GOI_CO_SAN, GOI_MOI_NHAT, tenBoChinhSach } from "../goi-chinh-sach";
-import { BO_CHINH_SACH, DANH_MUC_XA, napBangGiaKiemTra, useDonGiaTheoBo, type BangGiaDat } from "../du-lieu";
+import { BO_CHINH_SACH, DANH_MUC_XA, napBangGiaKiemTra, type BangGiaDat } from "../du-lieu";
+import { useDonGiaTheoBo } from "../du-lieu-hook";
 import {
   TEN_LOAI_KIEM,
   TEN_MUC_DO,

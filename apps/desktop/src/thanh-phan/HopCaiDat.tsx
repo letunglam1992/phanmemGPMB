@@ -387,6 +387,7 @@ function TheTuDong() {
         <tbody>
           <tr><th>Lần sao lưu tự động gần nhất</th><td>{ngayGio(tuDong.lanCuoi)}</td></tr>
           <tr><th>Tệp gần nhất</th><td className="chu-nho">{tuDong.tepCuoi ?? "—"}</td></tr>
+          <tr><th>Diễn tập khôi phục</th><td className="chu-nho" data-dien-tap>{tuDong.dienTap ?? "—"}</td></tr>
           {tuDong.loiCuoi && <tr><th>Lỗi lần thử gần nhất</th><td><span className="nhan nhan-do" style={{ whiteSpace: "normal" }}>{tuDong.loiCuoi}</span></td></tr>}
         </tbody>
       </table>

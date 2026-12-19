@@ -1,6 +1,8 @@
 import { CAU_HINH_CU, CAU_HINH_MAC_DINH, dienTichGpmbGhi, doiChieuPl21, docDgn, dungThua, ghepBanDo, goiYCauHinh, timThamChieu, type CauHinhLop, type GoiYCauHinh, type KetQuaDocDgn, type KetQuaDungThua } from "@gpmb/gis";
 import { type DuAn, type GoiYLuu, type MauNhanDang, type SoToGan, type ThuaXoa } from "../../mo-hinh";
 import { phanTichNen, type TuyChonNen } from "./phan-tich-nen";
+import { docDemBen, ghiDemBen } from "./dem-ben";
+import { PHIEN_BAN } from "../../phien-ban";
 import type { ThuaBanDo } from "@gpmb/gis";
 
 export interface DuLieuBanDo {
@@ -159,9 +161,18 @@ export function layDem(duAn: DuAn): DuLieuBanDo | null {
 /** Khóa kho của tệp ghép: "{duAnId}#{id}". */
 export const khoaTepGhep = (duAnId: string, id: string) => `${duAnId}#${id}`;
 
+/** 1.4.3 (KT-5): khóa bộ nhớ đệm bền — phiên bản phần mềm + tệp đang dựng + cấu hình (chốt, gốc, gợi ý đã lưu). */
+export const khoaDemBen = (b: NonNullable<DuAn["banDo"]>, luu?: GoiYLuu) =>
+  JSON.stringify([PHIEN_BAN, khoaTepBanDo(b), b.cauHinh ?? null, b.chuanLop ?? null, luu?.cauHinh ?? null]);
+
 /** Đọc tệp chính và các tệp ghép (docs/08 §9.9) rồi dựng thửa trên bản vẽ đã ghép. */
 export async function napTatCa(kho: { docBanDo(id: string): Promise<Uint8Array | null> }, duAn: DuAn, tc?: TuyChonNen): Promise<DuLieuBanDo | null> {
   if (!duAn.banDo) return null;
+  // 1.4.3 (KT-5): đã dựng đúng các tệp, cấu hình này trên máy → đọc kết quả đã lưu, không đọc tệp, không dựng lại
+  const luu0 = !duAn.banDo.cauHinh && duAn.banDo.goiYLuu?.khoa === khoaTepBanDo(duAn.banDo) ? duAn.banDo.goiYLuu : undefined;
+  const khoaDem = khoaDemBen(duAn.banDo, luu0);
+  const dem = await docDemBen(duAn.id, khoaDem);
+  if (dem) return apDieuChinh(dem, duAn.banDo);
   const bat = tepDangBat(duAn.banDo);
   const chinh = await kho.docBanDo(duAn.id);
   if (!chinh) return null;
@@ -174,8 +185,9 @@ export async function napTatCa(kho: { docBanDo(id: string): Promise<Uint8Array |
   if (!ds.length) ds.push({ khoa: "", ten: duAn.banDo.tenTep, bytes: chinh, soTo });
   // 1.3.6: dựng ở luồng nền (gợi ý cấu hình trên tệp lớn mất vài giây)
   // 1.3.12: cấu hình chưa chốt nhưng đã có gợi ý lưu cho đúng các tệp này → dựng thẳng, không nhận dạng lại
-  const luu = !duAn.banDo.cauHinh && duAn.banDo.goiYLuu?.khoa === khoaTepBanDo(duAn.banDo) ? duAn.banDo.goiYLuu : undefined;
-  return apDieuChinh(await phanTichNen(ds, duAn.banDo.cauHinh, [], cauHinhGoc(duAn.banDo), luu, tc), duAn.banDo);
+  const d = await phanTichNen(ds, duAn.banDo.cauHinh, [], cauHinhGoc(duAn.banDo), luu0, tc);
+  void ghiDemBen(duAn.id, khoaDem, d);
+  return apDieuChinh(d, duAn.banDo);
 }
 
 /** Dựng thửa từ một hay nhiều tệp (tờ bản đồ) cùng hệ VN-2000. */

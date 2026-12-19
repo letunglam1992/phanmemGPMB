@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { useDonGiaTheoBo, type DongDonGia } from "../du-lieu";
+import { type DongDonGia } from "../du-lieu";
+import { useDonGiaTheoBo } from "../du-lieu-hook";
 import { HopThoai } from "./chung";
 
 /** `bo`: khóa bộ chính sách của dự án — gói có bảng đơn giá kèm theo thì chọn trong bảng của gói. */

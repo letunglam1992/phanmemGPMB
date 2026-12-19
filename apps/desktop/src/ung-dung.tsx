@@ -304,7 +304,7 @@ export function NhaCungCap({ children, kho: khoVao, chiXem, phienDau }: { childr
           ghiCatNgoai(x);
           setCatNgoai(x);
         }
-        await kho.ghiNhatKy({ nguoi: "he-thong", hoTen: "Tự động", hanhDong: moi.lanCuoi !== c.lanCuoi ? "Tự động sao lưu" : "Tự động sao lưu không thành công", chiTiet: moi.lanCuoi !== c.lanCuoi ? moi.tepCuoi : moi.loiCuoi });
+        await kho.ghiNhatKy({ nguoi: "he-thong", hoTen: "Tự động", hanhDong: moi.lanCuoi !== c.lanCuoi ? "Tự động sao lưu" : "Tự động sao lưu không thành công", chiTiet: moi.lanCuoi !== c.lanCuoi ? [moi.tepCuoi, moi.dienTap].filter(Boolean).join(" — ") : moi.loiCuoi });
         return moi;
       } finally {
         dangTuDong.current = false;
@@ -504,6 +504,7 @@ export function NhaCungCap({ children, kho: khoVao, chiXem, phienDau }: { childr
       if (!(await taiXuong(bytes, tenTepSaoLuu(ban.thongTin.luc, "GPMB-truoc-xoa-du-an"), "application/zip"))) return bao("Chưa lưu bản sao lưu trước khi xóa — không xóa dự án", "loi");
       await ghi(() => kho.ghiLo({ xoaDuAn: [id] }));
       capNhat({ xoaDuAn: [id] });
+      void import("./man/ban-do/dem-ben").then((m) => m.xoaDemBen(id)); // 1.4.3 (KT-5)
       await ghiNhatKy("Xóa hẳn dự án", `${d.ten} (vào thùng rác ${vn(d.daXoa.luc)} bởi ${d.daXoa.nguoi}: ${d.daXoa.lyDo})`);
     },
     taoTapHuan: async () => {
@@ -521,6 +522,7 @@ export function NhaCungCap({ children, kho: khoVao, chiXem, phienDau }: { childr
       if (!d?.tapHuan) return bao("Chỉ xóa nhanh được dự án tập huấn", "loi"), false;
       await ghi(() => kho.ghiLo({ xoaDuAn: [id] }));
       capNhat({ xoaDuAn: [id] });
+      void import("./man/ban-do/dem-ben").then((m) => m.xoaDemBen(id)); // 1.4.3 (KT-5)
       await ghiNhatKy("Xóa dự án tập huấn", d.ten);
       return true;
     },

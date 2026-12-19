@@ -12,6 +12,11 @@ on:
         description: "Phát hành bản cập nhật (tạo nhãn vX.Y.Z theo phiên bản trong tauri.conf.json, đăng GitHub Release có chữ ký)"
         type: boolean
         default: false
+      kenh:
+        description: "Kênh phát hành (1.4.3): on-dinh = mọi máy nhận; thu-nghiem = chỉ máy chọn kênh Thử nghiệm nhận (pre-release). Chuyển thành chính thức: bỏ dấu Pre-release của bản đó trên trang Releases."
+        type: choice
+        options: [on-dinh, thu-nghiem]
+        default: on-dinh
 
 jobs:
   kiem-thu:
@@ -125,6 +130,16 @@ jobs:
           releaseCommitish: ${{ github.sha }}
           releaseBody: ${{ env.NOI_DUNG }}
           releaseDraft: false
-          prerelease: false
+          prerelease: ${{ github.event_name == 'workflow_dispatch' && inputs.kenh == 'thu-nghiem' }}
           includeUpdaterJson: true
           updaterJsonPreferNsis: true
+      - name: Chép latest.json sang kênh thử nghiệm (máy chọn kênh Thử nghiệm nhận cả bản chính thức lẫn bản thử nghiệm)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p kenh && gh release download "$NHAN" -p latest.json -D kenh --clobber
+          gh release view kenh-thu-nghiem >/dev/null 2>&1 || gh release create kenh-thu-nghiem --prerelease --target "$GITHUB_SHA" \
+            --title "Kênh thử nghiệm (tệp thông tin cập nhật — không tải cài trực tiếp)" \
+            --notes "Chỉ chứa latest.json trỏ tới bản phát hành mới nhất của kênh thử nghiệm. Bộ cài nằm ở các bản phát hành vX.Y.Z."
+          gh release upload kenh-thu-nghiem kenh/latest.json --clobber
