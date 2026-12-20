@@ -38,7 +38,7 @@ export interface KieuHienThi {
   hienNhan: boolean;
 }
 
-export type NguonLop = "bang" | "excel" | "txt" | "csv" | "nhap-tay" | "dgn" | "dxf" | "kml" | "kmz" | "anh" | "geotiff" | "ve" | "ket-qua";
+export type NguonLop = "bang" | "excel" | "txt" | "csv" | "nhap-tay" | "dgn" | "dxf" | "dwg" | "kml" | "kmz" | "mapinfo" | "shp" | "anh" | "geotiff" | "ve" | "ket-qua";
 
 export interface LopDuLieu {
   id: string;
@@ -123,11 +123,14 @@ export function* moiToaDo(dt: DoiTuong): Generator<ToaDo> {
 
 /** Diện tích (công thức Shoelace, giá trị tuyệt đối) của vành [E, N] phẳng. */
 export function dienTichVanh(v: ToaDo[]): number {
+  // Tính tương đối so với đỉnh đầu: tọa độ VN-2000 cỡ 10⁶ m làm công thức shoelace trực tiếp mất ~10⁻⁴ m² do số thực.
+  if (v.length < 3) return 0;
+  const [x0, y0] = v[0]!;
   let s = 0;
   for (let i = 0; i < v.length; i++) {
     const [x1, y1] = v[i]!;
     const [x2, y2] = v[(i + 1) % v.length]!;
-    s += x1 * y2 - x2 * y1;
+    s += (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
   }
   return Math.abs(s) / 2;
 }
