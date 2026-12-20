@@ -1,0 +1,49 @@
+name: Bản vẽ – Tọa độ (kiểm thử, đóng gói Windows)
+
+# Ứng dụng độc lập apps/ban-ve — tách khỏi build-windows.yml để không ảnh hưởng quy trình của GPMB.
+on:
+  push:
+    branches: ["main", "claude/**"]
+    paths: ["apps/ban-ve/**", "packages/gis/**", ".github/workflows/build-ban-ve.yml"]
+  pull_request:
+    paths: ["apps/ban-ve/**", "packages/gis/**"]
+  workflow_dispatch:
+
+jobs:
+  kiem-thu:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm -w @gpmb/ban-ve run typecheck
+      - run: npm -w @gpmb/ban-ve test
+
+  dong-goi-windows:
+    needs: [kiem-thu]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/ban-ve/src-tauri
+      - run: npm ci
+      - name: Kiểm thử vỏ Rust (tên tệp an toàn, tham số ODA File Converter)
+        working-directory: apps/ban-ve/src-tauri
+        run: cargo test
+      - name: Build bộ cài NSIS (.exe)
+        working-directory: apps/ban-ve
+        run: npx tauri build --bundles nsis
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ban-ve-toa-do-windows-setup
+          path: apps/ban-ve/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
