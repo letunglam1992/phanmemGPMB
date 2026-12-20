@@ -10,7 +10,8 @@
     "preview": "vite preview --port 4174",
     "test": "vitest run --dir test",
     "typecheck": "tsc --noEmit",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "mau": "vite-node tools/tao-du-lieu-mau.ts"
   },
   "dependencies": {
     "@gpmb/gis": "*",
