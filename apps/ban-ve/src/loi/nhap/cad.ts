@@ -5,7 +5,7 @@
  * Tọa độ lấy nguyên giá trị đơn vị chính (master unit) của bản vẽ; hệ tọa độ do người dùng khai báo sau khi nhập.
  */
 import { docDgn, giaiMaTcvn3, type KetQuaDocDgn, type PhanTu } from "@gpmb/gis";
-import { taoId, type DoiTuong, type ToaDo } from "../kieu";
+import { khungBao, taoId, type DoiTuong, type ToaDo } from "../kieu";
 
 export interface KetQuaNhapCad {
   doiTuong: DoiTuong[];
@@ -50,7 +50,9 @@ export function phanTuSangDoiTuong(ban: KetQuaDocDgn, tenTep: string): KetQuaNha
       case "DUONG_GAP":
       case "CHUOI_PHUC":
       case "CUNG":
-        if (pt.diem.length >= 2) dt = { id: taoId(), loai: "duong", toaDo: pt.diem.map((d) => [d.x, d.y] as ToaDo), thuocTinh: tt };
+        // Quy ước DGN: điểm = đường độ dài 0 (mọi đỉnh trùng nhau) → nhập là điểm.
+        if (pt.diem.length >= 2 && pt.diem.every((d) => d.x === pt.diem[0]!.x && d.y === pt.diem[0]!.y)) dt = { id: taoId(), loai: "diem", toaDo: [[pt.diem[0]!.x, pt.diem[0]!.y]], thuocTinh: tt };
+        else if (pt.diem.length >= 2) dt = { id: taoId(), loai: "duong", toaDo: pt.diem.map((d) => [d.x, d.y] as ToaDo), thuocTinh: tt };
         break;
       case "CHU": {
         const chu = chuCuaPhanTu(pt);
@@ -65,6 +67,8 @@ export function phanTuSangDoiTuong(ban: KetQuaDocDgn, tenTep: string): KetQuaNha
       theoLop.set(tenLop, (theoLop.get(tenLop) ?? 0) + 1);
     }
   }
+  const soGan = ganNhanTuChu(doiTuong);
+  if (soGan) canhBao.push(`Gán nhãn cho ${soGan} vùng từ chữ duy nhất nằm trong vùng cùng Level/Layer (vd. số thửa) — vùng chứa 0 hoặc nhiều chữ không gán.`);
   if (boQua) canhBao.push(`Bỏ qua ${boQua} phần tử không phải hình học/chữ (ô, kích thước, dữ liệu phụ…)`);
   const donVi = ban.tcb.donViChinh ? `${ban.tcb.donViChinh}` : "đơn vị chính của bản vẽ";
   return { doiTuong, canhBao, thongTin: { donVi, soPhanTu: doiTuong.length, theoLop } };
@@ -83,4 +87,42 @@ export function tachTheoLop(ds: DoiTuong[]): Map<string, DoiTuong[]> {
     m.get(k)!.push(d);
   }
   return m;
+}
+
+function trongVanh([x, y]: ToaDo, v: ToaDo[]): boolean {
+  let tr = false;
+  for (let i = 0, j = v.length - 1; i < v.length; j = i++) {
+    const [xi, yi] = v[i]!;
+    const [xj, yj] = v[j]!;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) tr = !tr;
+  }
+  return tr;
+}
+
+/** Vùng chưa có nhãn + đúng MỘT chữ (cùng lớp) có điểm đặt nằm trong vùng → nhãn vùng = chữ đó. Lưới ô để chạy nhanh. */
+export function ganNhanTuChu(ds: DoiTuong[]): number {
+  const chu = ds.filter((d) => d.loai === "chu" && d.nhan?.trim());
+  if (!chu.length) return 0;
+  const vung = ds.filter((d) => d.loai === "vung" && !d.nhan);
+  const kb = khungBao(chu.map((c) => c.toaDo[0]!))!;
+  const o = Math.max((kb[2] - kb[0]) / 256, (kb[3] - kb[1]) / 256, 1e-6);
+  const luoi = new Map<string, DoiTuong[]>();
+  for (const c of chu) {
+    const k = `${Math.floor(c.toaDo[0]![0] / o)},${Math.floor(c.toaDo[0]![1] / o)}`;
+    luoi.set(k, [...(luoi.get(k) ?? []), c]);
+  }
+  let n = 0;
+  for (const v of vung) {
+    const b = khungBao(v.toaDo)!;
+    const thay: DoiTuong[] = [];
+    for (let i = Math.floor(b[0] / o); i <= Math.floor(b[2] / o); i++)
+      for (let j = Math.floor(b[1] / o); j <= Math.floor(b[3] / o); j++)
+        for (const c of luoi.get(`${i},${j}`) ?? []) if (c.thuocTinh.lop === v.thuocTinh.lop && trongVanh(c.toaDo[0]!, v.toaDo) && !(v.lo ?? []).some((l) => trongVanh(c.toaDo[0]!, l))) thay.push(c);
+    if (thay.length === 1) {
+      v.nhan = thay[0]!.nhan!.trim();
+      v.thuocTinh.nhan_tu_chu = v.nhan;
+      n++;
+    }
+  }
+  return n;
 }

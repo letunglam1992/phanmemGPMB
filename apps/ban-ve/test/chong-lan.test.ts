@@ -147,3 +147,12 @@ describe("hiệu năng", () => {
     expect(thongKe.tongDienTichChongLan).toBeCloseTo(50 * 50 * 400 - (50 + 50 - 1) * 100 - 99 * 100 + 0, -4);
   }, 60000);
 });
+
+describe("chiều dài ranh chung", () => {
+  it("cạnh chung trùng khít đo đúng chiều dài (không cộng phần cạnh vuông góc trong vùng đệm)", () => {
+    const kq = chay([vung(vuong(0, 0, 200, 150), "ranh")], [vung(vuong(-80, 0, 80, 60), "thua")], { nguong: 0.05 });
+    expect(kq[0]!.loai).toBe("TRUNG_RANH");
+    expect(kq[0]!.chieuDai).toBeCloseTo(60, 9);
+    expect(kq[0]!.moTa).toMatch(/trùng khít/);
+  });
+});

@@ -314,7 +314,7 @@ export function phanTichChongLan(dsLop: LopPhanTich[], tuyChon: Partial<TuyChonP
     tenLop: m.lop.ten,
     tenTep: m.lop.tenTep ?? "",
     doiTuongId: m.dt.id,
-    nhan: m.dt.nhan ?? String(m.dt.thuocTinh.ten ?? m.dt.thuocTinh.stt ?? ""),
+    nhan: m.dt.nhan || String(m.dt.thuocTinh.ten ?? m.dt.thuocTinh.so_thua ?? m.dt.thuocTinh.stt ?? (m.dt.thuocTinh.ban_ghi !== undefined ? `bản ghi ${m.dt.thuocTinh.ban_ghi}` : "")),
     loai: m.dt.loai,
     doLon: m.dien,
   });
@@ -372,15 +372,20 @@ export function phanTichChongLan(dsLop: LopPhanTich[], tuyChon: Partial<TuyChonP
     }
     // không chồng lấn diện tích đáng kể: xét ranh
     const bA = a.g.getBoundary(), bB = b.g.getBoundary();
-    const ranhChung = tol > 0 ? giao(bA, dem(bB, tol)) : giao(bA, bB);
-    const dai = chieuDaiTuyen(ranhChung);
+    // Ưu tiên phần ranh trùng khít (cạnh chung chính xác) — đo đúng chiều dài; chỉ khi không có mới dùng vùng đệm ngưỡng
+    // (vùng đệm cộng thêm tối đa ~1 ngưỡng ở mỗi đầu đoạn do cạnh vuông góc lọt vào vùng đệm → ghi rõ là xấp xỉ).
+    const khit = giao(bA, bB);
+    const daiKhit = chieuDaiTuyen(khit);
+    const dungKhit = daiKhit > 1e-6 || tol <= 0;
+    const ranhChung = dungKhit ? khit : giao(bA, dem(bB, tol));
+    const dai = dungKhit ? daiKhit : chieuDaiTuyen(ranhChung);
     // đoạn ranh chung phải dài hơn 4 lần ngưỡng: hai vùng chạm góc cũng có ~2 × ngưỡng ranh nằm trong vùng đệm
-    if (dai > Math.max(4 * tol, 1e-6)) {
+    if (dungKhit ? dai > 1e-6 : dai > Math.max(4 * tol, 1e-6)) {
       them(a, b, "TRUNG_RANH", {
         chieuDai: dai,
         dienTich: dtGiao || undefined,
         hinh: tachHinh(ranhChung),
-        moTa: `Chung ranh giới dài ${so(dai)} m${tol > 0 ? ` (trong ngưỡng ${tol} m)` : ""}${dtGiao > 0 ? `; diện tích giao ${so(dtGiao, 4)} m² ≤ ngưỡng — coi là sai số` : ""}`,
+        moTa: `Chung ranh giới dài ${so(dai)} m${dungKhit ? " (trùng khít)" : ` (gần trùng trong ngưỡng ${tol} m — chiều dài xấp xỉ, có thể dư tới ~${so(2 * tol)} m ở hai đầu)`}${dtGiao > 0 ? `; diện tích giao ${so(dtGiao, 4)} m² ≤ ngưỡng — coi là sai số` : ""}`,
       });
       return;
     }
@@ -464,5 +469,5 @@ export function phanTichChongLan(dsLop: LopPhanTich[], tuyChon: Partial<TuyChonP
   const muc = { cao: 0, "trung-binh": 1, thap: 2 };
   ketQua.sort((x, y) => muc[MUC_DO[x.loai]] - muc[MUC_DO[y.loai]] || (y.dienTich ?? 0) - (x.dienTich ?? 0));
   const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
-  return { ketQua, thongKe: { soCap, theoLoai, soDoiTuongLienQuan: lienQuan.size, tongDienTichChongLan: tongDT, tongChieuDaiTrung: tongDai, canhBao, thoiGianMs: t1 - t0 } };
+  return { ketQua, thongKe: { soCap, theoLoai, soDoiTuongLienQuan: lienQuan.size, tongDienTichChongLan: tongDT, tongChieuDaiTrung: tongDai, canhBao, thoiGianMs: Math.round(t1 - t0) } };
 }

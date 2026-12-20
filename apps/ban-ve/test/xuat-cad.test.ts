@@ -114,3 +114,28 @@ describe("ghi DXF R12", () => {
     expect(vb).toContain("AC1009");
   });
 });
+
+describe("nhập lại DGN", () => {
+  it("điểm (đường độ dài 0) đọc lại thành đối tượng điểm", async () => {
+    const { nhapCad } = await import("../src/loi/nhap/cad");
+    const u8 = ghiDgn([{ ten: "Moc", mau: "#ffffff", doiTuong: [{ id: "1", loai: "diem", toaDo: [[432000.123, 2356000.456]], thuocTinh: {} }] }], { hienNhan: false, coKyHieu: 0 });
+    const r = nhapCad(u8, "moc.dgn");
+    const d = r.doiTuong.find((x) => x.loai === "diem");
+    expect(d).toBeDefined();
+    expect(d!.toaDo[0]![0]).toBeCloseTo(432000.123, 4);
+    expect(r.doiTuong.some((x) => x.loai === "duong")).toBe(false);
+  });
+});
+
+describe("nhãn vùng từ chữ", () => {
+  it("vùng chứa đúng một chữ cùng lớp nhận nhãn; vùng chứa hai chữ không gán", async () => {
+    const { ganNhanTuChu } = await import("../src/loi/nhap/cad");
+    const v = (id: string, x: number): import("../src/loi/kieu").DoiTuong => ({ id, loai: "vung", toaDo: [[x, 0], [x + 10, 0], [x + 10, 10], [x, 10]], thuocTinh: { lop: "1" } });
+    const c = (id: string, x: number, nhan: string, lop = "1"): import("../src/loi/kieu").DoiTuong => ({ id, loai: "chu", toaDo: [[x, 5]], nhan, thuocTinh: { lop } });
+    const ds = [v("a", 0), v("b", 20), v("c", 40), c("t1", 5, "12"), c("t2", 22, "13"), c("t3", 28, "14"), c("t4", 45, "15", "2")];
+    expect(ganNhanTuChu(ds)).toBe(1);
+    expect(ds[0]!.nhan).toBe("12");
+    expect(ds[1]!.nhan).toBeUndefined();
+    expect(ds[2]!.nhan).toBeUndefined();
+  });
+});
