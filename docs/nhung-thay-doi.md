@@ -6,9 +6,6 @@ mới hơn bản đang dùng khi có bản cập nhật.
 
 ## 1.4.3
 
-- Bản phát hành đầu tiên qua kênh thử nghiệm.
-- Cập nhật phần mềm: chọn kênh Ổn định (mặc định) hoặc Thử nghiệm (nhận bản mới sớm hơn). Bản mới bị lỗi thì cài lại được bản
-  trước, từ 1.4.2 trở lên. Phần mềm vẫn kiểm chữ ký số và sao lưu trước khi cài.
 - Tự động sao lưu: sau mỗi lần sao lưu, phần mềm khôi phục thử bản vừa tạo (không đụng dữ liệu đang dùng) để chắc chắn bản sao
   lưu khôi phục được. Kết quả hiện ở Cài đặt chung, dòng "Diễn tập khôi phục".
 - Bản đồ: mở lại bản đồ đã dựng nhanh hơn. Phần mềm lưu kết quả dựng trên máy, không đọc và dựng lại tệp khi tệp và cấu hình
