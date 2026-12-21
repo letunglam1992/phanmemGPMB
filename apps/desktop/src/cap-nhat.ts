@@ -24,7 +24,15 @@ export interface CaiDatCapNhat {
   lanCuoi?: string;
   /** Phiên bản người dùng chọn "Để sau" — không nhắc lại bản này */
   boQua?: string;
+  /**
+   * 1.4.3 (KT-6): kênh cập nhật. "on-dinh" (mặc định): chỉ bản đã phát hành chính thức. "thu-nghiem": nhận cả bản thử
+   * nghiệm (vài xã dùng trước) — tác giả chuyển bản thử nghiệm thành chính thức khi đã ổn.
+   */
+  kenh?: KenhCapNhat;
 }
+export type KenhCapNhat = "on-dinh" | "thu-nghiem";
+/** Mốc thấp nhất được cài lại (trùng TOI_THIEU_QUAY_LAI trong src-tauri/src/cap_nhat.rs). */
+export const TOI_THIEU_QUAY_LAI = "1.4.2";
 export const docCaiDat = (): CaiDatCapNhat => {
   try {
     return { tuDong: true, ...(JSON.parse(localStorage.getItem(KHOA) ?? "{}") as Partial<CaiDatCapNhat>) };
@@ -48,9 +56,10 @@ export function denLucKiemTra(c: CaiDatCapNhat, bayGio = Date.now()): boolean {
 
 export const coCapNhat = () => coVoWindows();
 
-export async function kiemTraCapNhat(): Promise<KetQuaKiemTra> {
+/** Kiểm tra bản mới theo kênh đã chọn; `quayLai` = tìm đúng phiên bản X.Y.Z để cài lại (được thấp hơn bản đang dùng). */
+export async function kiemTraCapNhat(tc: { quayLai?: string } = {}): Promise<KetQuaKiemTra> {
   const { invoke } = await import("@tauri-apps/api/core");
-  const kq = await invoke<KetQuaKiemTra>("cap_nhat_kiem_tra");
+  const kq = await invoke<KetQuaKiemTra>("cap_nhat_kiem_tra", { kenh: docCaiDat().kenh ?? "on-dinh", quayLai: tc.quayLai ?? null });
   ghiCaiDat({ ...docCaiDat(), lanCuoi: new Date().toISOString() });
   return kq;
 }

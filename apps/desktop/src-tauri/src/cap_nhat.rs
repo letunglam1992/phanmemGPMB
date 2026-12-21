@@ -33,13 +33,55 @@ pub struct KetQuaKiemTra {
     pub ban_moi: Option<ThongTinBan>,
 }
 
+/// 1.4.3 (KT-6): kênh thử nghiệm — CI chép latest.json của mọi bản phát hành (cả bản thử nghiệm) vào bản phát hành cố
+/// định `kenh-thu-nghiem`; máy chọn kênh này nhận bản mới sớm hơn. Kênh ổn định giữ endpoint trong tauri.conf.json.
+const KHO_PHAT_HANH: &str = "https://github.com/letunglam1992/phanmemGPMB/releases";
+/// Không cho quay về bản cũ hơn mốc này: các bản trước chưa chắc mở được kho dữ liệu của bản hiện tại (phiên bản IndexedDB).
+/// Khi tăng PHIEN_BAN của kho (src/kho.ts) phải nâng mốc này lên phiên bản đầu tiên dùng kho mới.
+pub const TOI_THIEU_QUAY_LAI: &str = "1.4.2";
+
+fn so_phien_ban(v: &str) -> Option<(u64, u64, u64)> {
+    let mut p = v.trim().trim_start_matches('v').split('.').map(|x| x.parse::<u64>().ok());
+    let r = (p.next()??, p.next()??, p.next()??);
+    p.next().is_none().then_some(r)
+}
+
+/// Endpoint latest.json theo lựa chọn: None = kênh ổn định (cấu hình mặc định).
+pub fn diem_cuoi(kenh: Option<&str>, quay_lai: Option<&str>, hien_tai: &str) -> Result<Option<String>, String> {
+    if let Some(v) = quay_lai {
+        let s = so_phien_ban(v).ok_or_else(|| format!("Phiên bản \"{v}\" không hợp lệ (dạng X.Y.Z)"))?;
+        let min = so_phien_ban(TOI_THIEU_QUAY_LAI).expect("mốc hợp lệ");
+        if s < min {
+            return Err(format!("Chỉ cài lại được bản từ {TOI_THIEU_QUAY_LAI} trở lên (bản cũ hơn có thể không đọc được dữ liệu hiện tại)"));
+        }
+        if Some(s) == so_phien_ban(hien_tai) {
+            return Err(format!("Đang dùng đúng bản {v}"));
+        }
+        return Ok(Some(format!("{KHO_PHAT_HANH}/download/v{}.{}.{}/latest.json", s.0, s.1, s.2)));
+    }
+    match kenh {
+        None | Some("") | Some("on-dinh") => Ok(None),
+        Some("thu-nghiem") => Ok(Some(format!("{KHO_PHAT_HANH}/download/kenh-thu-nghiem/latest.json"))),
+        Some(k) => Err(format!("Kênh cập nhật \"{k}\" không có")),
+    }
+}
+
+/// `kenh`: "on-dinh" | "thu-nghiem"; `quay_lai`: cài lại đúng phiên bản X.Y.Z (cho phép thấp hơn bản đang dùng).
 #[tauri::command]
-pub async fn cap_nhat_kiem_tra(app: AppHandle, cho: State<'_, BanCho>) -> Result<KetQuaKiemTra, String> {
+pub async fn cap_nhat_kiem_tra(app: AppHandle, cho: State<'_, BanCho>, kenh: Option<String>, quay_lai: Option<String>) -> Result<KetQuaKiemTra, String> {
     let hien_tai = app.package_info().version.to_string();
     let Some(k) = khoa() else {
         return Ok(KetQuaKiemTra { san_sang: false, hien_tai, ban_moi: None });
     };
-    let up = app.updater_builder().pubkey(k).build().map_err(|e| e.to_string())?;
+    let mut b = app.updater_builder().pubkey(k);
+    if let Some(url) = diem_cuoi(kenh.as_deref(), quay_lai.as_deref(), &hien_tai)? {
+        let u = tauri::Url::parse(&url).map_err(|e| e.to_string())?;
+        b = b.endpoints(vec![u]).map_err(|e| e.to_string())?;
+    }
+    if quay_lai.is_some() {
+        b = b.version_comparator(|cu, xa| xa.version != cu);
+    }
+    let up = b.build().map_err(|e| e.to_string())?;
     let ban = up.check().await.map_err(|e| format!("Không kiểm tra được bản mới: {e}"))?;
     let ban_moi = ban.as_ref().map(|u| ThongTinBan {
         phien_ban: u.version.clone(),
@@ -78,6 +120,21 @@ pub async fn cap_nhat_cai_dat(app: AppHandle, cho: State<'_, BanCho>) -> Result<
 #[cfg(test)]
 mod kiem_thu {
     use base64::Engine;
+
+    #[test]
+    fn chon_diem_cuoi_kenh_va_quay_lai() {
+        use super::diem_cuoi;
+        assert_eq!(diem_cuoi(None, None, "1.4.3").unwrap(), None);
+        assert_eq!(diem_cuoi(Some("on-dinh"), None, "1.4.3").unwrap(), None);
+        assert!(diem_cuoi(Some("thu-nghiem"), None, "1.4.3").unwrap().unwrap().ends_with("/download/kenh-thu-nghiem/latest.json"));
+        assert!(diem_cuoi(Some("la"), None, "1.4.3").is_err());
+        assert!(diem_cuoi(None, Some("1.4.2"), "1.4.3").unwrap().unwrap().ends_with("/download/v1.4.2/latest.json"));
+        assert!(diem_cuoi(None, Some("v1.4.2"), "1.4.3").is_ok());
+        assert!(diem_cuoi(None, Some("1.4.1"), "1.4.3").is_err(), "dưới mốc tối thiểu");
+        assert!(diem_cuoi(None, Some("1.4.3"), "1.4.3").is_err(), "trùng bản đang dùng");
+        assert!(diem_cuoi(None, Some("1.4"), "1.4.3").is_err());
+        assert!(diem_cuoi(None, Some("1.4.2/../x"), "1.4.3").is_err());
+    }
 
     /// Khóa công khai gắn kèm đúng định dạng minisign (base64 của tệp .pub do `tauri signer generate` tạo).
     #[test]

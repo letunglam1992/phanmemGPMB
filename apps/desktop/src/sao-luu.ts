@@ -14,7 +14,7 @@
  * Tệp phiên bản 1 (không mã hóa) vẫn đọc được để không mất bản cũ.
  */
 import PizZip from "pizzip";
-import type { BanLichSu, DinhKem, Kho } from "./kho";
+import { taoKhoBoNho, type BanLichSu, type DinhKem, type Kho } from "./kho";
 import type { DuAn, Ho } from "./mo-hinh";
 import { LoiMaHoa, giaiMa, maHoa, moTaCachMo, type CachMaHoa, type GoiMaHoa } from "./ma-hoa";
 
@@ -252,6 +252,28 @@ export async function khoiPhuc(kho: Kho, ban: BanSaoLuu, cheDo: "THAY_THE" | "GO
     const them = (ban.caiDat.goiChinhSach as { khoa: string }[]).filter((g) => !cu.some((x) => x.khoa === g.khoa));
     if (them.length) await kho.luuCaiDat("goiChinhSach", [...cu, ...them]);
   }
+}
+
+/**
+ * 1.4.3 (KT-4) — Diễn tập khôi phục: đọc lại tệp sao lưu vừa tạo (kiểm mã băm, định dạng), khôi phục thử vào một kho tạm
+ * trong bộ nhớ rồi đối chiếu số dự án, hồ sơ, bản đồ với thông tin lúc tạo. Không đụng dữ liệu đang dùng. Sai lệch → lỗi,
+ * để "sao lưu thành công" luôn có nghĩa là "khôi phục được".
+ */
+export async function dienTapKhoiPhuc(
+  bytes: Uint8Array,
+  mongDoi: Pick<ThongTinSaoLuu, "soDuAn" | "soHo" | "soBanDo">,
+  cach: Parameters<typeof docBanSaoLuu>[1] = {},
+): Promise<{ soDuAn: number; soHo: number; soBanDo: number }> {
+  const ban = await docBanSaoLuu(bytes, cach);
+  const tam = taoKhoBoNho();
+  await khoiPhuc(tam, ban, "THAY_THE");
+  const ds = await tam.dsDuAn();
+  let soHo = 0;
+  for (const d of ds) soHo += (await tam.dsHo(d.id)).length;
+  const kq = { soDuAn: ds.length, soHo, soBanDo: (await tam.dsBanDo()).length };
+  const lech = (["soDuAn", "soHo", "soBanDo"] as const).filter((k) => kq[k] !== mongDoi[k]);
+  if (lech.length) throw new LoiSaoLuu(`Diễn tập khôi phục không khớp: ${lech.map((k) => `${k} ${kq[k]}/${mongDoi[k]}`).join(", ")}`);
+  return kq;
 }
 
 type VanBanDiBan = { soDayDu: string; ngay: string; duAnId: string; ma: string };

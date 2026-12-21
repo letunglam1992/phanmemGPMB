@@ -1,5 +1,4 @@
 /** Dữ liệu chính sách, đơn giá (đọc từ policy/ — đã trích xuất và đối chiếu, docs/07). */
-import { useEffect, useMemo, useState } from "react";
 import type { BoChinhSach } from "@gpmb/core";
 import goi from "../../../policy/goi/sonla-2026-03-31.json";
 import goi64 from "../../../policy/goi/sonla-2026-10-06.json";
@@ -30,6 +29,8 @@ export function napDonGia(): Promise<DongDonGia[]> {
   if (donGiaSan) return Promise.resolve(donGiaSan);
   return (dangNap ??= import("./don-gia-co-san").then((m) => (donGiaSan = m.DON_GIA)));
 }
+/** Bảng đơn giá có sẵn nếu đã nạp, chưa nạp thì `null` (dùng cho hook ở du-lieu-hook.ts). */
+export const donGiaSanNeuCo = (): DongDonGia[] | null => donGiaSan;
 /** Bảng đơn giá có sẵn đã nạp (gọi `napDonGia()` trước); chưa nạp thì báo lỗi thay vì trả bảng rỗng. */
 export function donGiaDaNap(): DongDonGia[] {
   if (!donGiaSan) throw new Error("Chưa nạp bảng đơn giá — gọi napDonGia() trước");
@@ -97,15 +98,6 @@ export function donGiaTheoBo(khoa?: string, san: DongDonGia[] = donGiaDaNap()): 
   if (!g?.length) return san;
   const thay = new Set(g.map((r) => r.nguon));
   return [...san.filter((r) => !thay.has(r.nguon)), ...g];
-}
-
-/** Hook: bảng đơn giá theo bộ; `null` trong lúc nạp. */
-export function useDonGiaTheoBo(khoa?: string): DongDonGia[] | null {
-  const [san, setSan] = useState<DongDonGia[] | null>(donGiaSan);
-  useEffect(() => {
-    if (!san) void napDonGia().then(setSan);
-  }, [san]);
-  return useMemo(() => (san ? donGiaTheoBo(khoa, san) : null), [khoa, san]);
 }
 
 /** Bảng giá đất theo bộ chính sách: gói có bảng giá đất thì dùng bảng của gói, không thì bảng NQ 152 có sẵn. */

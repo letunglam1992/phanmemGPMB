@@ -4,7 +4,7 @@
  * Không gửi dữ liệu ra ngoài. Trong trình duyệt (bản chạy thử) không có chức năng này.
  */
 import type { Kho } from "./kho";
-import { maHoaBanSaoLuu, taoBanSaoLuu } from "./sao-luu";
+import { dienTapKhoiPhuc, maHoaBanSaoLuu, taoBanSaoLuu } from "./sao-luu";
 import { LoiMaHoa, type CachMaHoa, type KhoaKhoiPhuc } from "./ma-hoa";
 
 /** Cài đặt: khóa khôi phục (khóa công khai + khóa bí mật đã mã hóa bằng mật khẩu khôi phục) — ma-hoa.ts. */
@@ -24,6 +24,8 @@ export interface CaiDatTuDong {
   loiCuoi?: string;
   /** Lần thử gần nhất (để không thử lại liên tục khi lỗi — chờ 6 giờ). */
   thuLuc?: string;
+  /** 1.4.3 (KT-4): kết quả diễn tập khôi phục của lần sao lưu gần nhất (đọc lại tệp, khôi phục thử vào kho tạm). */
+  dienTap?: string;
   /** 1.0.19 (B3): số ngày nhắc cất bản sao lưu ra thiết bị khác (cat-ngoai.ts); trống = 7 */
   nhacNgoaiNgay?: number;
 }
@@ -72,13 +74,18 @@ export async function saoLuuTuDong(kho: Kho, c: CaiDatTuDong): Promise<CaiDatTuD
   const luc = new Date().toISOString();
   try {
     // Mã hóa (P0-5): khóa khôi phục + DPAPI; không có cách nào → lỗi, không ghi tệp rõ
-    const bytes = await maHoaBanSaoLuu(await taoBanSaoLuu(kho), await cachTuDong(kho));
+    const ban = await taoBanSaoLuu(kho);
+    const cach = await cachTuDong(kho);
+    const bytes = await maHoaBanSaoLuu(ban, cach);
+    // 1.4.3 (KT-4): diễn tập khôi phục trước khi ghi — có DPAPI thì mở chính tệp đã mã hóa, không thì kiểm bản trước mã hóa
+    const dt = cach.dpapi ? await dienTapKhoiPhuc(bytes, ban.thongTin, { dpapiMo }) : await dienTapKhoiPhuc(ban.bytes, ban.thongTin);
+    const dienTap = `${luc.slice(0, 16).replace("T", " ")}: khôi phục thử được ${dt.soDuAn} dự án, ${dt.soHo} hồ sơ, ${dt.soBanDo} bản đồ${cach.dpapi ? " (mở bằng tài khoản Windows)" : ""}`;
     const tep = await goi<string>("ghi_sao_luu", bytes, {
       "ten-tep": tenTepTuDong(luc),
       "giu-lai": String(c.giuLai),
       "thu-muc": encodeURIComponent(c.thuMuc),
     });
-    return { ...c, lanCuoi: luc, thuLuc: luc, tepCuoi: tep, loiCuoi: undefined };
+    return { ...c, lanCuoi: luc, thuLuc: luc, tepCuoi: tep, loiCuoi: undefined, dienTap };
   } catch (e) {
     return { ...c, thuLuc: luc, loiCuoi: `${luc.slice(0, 16).replace("T", " ")}: ${String((e as Error)?.message ?? e)}` };
   }

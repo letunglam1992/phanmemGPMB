@@ -1,4 +1,4 @@
-# Bàn giao phiên làm việc (cập nhật 10/12/2026) — để mở phiên mới
+# Bàn giao phiên làm việc (cập nhật 19/12/2026) — để mở phiên mới
 
 Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi làm tiếp trên nhánh claude/token-saving-rules-summary-g9xh6e."*
 
@@ -6,11 +6,34 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 
 - **Nhánh làm việc**: `claude/token-saving-rules-summary-g9xh6e` = `claude/great-rubin-4x4alw` (1.3.6) + các commit 1.3.7 của phiên
   28/11/2026. Nhánh mặc định trên GitHub đã là nhánh làm việc (K-7 xong).
-- **Phiên bản trong kho**: 1.4.2 (10/12/2026: mở bản đồ nhanh hơn, thu gọn cột phải — mục 1i). 1.4.1 phát hành 10/12/2026 (N-12 cột phải Bản đồ mục gập, N-13 nhóm lớp). 1.4.0 phát hành 10/12/2026 (nhãn v1.4.0 — rà soát người mới N-01…N-13, mục 1i). 1.3.15 phát hành 08/12/2026 (Thông tin dự án chia 9 mục thu gọn; hộp tạo hồ sơ báo lớp lệch PL 21). 1.3.14 phát hành 08/12/2026. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
+- **Phiên bản trong kho**: 1.4.3 (19/12/2026: KT-1…7, mục 1j; phát hành qua kênh thử nghiệm). 1.4.2 (10/12/2026: mở bản đồ nhanh hơn, thu gọn cột phải — mục 1i). 1.4.1 phát hành 10/12/2026 (N-12 cột phải Bản đồ mục gập, N-13 nhóm lớp). 1.4.0 phát hành 10/12/2026 (nhãn v1.4.0 — rà soát người mới N-01…N-13, mục 1i). 1.3.15 phát hành 08/12/2026 (Thông tin dự án chia 9 mục thu gọn; hộp tạo hồ sơ báo lớp lệch PL 21). 1.3.14 phát hành 08/12/2026. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
   nội dung 1.3.6 nằm trong 1.3.7. **Đã phát hành 1.3.9 (06/12/2026)**; 1.3.8 (29/11/2026, QD-53: bỏ dùng thử, khóa hoàn toàn khi chưa kích hoạt); 1.3.7 (28/11/2026); 1.3.5 (08/11/2026). Phiên bản trong kho: 1.3.9.
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
+
+## 1j. Phiên 19/12/2026 — mục kỹ thuật KT-1, 2, 4, 5, 6, 7 (sau 1.4.2, chưa nâng phiên bản, chưa phát hành)
+
+Theo đánh giá "chuyên gia" (yêu cầu: làm mục kỹ thuật 1, 2, 4, 5, 6, 7). Quyết định, lý do: docs/26 (KT-A3…A7).
+- **KT-1 lõi tính thuần**: hook `useDonGiaTheoBo` tách sang `src/du-lieu-hook.ts` (du-lieu.ts không còn nạp React);
+  `test/ranh-gioi-loi-tinh.test.ts` dò đồ thị import từ `src/tinh-ho.ts` (cấm React/Tauri/kho/.tsx/DOM/IndexedDB/localStorage)
+  và tính hộ mẫu trong Node. Chưa chuyển thư mục sang `packages/` (docs/26 KT-A3).
+- **KT-2 bất biến tiền**: `test/bat-bien-tien.test.ts` — 150 hồ sơ sinh ngẫu nhiên có hạt giống, 8 bất biến (docs/25 §2); đổi
+  thứ tự thửa không đổi cả HT_CDN (kể cả hạn mức hẹp 2.000 m²) — xác nhận K-1/QD-52 đã độc lập thứ tự.
+- **KT-4 an toàn dữ liệu**: `dienTapKhoiPhuc` (`src/sao-luu.ts`) — sao lưu tự động khôi phục thử vào kho tạm trước khi ghi
+  tệp, kết quả ở Cài đặt chung ("Diễn tập khôi phục", `data-dien-tap`) và nhật ký; `test/di-tru-du-lieu.test.ts` + bản sao lưu
+  mẫu `test/mau-sao-luu/v1.4.2.gpmb/.json` (dữ liệu mẫu ẩn danh). **Mỗi lần phát hành**: `GPMB_TAO_SAO_LUU_MAU=1 npx vitest run
+  test/di-tru-du-lieu.test.ts` (trong apps/desktop) để thêm tệp mẫu của bản mới; không xóa tệp cũ.
+- **KT-5 bản đồ**: `src/man/ban-do/dem-ben.ts` — IndexedDB riêng `gpmb-dem-ban-do` lưu kết quả dựng; `napTatCa` đọc bản đệm
+  theo `khoaDemBen` (phiên bản + tệp + cấu hình) trước khi đọc tệp; giữ 4 dự án; xóa bản đồ / xóa dự án thì xóa bản đệm.
+  Chưa đo trên tệp thật (container mới không còn tệp tải lên) — cần đo lại khi có tệp.
+- **KT-6 phát hành theo vòng**: workflow thêm lựa chọn `kenh` (on-dinh / thu-nghiem → Pre-release) và bước chép `latest.json`
+  vào bản phát hành cố định `kenh-thu-nghiem`; Rust `cap_nhat_kiem_tra(kenh, quay_lai)` + `diem_cuoi` (kiểm thử
+  `chon_diem_cuoi_kenh_va_quay_lai`); giao diện chọn kênh, "Cài lại bản trước" (≥ `TOI_THIEU_QUAY_LAI` = 1.4.2). Hướng dẫn: docs/20.
+  **Chưa chạy thật** (cần một lần phát hành thử nghiệm trên GitHub Actions).
+- **KT-7**: docs/25 (đặc tả quy tắc tính cho người nghiệp vụ), docs/26 (hồ sơ quyết định kỹ thuật).
+- Kiểm thử phiên này: typecheck, eslint, `npm test` (core 89, gis 110, desktop 839), `cargo test chon_diem_cuoi…`, Playwright toàn bộ 130/130 đạt.
+- Container mới cần `apt-get install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev` để `cargo test`.
 
 ## 1i. Phiên 08–10/12/2026 — 1.3.15, 1.4.0 (phát hành 10/12/2026, nhãn v1.4.0) và phần tiếp sau 1.4.0
 

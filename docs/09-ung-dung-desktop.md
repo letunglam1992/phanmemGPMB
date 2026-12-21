@@ -22,11 +22,15 @@ Không có máy chủ, không gọi mạng. Vỏ Rust chỉ mở cửa sổ; CSP
 <!-- muc-luc-09: bat dau -->
 ### Tra nhanh theo nhóm (tự tạo bằng `node tools/muc-luc-09.mjs`; tìm dòng đầy đủ bằng Ctrl+F theo tiêu đề)
 
-<details><summary><b>Bản đồ, GIS</b> (65)</summary>
+<details><summary><b>Bản đồ, GIS</b> (69)</summary>
 
 - Dự án: dải bảng điều khiển, mốc tiến độ dự án (dòng thời gian), lập kế hoạch từng bước, bả — Đã chạy
 - Dự án — Đã chạy
 - Rà soát cho người mới N-01…N-13 — Đã chạy
+- Mở bản đồ nhanh hơn, thu gọn cột phải — Đã chạy
+- Lõi tính thuần, bất biến tiền
+- Diễn tập khôi phục, kiểm thử di trú
+- Bộ nhớ đệm bền bản đồ đã dựng
 - Cài đặt chung → Giao diện — Đã chạy
 - Bản đồ: nạp DGN (V7, V8/V8i), cấu hình lớp (thống kê lớp, gợi ý nút gCadas, chốt theo dự á — Đã chạy
 - nạp tệp khác / Xóa bản đồ — Đã chạy
@@ -266,8 +270,9 @@ Không có máy chủ, không gọi mạng. Vỏ Rust chỉ mở cửa sổ; CSP
 
 </details>
 
-<details><summary><b>Tổng hợp tỉnh, mạng, dữ liệu</b> (6)</summary>
+<details><summary><b>Tổng hợp tỉnh, mạng, dữ liệu</b> (7)</summary>
 
+- Kênh cập nhật, cài lại bản trước
 - P1-8 Kiểm tra cấu trúc ở máy chủ/máy đơn — Đã kiểm thử
 - P1-2 Cập nhật tại chỗ — Đã kiểm thử
 - Mã hóa CSDL; nhắc cất bản sao lưu ra thiết bị khác — Đã kiểm thử
@@ -325,6 +330,10 @@ Ký hiệu: **Đã kiểm thử** = có kiểm thử tự động đạt · **Đ
 | **Thông tin dự án chia mục thu gọn** (yêu cầu 08/12/2026; `man/KhongGianDuAn.tsx` — `TheThongTin`, `MUC_TT`; `FormDuAn` thêm `phan`): 9 mục (Thông tin chung; Giá gạo, hạn mức đất; Hệ số giá đất, làm tròn, lựa chọn mặc định; Thưởng bàn giao; Bộ chính sách; Đợt thu hồi; Liên xã; Mẫu mã hồ sơ; Thông tin dùng chung cho văn bản), mặc định đóng, dòng tóm tắt giá trị, nhãn đỏ khi thiếu tên/xã, thiếu căn cứ hệ số/làm tròn, đợt hoặc mẫu mã sai; nút Mở tất cả / Thu gọn tất cả; nhớ mục đang mở theo máy | Đã kiểm thử (Playwright `thong-tin-du-an-1-3-15.spec.ts`) | Hộp "Dự án mới" giữ đủ trường như cũ. Lỗi ở mục đang đóng chỉ thấy qua nhãn đỏ ở dòng tiêu đề mục |
 | **Rà soát cho người mới N-01…N-13** (docs/24, 09/12/2026; `ma-noi-bo.ts`; `man/ban-do/TaoHo.tsx`, `man/BanDo.tsx`, `man/VanBan.tsx`, `man/ho/TinhToan.tsx`, `man/TongQuan.tsx`, `van-ban/dien-mau.ts` — `boLapDuAn`, `van-ban/du-lieu.ts`): biểu, văn bản xuất không còn mã nội bộ QD-xx/VM-xx/docs/; hộp Tạo hồ sơ báo thửa thiếu số tờ/chủ, cho chỉ tạo thửa đủ thông tin; vùng thu hồi ghi tờ, thửa, chủ, nút Xem; dải 5 bước bản đồ; gợi ý chọn mẫu QĐ phê duyệt phương án, nút đi tới Chốt phương án; Dữ liệu tự điền tên thường; nhóm nút xuất; bỏ "dự án Dự án", căn cứ tự dẫn ở Thông báo thu hồi; lý do nút khóa; hộp Dự án mới gọn; tên bước trên màn hẹp | Đã chạy | Đã kiểm thử: `test/ma-noi-bo.test.ts`, `test/nguoi-moi-1-3-16.test.ts`, e2e đầy đủ. Sau 1.4.0: cột phải trang Bản đồ thành 4 mục gập (`MucBenPhai`, mặc định mở Kiểm tra bản đồ, Phạm vi thu hồi; gập công cụ phụ); bảng lớp trong Cấu hình lớp chia nhóm theo vai trò. Hạn chế: bảng lớp bản đồ chưa thu nhỏ; nút GeoJSON/DXF chỉ hiện khi có phạm vi |
 | **Mở bản đồ nhanh hơn, thu gọn cột phải** (yêu cầu 10/12/2026, sau 1.4.1; `packages/gis/src/thua.ts` — `tinhDienTichThuHoi`, `packages/gis/src/tham-chieu.ts` — `khopQuanhDgn`, `man/BanDo.tsx` — `anPhai`): diện tích thu hồi chỉ cắt mỗi thửa với các vùng ranh chạm khung bao thửa (không gộp mọi vùng thành một khối phủ cả tuyến); dò tên tệp tham chiếu chỉ quanh chữ ".dgn"; nút ▸ thu gọn cả cột phải (nhớ theo máy), dải bước tự mở lại | Đã chạy | Đã kiểm thử: `thu-hoi.test.ts` (vùng chồng nhau), e2e `ban-do-1-3-13.spec.ts`; đo tại chỗ trên tổng tuyến thật Cò Nòi (1.276 thửa, 95 vùng): thu hồi 3,9 s → 0,1 s (kết quả từng thửa trùng, lệch ~1e-14 m²), dò tham chiếu ~1 s → 0,17 s, mở trang Bản đồ trong trình duyệt 4,35 s → 1,94 s; tuyến tổng hợp 40 km 10.000 thửa: dựng 1,4 s, thu hồi 0,9 s. Hạn chế: mỗi lần khởi động vẫn đọc, dựng lại thửa ở luồng nền (~1,1 s Cò Nòi); tính thu hồi vẫn chạy trên luồng giao diện |
+| **Lõi tính thuần, bất biến tiền** (KT-1, KT-2, 19/12/2026; `src/du-lieu-hook.ts`, `test/ranh-gioi-loi-tinh.test.ts`, `test/bat-bien-tien.test.ts`; docs/25, docs/26 KT-A3/A4): đồ thị import của `tinh-ho` không chạm React, Tauri, kho, DOM (kiểm tự động), tính được trong Node; 150 hồ sơ ngẫu nhiên có hạt giống × 8 bất biến (tổng = Σ dòng = Σ cột, không âm, làm tròn, đổi thứ tự thửa không đổi tiền kể cả HT_CDN, thu hồi một phần ≤ toàn bộ, BT đất = Σ DT × giá) | Đã kiểm thử | Chưa chuyển thư mục tính sang `packages/` (≈ 50 nơi import) |
+| **Diễn tập khôi phục, kiểm thử di trú** (KT-4, 19/12/2026; `sao-luu.ts` — `dienTapKhoiPhuc`, `tu-dong-sao-luu.ts`, `HopCaiDat.tsx`, `test/di-tru-du-lieu.test.ts`, `test/mau-sao-luu/`): sao lưu tự động đọc lại tệp, khôi phục thử vào kho tạm, đối chiếu số dự án/hồ sơ/bản đồ trước khi ghi (có DPAPI thì mở chính tệp mã hóa); hiện ở Cài đặt chung "Diễn tập khôi phục" và nhật ký; bản sao lưu mẫu từng phiên bản phải khôi phục được và tính ra đúng số tiền cũ | Đã kiểm thử | Diễn tập khi chỉ có khóa khôi phục (không DPAPI) kiểm bản trước mã hóa; chưa chạy trên Windows |
+| **Bộ nhớ đệm bền bản đồ đã dựng** (KT-5, 19/12/2026; `man/ban-do/dem-ben.ts`, `du-lieu.ts` — `khoaDemBen`, `napTatCa`): mở lại bản đồ đã dựng (cùng phiên bản phần mềm, tệp, cấu hình) đọc kết quả lưu trong IndexedDB riêng `gpmb-dem-ban-do`, không đọc tệp, không dựng lại; giữ 4 dự án gần nhất; xóa bản đồ/dự án thì xóa bản đệm; không vào bản sao lưu | Đã kiểm thử | Chưa đo trên tệp thật; chưa dựng theo tờ; thu hồi vẫn trên luồng giao diện |
+| **Kênh cập nhật, cài lại bản trước** (KT-6, 19/12/2026; `src-tauri/src/cap_nhat.rs` — `diem_cuoi`, `cap-nhat.ts`, `thanh-phan/CapNhat.tsx`, workflow `kenh`; docs/20): chọn kênh Ổn định / Thử nghiệm; bản thử nghiệm đăng Pre-release, chép `latest.json` vào `kenh-thu-nghiem`; cài lại đúng bản X.Y.Z ≥ 1.4.2 (kiểm chữ ký, sao lưu trước) | Đã kiểm thử (`cargo test chon_diem_cuoi_kenh_va_quay_lai`) | Chưa phát hành thử nghiệm thật trên GitHub; chưa cài trên Windows |
 | Ảnh nền thanh tiêu đề: tranh núi đồi, ruộng bậc thang tự vẽ (SVG); **Cài đặt chung → Giao diện**: chọn ảnh chụp riêng (thu nhỏ còn rộng 2.000 px, lưu trong cài đặt, có trong sao lưu) | Đã chạy | Không tải ảnh từ Internet |
 | Tài khoản, 4 vai trò (QD-22 — đã nhất trí): đăng nhập (màn theo mẫu người dùng gửi: ô nhập có biểu tượng, hiện/ẩn mật khẩu, hộp chế độ dữ liệu thật của máy — cục bộ / máy chủ / máy trạm, nút Cài đặt mở chế độ kết nối), tạo tài khoản quản trị lần đầu, quản lý tài khoản (tạo, đổi vai trò, khóa, đặt lại mật khẩu → buộc đổi), đổi mật khẩu; khóa nút và chặn ghi theo quyền; tài khoản chỉ xem không sửa được hồ sơ | **Đã kiểm thử** (băm mật khẩu, ma trận quyền, luôn còn quản trị, tách người gửi – người duyệt); đã chạy giao diện với 4 tài khoản (cán bộ gửi duyệt → lãnh đạo xác nhận, chốt; chỉ xem bị khóa ô nhập) | Mật khẩu băm PBKDF2-SHA256 210.000 vòng, có muối; nhập sai 5 lần chờ 30 giây. **Giới hạn:** phân quyền mức ứng dụng để phân định trách nhiệm, tránh thao tác nhầm — dữ liệu trên máy không mã hóa, người đọc được thư mục dữ liệu của Windows vẫn can thiệp được ngoài phần mềm. Quên mật khẩu quản trị duy nhất thì không đặt lại được → nên có 2 tài khoản quản trị. Tài khoản lưu theo máy, không nằm trong tệp sao lưu |
 | Nhật ký hệ thống (đăng nhập, đăng nhập sai, tài khoản, chốt / phê duyệt / hủy phương án, sao lưu, khôi phục, nhập Excel, xóa hồ sơ, dự án) có chuỗi băm SHA-256 | **Đã kiểm thử** (phát hiện sửa, xóa dòng giữa); đã chạy giao diện | Phát hiện sửa/xóa dòng ở giữa; **không** phát hiện được nếu xóa toàn bộ cơ sở dữ liệu hoặc cắt các dòng cuối. Nhật ký từng hồ sơ ghi tên người thực hiện |

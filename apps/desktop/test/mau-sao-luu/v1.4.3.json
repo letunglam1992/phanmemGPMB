@@ -1,0 +1,33 @@
+{
+  "ungDung": "1.4.3",
+  "ho": [
+    {
+      "ma": "H01",
+      "tongLamTron": "2827920000",
+      "theoCot": {
+        "BT_DAT": "521926200",
+        "BT_CAY": "730096400",
+        "BT_TAI_SAN": "0",
+        "HT_DAT": "0",
+        "HT_TAI_SAN": "10118786",
+        "HT_CAY": "0",
+        "HT_CDN": "1565778600",
+        "HT_KHAC": "0"
+      }
+    },
+    {
+      "ma": "H02",
+      "tongLamTron": "429990000",
+      "theoCot": {
+        "BT_DAT": "429990000",
+        "BT_CAY": "0",
+        "BT_TAI_SAN": "0",
+        "HT_DAT": "0",
+        "HT_TAI_SAN": "0",
+        "HT_CAY": "0",
+        "HT_CDN": "0",
+        "HT_KHAC": "0"
+      }
+    }
+  ]
+}

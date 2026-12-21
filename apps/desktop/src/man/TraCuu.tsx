@@ -2,7 +2,8 @@ import { homNayIso } from "../trang-thai";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { VAN_BAN_CAN_CU } from "../van-ban-can-cu";
 import { GOI_MOI_NHAT, tenBoChinhSach } from "../goi-chinh-sach";
-import { BANG_GIA_GOI, BO_CHINH_SACH, DON_GIA_GOI, napBangGiaDatTheoBo, useDonGiaTheoBo, type BangGiaDat, type DongDonGia } from "../du-lieu";
+import { BANG_GIA_GOI, BO_CHINH_SACH, DON_GIA_GOI, napBangGiaDatTheoBo, type BangGiaDat, type DongDonGia } from "../du-lieu";
+import { useDonGiaTheoBo } from "../du-lieu-hook";
 
 const CHUA_NAP: DongDonGia[] = [];
 import { khongDau } from "../tim-kiem";
