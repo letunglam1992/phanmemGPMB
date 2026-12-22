@@ -44,7 +44,14 @@ Quyết định **nghiệp vụ** (QD-xx) ở docs/06. Tài liệu này chỉ gh
   - Chỉ giữ 4 dự án mở gần nhất. Xóa bản đồ hoặc xóa dự án thì xóa luôn bản đệm.
   - Điều chỉnh của cán bộ (thửa đã xóa, số tờ gán) luôn áp lại trên bản đệm.
 - **Hệ quả:** đổi phiên bản phần mềm thì tự dựng lại, không dùng kết quả của cách dựng cũ. Lỗi đọc hay ghi bản đệm thì dựng như cũ.
-- **Chưa làm:** dựng theo tờ, tức chỉ dựng tờ đang xem. Tính diện tích thu hồi vẫn chạy trên luồng giao diện (khoảng 0,1 giây sau 1.4.2).
+- **Bổ sung 22/12/2026 (M6):**
+  - Bản đệm được ghi ngay khi nạp tệp và khi chốt cấu hình, nên lần mở sau đầu tiên đã nhanh.
+  - Đo trên tệp thật CT 03 (571 thửa): mở lại mất 0,32 giây khi có bản đệm, 1,15 giây khi không có.
+  - Từ 2.000 thửa trở lên, diện tích thu hồi được tính ở luồng nền (`thu-hoi-nen.ts`). Trong lúc tính, các thao tác dùng số thu hồi (tạo hồ sơ, xuất tệp, in) bị khóa để không dùng số cũ.
+- **Không làm (có chủ ý):** dựng theo tờ.
+  - Có bản đệm thì mỗi tệp, mỗi cấu hình chỉ phải dựng một lần.
+  - Dựng theo tờ phải tách lại theo từng tờ các phần: khép thửa, ghép tờ, đối chiếu Phụ lục 21, phạm vi thu hồi. Việc này tốn công và dễ sai lệch giữa các tờ.
+  - Xem lại khi có tuyến thật trên 20.000 thửa mà lần nạp đầu quá chậm.
 
 ## KT-A6. Phát hành theo vòng và cài lại bản trước (1.4.3, KT-6)
 - **Quyết định:**
@@ -60,3 +67,14 @@ Quyết định **nghiệp vụ** (QD-xx) ở docs/06. Tài liệu này chỉ gh
   - Quy tắc tính được viết thành đặc tả cho người nghiệp vụ đọc (docs/25). Quyết định kỹ thuật ghi ở tài liệu này.
   - Bàn giao giữa các phiên làm việc ghi ở docs/22. Mọi chức năng có dòng trạng thái trong docs/09.
   - Khóa bí mật (ký bản cập nhật, cấp mã kích hoạt) chỉ tác giả giữ. Cần có **bản sao khóa cất ở nơi an toàn thứ hai**, do lãnh đạo đơn vị quản lý: mất khóa ký thì các máy đã cài không nhận cập nhật được nữa (docs/20).
+
+## KT-A8. Bản sạch tự đóng gói khi phát hành (22/12/2026, M8)
+- **Quyết định:**
+  - Job `ban-sach` (`.github/workflows/build-windows.yml`) chạy sau job `phat-hanh`.
+  - Job gộp commit vừa phát hành vào nhánh `claude/ban-sach`, rồi chạy kiểm tra kiểu, `npm test` và `e2e/ban-sach.spec.ts`.
+  - Sau đó đóng gói bộ cài NSIS, tải lên mục Artifacts với tên `gpmb-sonla-ban-sach-vX.Y.Z`, và đẩy nhánh đã gộp.
+  - Bộ cài sạch không đăng lên trang Releases, vì bản sạch không cập nhật trong phần mềm.
+- **Ràng buộc:**
+  - Gộp bị xung đột thì job dừng và báo lỗi; khi đó phải gộp tay.
+  - Đẩy nhánh bằng GITHUB_TOKEN không kích hoạt thêm lượt chạy nào.
+  - Kiểm thử bản sạch bỏ qua mục "Những thay đổi", vì ghi chú phiên bản có thể nhắc tới cập nhật hoặc kích hoạt.

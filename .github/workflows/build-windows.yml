@@ -143,3 +143,59 @@ jobs:
             --title "Kênh thử nghiệm (tệp thông tin cập nhật — không tải cài trực tiếp)" \
             --notes "Chỉ chứa latest.json trỏ tới bản phát hành mới nhất của kênh thử nghiệm. Bộ cài nằm ở các bản phát hành vX.Y.Z."
           gh release upload kenh-thu-nghiem kenh/latest.json --clobber
+
+  ban-sach:
+    # 1.4.4 (M8): sau mỗi lần phát hành, tự gộp bản vừa phát hành vào nhánh claude/ban-sach (không khóa kích hoạt, không ghi
+    # bản quyền, không tự cập nhật), kiểm thử, đóng gói bộ cài sạch — tải ở mục Artifacts của lượt chạy này
+    # (gpmb-sonla-ban-sach-vX.Y.Z). Gộp bị xung đột thì dừng, báo lỗi — gộp tay theo docs/22. Không đăng lên Releases.
+    needs: [phat-hanh]
+    if: github.ref != 'refs/heads/claude/ban-sach'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: claude/ban-sach
+          fetch-depth: 0
+      - name: Gộp bản vừa phát hành vào claude/ban-sach
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$GITHUB_SHA"
+          if ! git merge --no-edit -m "Bản sạch: gộp bản phát hành ${GITHUB_SHA::7}" FETCH_HEAD; then
+            git merge --abort
+            echo "::error::Gộp vào claude/ban-sach bị xung đột — gộp tay (docs/22 §1j)"
+            exit 1
+          fi
+          echo "PB=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Kiểm thử giao diện bản sạch (không khóa, không bản quyền, không cập nhật)
+        working-directory: apps/desktop
+        env:
+          CI: "1"
+        run: |
+          npx playwright install chromium
+          npx playwright test e2e/ban-sach.spec.ts --trace off
+      - name: Build bộ cài sạch NSIS (.exe)
+        working-directory: apps/desktop
+        run: npx tauri build --bundles nsis
+      - uses: actions/upload-artifact@v6
+        with:
+          name: gpmb-sonla-ban-sach-v${{ env.PB }}
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+      - name: Đẩy nhánh claude/ban-sach (đã gộp, đã kiểm thử)
+        shell: bash
+        run: git push origin HEAD:claude/ban-sach

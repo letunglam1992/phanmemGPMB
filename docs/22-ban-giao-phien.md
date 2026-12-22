@@ -1,4 +1,4 @@
-# Bàn giao phiên làm việc (cập nhật 19/12/2026) — để mở phiên mới
+# Bàn giao phiên làm việc (cập nhật 22/12/2026) — để mở phiên mới
 
 Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi làm tiếp trên nhánh claude/token-saving-rules-summary-g9xh6e."*
 
@@ -11,6 +11,19 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
+
+## 1k. Phiên 22/12/2026 — M6 bản đồ, M8 bản sạch tự đóng gói (sau 1.4.3, chưa nâng phiên bản)
+- **M6:**
+  - Đo trên tệp thật CT 03 Chiềng Mung (tệp không đưa vào kho): nạp 3,1 s; mở lại có bản đệm 0,32 s, không có bản đệm 1,15 s; tính thu hồi 7 ms.
+  - `BanDo.tsx` ghi bản đệm khi nạp tệp và khi chốt cấu hình.
+  - Từ 2.000 thửa trở lên, diện tích thu hồi tính ở luồng nền (`thu-hoi-nen.ts`, `thu-hoi.worker.ts`). Trong lúc tính, tạo hồ sơ, xuất tệp, in bị khóa.
+  - Kiểm thử Playwright: `ban-do-1-4-4.spec.ts`.
+  - Không làm dựng theo tờ (lý do ở docs/26 KT-A5).
+- **M8:**
+  - Job `ban-sach` trong workflow: sau mỗi lần phát hành, tự gộp vào `claude/ban-sach`, kiểm thử, đóng gói; bộ cài ở Artifacts `gpmb-sonla-ban-sach-vX.Y.Z` (docs/26 KT-A8).
+  - `e2e/ban-sach.spec.ts` trên nhánh bản sạch bỏ qua mục "Những thay đổi".
+  - Chưa chạy thật — sẽ chạy ở lần phát hành tới.
+- 1.4.3: lúc 22/12/2026 trên GitHub vẫn là Pre-release. Tác giả cần bỏ dấu Pre-release rồi bấm Update release.
 
 ## 1j. Phiên 19/12/2026 — mục kỹ thuật KT-1, 2, 4, 5, 6, 7 (sau 1.4.2, chưa nâng phiên bản, chưa phát hành)
 
