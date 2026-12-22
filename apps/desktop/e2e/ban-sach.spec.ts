@@ -28,5 +28,14 @@ test("bản sạch: không khóa, không ghi bản quyền, không tự cập nh
   await p.getByRole("button", { name: "Giới thiệu", exact: true }).click();
   const hop = p.locator("[role=dialog]", { hasText: "Phần mềm hỗ trợ bồi thường" });
   await expect(hop).toBeVisible();
-  await expect(hop).not.toContainText(/bản quyền|©|Tùng Lâm|0987559092|kích hoạt|Cập nhật phần mềm/i);
+  await expect(hop).toBeVisible();
+  // bỏ qua mục "Những thay đổi" (ghi chú phiên bản có thể nhắc tới cập nhật, kích hoạt — không phải chức năng của bản sạch)
+  const chu = await hop.evaluate((e) => {
+    const c = e.cloneNode(true) as HTMLElement;
+    for (const d of c.querySelectorAll("details")) if (d.querySelector("summary")?.textContent?.includes("Những thay đổi")) d.remove();
+    return c.textContent ?? "";
+  });
+  expect(chu).toContain("Phiên bản");
+  expect(chu).not.toMatch(/bản quyền|©|Tùng Lâm|0987559092|kích hoạt|Cập nhật phần mềm/i);
+  await expect(hop.locator(".the-cap-nhat")).toHaveCount(0);
 });
