@@ -6,13 +6,13 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 
 - **Nhánh làm việc**: `claude/token-saving-rules-summary-g9xh6e` = `claude/great-rubin-4x4alw` (1.3.6) + các commit 1.3.7 của phiên
   28/11/2026. Nhánh mặc định trên GitHub đã là nhánh làm việc (K-7 xong).
-- **Phiên bản trong kho**: 1.4.3 (19/12/2026: KT-1…7, mục 1j; phát hành qua kênh thử nghiệm). 1.4.2 (10/12/2026: mở bản đồ nhanh hơn, thu gọn cột phải — mục 1i). 1.4.1 phát hành 10/12/2026 (N-12 cột phải Bản đồ mục gập, N-13 nhóm lớp). 1.4.0 phát hành 10/12/2026 (nhãn v1.4.0 — rà soát người mới N-01…N-13, mục 1i). 1.3.15 phát hành 08/12/2026 (Thông tin dự án chia 9 mục thu gọn; hộp tạo hồ sơ báo lớp lệch PL 21). 1.3.14 phát hành 08/12/2026. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
+- **Phiên bản trong kho**: 1.4.4 (22/12/2026: M6, M8 — mục 1k; phát hành qua kênh thử nghiệm). 1.4.3 (19/12/2026: KT-1…7, mục 1j; phát hành qua kênh thử nghiệm). 1.4.2 (10/12/2026: mở bản đồ nhanh hơn, thu gọn cột phải — mục 1i). 1.4.1 phát hành 10/12/2026 (N-12 cột phải Bản đồ mục gập, N-13 nhóm lớp). 1.4.0 phát hành 10/12/2026 (nhãn v1.4.0 — rà soát người mới N-01…N-13, mục 1i). 1.3.15 phát hành 08/12/2026 (Thông tin dự án chia 9 mục thu gọn; hộp tạo hồ sơ báo lớp lệch PL 21). 1.3.14 phát hành 08/12/2026. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
   nội dung 1.3.6 nằm trong 1.3.7. **Đã phát hành 1.3.9 (06/12/2026)**; 1.3.8 (29/11/2026, QD-53: bỏ dùng thử, khóa hoàn toàn khi chưa kích hoạt); 1.3.7 (28/11/2026); 1.3.5 (08/11/2026). Phiên bản trong kho: 1.3.9.
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
 
-## 1k. Phiên 22/12/2026 — M6 bản đồ, M8 bản sạch tự đóng gói (sau 1.4.3, chưa nâng phiên bản)
+## 1k. Phiên 22/12/2026 — M6 bản đồ, M8 bản sạch tự đóng gói (phiên bản 1.4.4)
 - **M6:**
   - Đo trên tệp thật CT 03 Chiềng Mung (tệp không đưa vào kho): nạp 3,1 s; mở lại có bản đệm 0,32 s, không có bản đệm 1,15 s; tính thu hồi 7 ms.
   - `BanDo.tsx` ghi bản đệm khi nạp tệp và khi chốt cấu hình.
@@ -22,7 +22,7 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 - **M8:**
   - Job `ban-sach` trong workflow: sau mỗi lần phát hành, tự gộp vào `claude/ban-sach`, kiểm thử, đóng gói; bộ cài ở Artifacts `gpmb-sonla-ban-sach-vX.Y.Z` (docs/26 KT-A8).
   - `e2e/ban-sach.spec.ts` trên nhánh bản sạch bỏ qua mục "Những thay đổi".
-  - Chưa chạy thật — sẽ chạy ở lần phát hành tới.
+  - Chạy thật lần đầu ở lần phát hành 1.4.4.
 - 1.4.3: lúc 22/12/2026 trên GitHub vẫn là Pre-release. Tác giả cần bỏ dấu Pre-release rồi bấm Update release.
 
 ## 1j. Phiên 19/12/2026 — mục kỹ thuật KT-1, 2, 4, 5, 6, 7 (sau 1.4.2, chưa nâng phiên bản, chưa phát hành)

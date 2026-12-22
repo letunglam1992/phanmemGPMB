@@ -4,6 +4,12 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.4.4
+
+- Bản đồ: lần mở đầu tiên sau khi nạp tệp hoặc chốt cấu hình lớp đã nhanh (bản đồ tuyến khoảng 570 thửa: mở lại còn khoảng
+  0,3 giây). Tuyến rất dài (từ 2.000 thửa) tính diện tích thu hồi ở luồng nền, màn hình không đứng khi chọn vùng; trong lúc
+  tính, mục Phạm vi thu hồi ghi "đang tính…" và tạm khóa Tạo hồ sơ, xuất GeoJSON/DXF, in bản đồ để không dùng số cũ.
+
 ## 1.4.3
 
 - Bản phát hành đầu tiên qua kênh thử nghiệm.
