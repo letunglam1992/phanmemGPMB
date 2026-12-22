@@ -154,6 +154,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      # 1.4.4: giữ xuống dòng LF — CRLF làm dòng "#!/usr/bin/env node" của tools/*.mjs lỗi cú pháp khi chạy npm test trên Windows
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v5
         with:
           ref: claude/ban-sach
