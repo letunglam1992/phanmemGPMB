@@ -743,6 +743,8 @@ export interface DuAn {
   dotThuHoi?: DotThuHoi[];
   /** P3-3: quỹ đất, nhà tái định cư của dự án (quy-tdc.ts). */
   quyTdc?: import("./quy-tdc").QuyTdc;
+  /** 1.4.5 (S4): khoản người dùng nhập kèm căn cứ khi ước tính kinh phí GPMB từ bản đồ (uoc-tinh-kinh-phi.ts). */
+  uocTinhKinhPhi?: { khoan: import("./uoc-tinh-kinh-phi").KhoanNhapUocTinh[] };
   /** 1.0.20 (B3): kinh phí tổ chức thực hiện bồi thường, hỗ trợ, TĐC — dự toán, giải ngân (quyet-toan.ts). */
   kinhPhi?: import("./quyet-toan").KinhPhiTcth;
   /** M-1: kế hoạch vốn bồi thường, hỗ trợ, TĐC được giao (đơn vị nhập kèm số, ngày QĐ giao) — ke-hoach-von.ts. */
