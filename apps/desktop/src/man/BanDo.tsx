@@ -667,7 +667,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
             </div>
             </MucBenPhai>
             <MucBenPhai ma="ghi-chu" ten="Ghi chú, điểm đo, kết quả đo" tomTat={`${lopPhu.ketQuaDo.length} kết quả đo`} mo={moMuc} datMo={setMoMuc} macDinh={false}>
-            <TheGhiChu duAn={duAn} hos={hos} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} batCongCu={() => setBatGhiChu((x) => x + 1)} />
+            <TheGhiChu duAn={duAn} hos={hos} dl={dl} daLienKet={daLienKet} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} batCongCu={() => setBatGhiChu((x) => x + 1)} />
             <TheDiemDo duAn={duAn} dl={dl} daLienKet={daLienKet} hos={hos} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} />
             <TheKetQuaDo duAn={duAn} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} />
             </MucBenPhai>

@@ -7,6 +7,7 @@ import type { BoChinhSach } from "@gpmb/core";
 import { BO_CHINH_SACH } from "./du-lieu";
 import { taoKhoIndexedDb, type CanBo, type Kho } from "./kho";
 import { chiMucNguoi, chiMucNhanKhau } from "./nguoi-co-dat";
+import { chiMucThua } from "./bat-thuong";
 import { LoiMayChu, docCheDo, laKhoMang } from "./kho-mang";
 import type { DuAn, Ho } from "./mo-hinh";
 import { docLanSaoLuu, ghiLanSaoLuu, maHoaBanSaoLuu, taoBanSaoLuu, tenTepSaoLuu } from "./sao-luu";
@@ -340,11 +341,13 @@ export function NhaCungCap({ children, kho: khoVao, chiXem, phienDau }: { childr
   const hoCua = useCallback((id: string, kemDaXoa?: boolean) => (kemDaXoa ? hoTheoDuAn.get(id)?.tat : hoTheoDuAn.get(id)?.con) ?? KHONG_CO_HO, [hoTheoDuAn]);
   const thungRac = useMemo(() => ({ duAn: dsDuAn.filter((d) => d.daXoa), ho: dsHo.filter((h) => h.daXoa && !dsDuAn.find((d) => d.id === h.duAnId)?.daXoa) }), [dsDuAn, dsHo]);
   const nguoiCoDat = useMemo(() => chiMucNguoi(dsDuAn, dsHo), [dsDuAn, dsHo]);
+  const thuaMoiDuAn = useMemo(() => chiMucThua(dsDuAn, dsHo), [dsDuAn, dsHo]);
   const nhanKhauCoDinhDanh = useMemo(() => chiMucNhanKhau(dsDuAn, dsHo), [dsDuAn, dsHo]);
   const giaTri: NguCanh = {
     kho,
     chiXem: chiXem ? { nhan: chiXem.nhan, thoat: chiXem.thoat } : undefined,
     nguoiCoDat,
+    thuaMoiDuAn,
     nhanKhauCoDinhDanh,
     dsCanBo,
     dsDuAn: dsDuAnCon,

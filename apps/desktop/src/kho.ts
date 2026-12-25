@@ -52,6 +52,8 @@ export interface DinhKem {
   nhomPb?: string;
   /** Bản này đã được thay bằng bản mới (id bản mới) — vẫn giữ nội dung để xem lại, khôi phục. */
   thayBoi?: { id: string; luc: string; nguoi: string };
+  /** 1.4.5 (S2): thời gian chụp, tọa độ GPS (WGS-84) đọc từ EXIF của ảnh hiện trường. */
+  chup?: import("./anh-exif").ThongTinChup;
 }
 export const TOI_DA_DINH_KEM = 20 * 1024 * 1024;
 

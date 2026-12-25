@@ -114,6 +114,8 @@ export interface Thua {
   khongGiayTo?: KhongGiayTo;
   /** Mã thửa trên bản đồ (T{tờ}-{thửa}), nếu tạo từ bản đồ. */
   maBanDo?: string;
+  /** 1.4.5 (S1): loại đất đọc từ bản đồ khi tạo/gắn thửa — đối chiếu với loại đất hồ sơ (bat-thuong.ts). */
+  loaiDatBanDo?: string;
   dienTichBanDo?: number;
   cayXen?: {
     dienTichTru: string;
@@ -181,6 +183,8 @@ interface TaiSanCoSo {
    * thu hồi đất): vẫn ghi vào bảng tính (Biểu số 02) với thành tiền 0, lý do và căn cứ do cán bộ ghi. Phần mềm không tự xác định.
    */
   khongBtHt?: { lyDo: string; canCu: string };
+  /** 1.4.5 (S2): ảnh hiện trường của tài sản — mã tệp đính kèm của hồ sơ (thời gian chụp, GPS ở DinhKem.chup). */
+  anh?: string[];
 }
 
 /** Nhà, công trình tính theo QĐ 32/2025: bồi thường thiệt hại thực tế (QD-10) hoặc khối lượng × hệ số × đơn giá. */

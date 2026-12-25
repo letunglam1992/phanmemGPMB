@@ -77,6 +77,7 @@ export function HopTaoHo(p: {
         gia: null,
         maBanDo: t.ma,
         dienTichBanDo: th.dienTichThuHoi,
+        ...(t.loaiDatBanDo ? { loaiDatBanDo: t.loaiDatBanDo } : {}),
         ghiChu: [
           nghiVan(t).length ? `Nghi vấn khi đọc bản đồ (đã được cán bộ xác nhận kiểm tra): ${nghiVan(t).join(", ")}` : "",
           // 1.3.6: thông tin thêm trong nút thuộc tính bản đồ — ghi lại để đối chiếu, không tự thêm nhân khẩu

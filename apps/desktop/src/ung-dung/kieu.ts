@@ -151,6 +151,8 @@ export interface NguCanh {
   luuThamQuyen: (c: CauHinhThamQuyen | null) => Promise<void>;
   /** P3-2: chỉ mục số định danh → hồ sơ ở mọi dự án (người có đất dùng chung). */
   nguoiCoDat: Map<string, HoSoNguoi[]>;
+  /** 1.4.5 (S1): chỉ mục xã|tờ/thửa → hồ sơ ở mọi dự án (bat-thuong.ts — thửa trùng dự án khác). */
+  thuaMoiDuAn: Map<string, HoSoNguoi[]>;
   /** 1.0.7: chỉ mục số định danh của nhân khẩu. */
   nhanKhauCoDinhDanh: Map<string, NhanKhauNguoi[]>;
   /** P3-4: cán bộ để phân công phụ trách hồ sơ. */
