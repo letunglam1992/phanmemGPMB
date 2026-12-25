@@ -1,4 +1,4 @@
-# Bàn giao phiên làm việc (cập nhật 22/12/2026) — để mở phiên mới
+# Bàn giao phiên làm việc (cập nhật 25/12/2026) — để mở phiên mới
 
 Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi làm tiếp trên nhánh claude/token-saving-rules-summary-g9xh6e."*
 
@@ -11,6 +11,16 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
+
+## 1l. Phiên 25/12/2026 — S1–S5 (sau 1.4.4, chưa nâng phiên bản, chưa phát hành)
+Người dùng chọn 5 mục từ đề xuất nâng cấp, bỏ mục 6 và 7. Chi tiết ở các dòng S1–S5 trong docs/09.
+- **S1 rà soát bất thường** (`bat-thuong.ts`, 4 quy tắc trong Soát phương án). Không làm quy tắc "tài sản tạo lập sau thông báo thu hồi" (người dùng bỏ).
+- **S2 ảnh hiện trường** (`anh-exif.ts`, `thanh-phan/HopAnh.tsx`): ảnh GPS thành ghi chú trên bản đồ, ảnh gắn từng tài sản kiểm đếm.
+- **S3 gói tái lập + sổ chi niêm phong** (`goi-tai-lap.ts`, `chi-tra.ts`). Không có chữ ký số (người dùng bỏ). `thamSoDuAn` của bản chốt mới lưu thêm hạn mức đất ở, làm tròn, lựa chọn mặc định, ngày thông báo, đợt thu hồi.
+- **S4 ước tính kinh phí từ bản đồ** (`uoc-tinh-kinh-phi.ts`, `man/ban-do/UocTinh.tsx`). Trường mới `DuAn.uocTinhKinhPhi` lưu các khoản người dùng nhập.
+- **S5 so sánh hai bộ chính sách** (`so-sanh-bo.ts`, `thanh-phan/SoSanhBo.tsx`) và **docs/27** bàn giao vận hành.
+- Kiểm thử mới: `test/bat-thuong`, `anh-exif`, `goi-tai-lap`, `uoc-tinh-kinh-phi`, `so-sanh-bo`; e2e `anh-hien-truong`, `tai-lap`, `uoc-tinh`.
+- Còn mở: chưa nâng phiên bản 1.4.5; chưa có ảnh vệ tinh lịch sử. Bản 1.4.3 và 1.4.4 vẫn là Pre-release, người dùng chuyển sang chính thức bằng tay.
 
 ## 1k. Phiên 22/12/2026 — M6 bản đồ, M8 bản sạch tự đóng gói (phiên bản 1.4.4)
 - **M6:**

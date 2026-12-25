@@ -14,6 +14,7 @@ import { inTaiLieu, taoDocx } from "../van-ban/tai-lieu-don-gian";
 import { tenTep } from "../ten-tep";
 import { homNayIso } from "../trang-thai";
 import { kiemChuKyGoi, type KetQuaKyGoi } from "../ky-goi";
+import { HopSoSanhBo } from "./SoSanhBo";
 
 const tomTatDonGia = (s: string) => {
   try {
@@ -36,6 +37,7 @@ export function TheGoiChinhSach() {
   const { goiDaNap, napGoi, quyen, bao } = useUngDung();
   const [xem, setXem] = useState<(KetQuaDocGoi & { tenTep: string; ky: KetQuaKyGoi }) | null>(null);
   const [daDoiChieu, setDaDoiChieu] = useState(false);
+  const [soSanh, setSoSanh] = useState(false);
   const doc = async (f: File) => {
     const chu = await f.text();
     setDaDoiChieu(false);
@@ -64,6 +66,8 @@ export function TheGoiChinhSach() {
       {quyen("NAP_CHINH_SACH") ? (
         <label className="nut nut-chinh mt-10">Nạp gói chính sách…<input type="file" accept=".json" className="an" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void doc(f); }} /></label>
       ) : <p className="mo chu-nho">Chỉ tài khoản Quản trị nạp gói chính sách.</p>}
+      {Object.keys(BO_CHINH_SACH).length > 1 && <button className="nut mt-10" style={{ marginLeft: 8 }} title="So sánh tham số, đơn giá, giá đất giữa hai bộ chính sách — dùng khi có văn bản mới" onClick={() => setSoSanh(true)}>So sánh hai bộ…</button>}
+      {soSanh && <HopSoSanhBo dong={() => setSoSanh(false)} />}
       {xem && (
         <HopThoai tieuDe={`Kiểm tra gói: ${xem.tenTep}`} dong={() => setXem(null)} rong={720} chan={<><button className="nut" onClick={() => setXem(null)}>Hủy</button><button className="nut nut-chinh" disabled={!xem.goi || xem.ky.tt === "SAI" || (xem.ky.tt === "CHUA_KY" && !daDoiChieu)} onClick={async () => {
           const g = xem.goi!;

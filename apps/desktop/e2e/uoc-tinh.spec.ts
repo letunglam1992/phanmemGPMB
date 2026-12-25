@@ -1,6 +1,7 @@
 /**
  * 1.4.5 (S4) — ước tính kinh phí bồi thường về đất từ bản đồ: DT thu hồi theo ranh × giá NQ 152/2025 theo xã, loại đất;
  * đất ở chỉ nêu khoảng; khoản nhập phải có căn cứ; so sánh theo từng ranh; xuất Excel. Bản đồ tổng hợp trong kiểm thử.
+ * (S5) so sánh hai bộ chính sách.
  */
 import { expect, test, type Page } from "@playwright/test";
 import { VietDgn } from "../../../packages/gis/test/viet-dgn";
@@ -76,4 +77,20 @@ test("ước tính kinh phí từ bản đồ: CLN có giá, ONT khoảng giá, 
   await hop.getByRole("button", { name: "Xuất Excel" }).click();
   await expect.poll(() => p.evaluate(() => Object.keys((window as unknown as { __tep: Record<string, number> }).__tep).find((k) => k.startsWith("Uoc-tinh-kinh-phi_")))).toBeTruthy();
   await p.screenshot({ path: "test-results/uoc-tinh-kinh-phi.png" });
+});
+
+test("so sánh hai bộ chính sách có sẵn: có khác biệt, lọc theo nhóm, xuất Excel", async ({ page: p }) => {
+  await vao(p);
+  await p.getByRole("button", { name: "Cài đặt chung" }).first().click();
+  await p.getByRole("button", { name: "Gói chính sách" }).click();
+  await p.getByRole("button", { name: "So sánh hai bộ…" }).click();
+  const hop = p.locator(".hop-thoai");
+  await expect(hop.locator("[data-tom-tat-so-sanh]")).toContainText(/\d+ khác biệt: Tham số chính sách \d+/);
+  await hop.getByLabel("Nhóm khác biệt").selectOption("Tham số chính sách");
+  await expect(hop.locator("[data-bang-so-sanh-bo] tbody tr").first()).toContainText("Tham số chính sách");
+  await hop.getByLabel("Bộ chính sách mới").selectOption({ index: 0 });
+  await expect(hop.locator("[data-tom-tat-so-sanh]")).toContainText("Hai bộ giống nhau");
+  await hop.getByLabel("Bộ chính sách mới").selectOption({ index: 1 });
+  await hop.getByRole("button", { name: "Xuất Excel" }).click();
+  await expect.poll(() => p.evaluate(() => Object.keys((window as unknown as { __tep: Record<string, number> }).__tep).find((k) => k.startsWith("So-sanh-bo-chinh-sach_")))).toBeTruthy();
 });
