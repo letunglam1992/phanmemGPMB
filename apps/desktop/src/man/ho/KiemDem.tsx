@@ -11,6 +11,7 @@ import { Chon } from "../../thanh-phan/Chon";
 import { OSo } from "../../thanh-phan/OSo";
 import { ONgay } from "../../thanh-phan/ONgay";
 import { useUngDung } from "../../ung-dung";
+import { HopAnh } from "../../thanh-phan/HopAnh";
 import { duAnCuaHo } from "../../dot-thu-hoi";
 import { TEN_K3, bangK3 } from "../../tinh-ho";
 import { chonTheoMoc, type BoChinhSach } from "@gpmb/core";
@@ -31,11 +32,12 @@ const VAT_NUOI: Record<LoaiVatNuoi, string> = {
 };
 
 export function TabKiemDem({ h, doi, duAn }: { h: Ho; doi: (h: Ho) => void; duAn: DuAn }) {
-  const { chinhSach } = useUngDung();
+  const { chinhSach, quyen } = useUngDung();
   const cs = chinhSach(duAnTheoBoHo(duAn, h));
   const ngayTB = duAnCuaHo(duAn, h).ngayThongBao;
   const [them, setThem] = useState<{ thuaId: string; nguon: "QĐ32" | "PL VIII" } | null>(null);
   const [dot, setDot] = useState<number | "TAT_CA">("TAT_CA");
+  const [xemAnh, setXemAnh] = useState<string | null>(null);
   const soDot = Math.max(1, ...h.taiSan.map((t) => t.dot));
   const sua = (id: string, p: Partial<TaiSan>) => doi({ ...h, taiSan: h.taiSan.map((t) => (t.id === id ? ({ ...t, ...p } as TaiSan) : t)) });
   const doiCho = (id: string, huong: -1 | 1) => {
@@ -63,7 +65,7 @@ export function TabKiemDem({ h, doi, duAn }: { h: Ho; doi: (h: Ho) => void; duAn
         <span className="mo chu-nho">Khối lượng nhập được biểu thức, vd. =10*9.8 hoặc =5+6+3</span>
       </div>
       {h.thua.map((t) => (
-        <TheThua key={t.id} t={t} cs={cs} ngayTB={ngayTB} suaThua={(p) => doi({ ...h, thua: h.thua.map((x) => (x.id === t.id ? { ...x, ...p } : x)) })} ds={h.taiSan.filter((x) => x.thuaId === t.id && (dot === "TAT_CA" || x.dot === dot))} sua={sua} xoa={(id) => doi({ ...h, taiSan: h.taiSan.filter((x) => x.id !== id) })} doiCho={doiCho}
+        <TheThua key={t.id} t={t} cs={cs} ngayTB={ngayTB} suaThua={(p) => doi({ ...h, thua: h.thua.map((x) => (x.id === t.id ? { ...x, ...p } : x)) })} ds={h.taiSan.filter((x) => x.thuaId === t.id && (dot === "TAT_CA" || x.dot === dot))} sua={sua} xoa={(id) => doi({ ...h, taiSan: h.taiSan.filter((x) => x.id !== id) })} moAnh={setXemAnh} doiCho={doiCho}
           themDanhMuc={(nguon) => setThem({ thuaId: t.id, nguon })}
           themKhac={() => themTs({ id: taoId(), thuaId: t.id, dot: dotMoi, loai: "KHAC", ten: "", donVi: "", khoiLuong: "", heSo: "1", donGia: "", canCu: "", phan: "HO_TRO" })}
           themVatNuoi={() => themTs({ id: taoId(), thuaId: t.id, dot: dotMoi, loai: "VAT_NUOI", ten: "Di dời vật nuôi", loaiDuong: "CUNG_HOA", loaiVatNuoi: "LON", khoiLuong: "", quangDuongKm: "" })}
@@ -91,6 +93,12 @@ export function TabKiemDem({ h, doi, duAn }: { h: Ho; doi: (h: Ho) => void; duAn
           }}
         />
       )}
+      {xemAnh && (() => {
+        const ts = h.taiSan.find((x) => x.id === xemAnh);
+        if (!ts) return null;
+        const t = h.thua.find((x) => x.id === ts.thuaId);
+        return <HopAnh duAn={duAn} hoId={h.id} tieuDe={`Ảnh tài sản: ${ts.ten || "(chưa đặt tên)"}`} ghiChuTep={`Ảnh kiểm đếm ${h.ma}: ${ts.ten}${t ? ` (thửa ${t.soThua}/${t.soTo})` : ""}`} anh={ts.anh ?? []} sua={quyen("SUA_HO_SO")} doiAnh={(a) => Promise.resolve(sua(ts.id, { anh: a.length ? a : undefined }))} dong={() => setXemAnh(null)} moTa="Ảnh lưu cùng tệp đính kèm của hồ sơ; bấm Lưu hồ sơ để giữ liên kết ảnh với tài sản" />;
+      })()}
     </div>
   );
 }
@@ -103,6 +111,7 @@ function TheThua(p: {
   ds: TaiSan[];
   sua: (id: string, p: Partial<TaiSan>) => void;
   xoa: (id: string) => void;
+  moAnh: (id: string) => void;
   doiCho: (id: string, h: -1 | 1) => void;
   themDanhMuc: (n: "QĐ32" | "PL VIII") => void;
   themKhac: () => void;
@@ -184,7 +193,10 @@ function TheThua(p: {
                   </td>
                   <td><ThamSo x={x} sua={sua} nhaThua={p.nhaThua} cs={p.cs} ngayTB={p.ngayTB} /></td>
                   <td><input type="number" min={1} value={x.dot} onChange={(e) => sua(x.id, { dot: Math.max(1, Number(e.target.value)) })} /></td>
-                  <td><button className="nut nut-chu nut-nguy nut-nho" onClick={() => p.xoa(x.id)}>✕</button></td>
+                  <td className="khong-xuong-dong">
+                    <button className="nut nut-chu nut-nho" aria-label={`Ảnh tài sản ${x.ten}`} title="Ảnh hiện trường của tài sản (thời gian chụp, tọa độ đọc từ ảnh)" onClick={() => p.moAnh(x.id)}>📷{x.anh?.length ? ` ${x.anh.length}` : ""}</button>
+                    <button className="nut nut-chu nut-nguy nut-nho" onClick={() => p.xoa(x.id)}>✕</button>
+                  </td>
                 </tr>
               );
             })}

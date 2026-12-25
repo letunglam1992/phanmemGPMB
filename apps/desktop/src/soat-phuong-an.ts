@@ -15,6 +15,7 @@ import { canhBaoHoTroTrung, type HoSoNguoi } from "./nguoi-co-dat";
 import { TEN_CAP, doiChieuDienTich, doiChieuTongDt, type NguongLechDt } from "./doi-chieu-dt";
 import { trangThaiDoiThoai } from "./doi-thoai";
 import { LICH_TRONG, type LichLamViec } from "./lich-lam-viec";
+import { HE_SO_IQR, ratSoatBatThuong } from "./bat-thuong";
 
 export type MucSoat = "LOI" | "CANH_BAO" | "THONG_TIN";
 export const TEN_MUC_SOAT: Record<MucSoat, string> = { LOI: "Lỗi", CANH_BAO: "Cần kiểm tra", THONG_TIN: "Lưu ý" };
@@ -52,16 +53,21 @@ export const QUY_TAC_SOAT: { ma: string; ten: string; canCu: string }[] = [
   { ma: "LUA_CHON_KHAC", ten: "Cùng một vướng mắc (VM-xx, điều khoản chưa rõ) mà các hộ trong dự án được chọn cách xử lý khác nhau", canCu: "QD-19 (docs/06): xử lý linh động, người dùng chọn kèm lý do — cùng trường hợp thì áp dụng thống nhất" },
   { ma: "DOI_THOAI", ten: "Hộ không đồng ý phương án mà chưa tổ chức đối thoại (quá 60 ngày kể từ ngày lấy ý kiến là lỗi); đã đối thoại còn ý kiến", canCu: "điểm a khoản 3 Điều 87 Luật Đất đai 2024" },
   { ma: "MAT_DO", ten: "Cây trồng vượt mật độ quy định (phần vượt hưởng 30%) hoặc loài không có mật độ quy định — kiểm tra số liệu kiểm đếm, diện tích trồng", canCu: "khoản 4, khoản 5 Điều 5 Phụ lục VIII QĐ 106/2025/QĐ-UBND; VM-10" },
+  // 1.4.5 (S1): rà soát bất thường (bat-thuong.ts) — ngưỡng thống kê, không phải quy định
+  { ma: "LECH_MAT_DO", ten: `Mật độ cây thực tế (số cây / DT thu hồi) cao bất thường so với các thửa cùng loài trong dự án (> Q3 + ${HE_SO_IQR} × IQR)`, canCu: `${KIEM_TRA_SO_LIEU} (ngưỡng thống kê, không phải quy định)` },
+  { ma: "LECH_GIA_TRI", ten: `Giá trị tài sản trên 1 m² thu hồi của hộ cao bất thường so với các hộ khác trong dự án (> Q3 + ${HE_SO_IQR} × IQR)`, canCu: `${KIEM_TRA_SO_LIEU} (ngưỡng thống kê, không phải quy định)` },
+  { ma: "THUA_DU_AN_KHAC", ten: "Cùng xã, tờ, thửa đã có trong hồ sơ của dự án khác", canCu: KIEM_TRA_SO_LIEU },
+  { ma: "LOAI_DAT_BD", ten: "Loại đất trong hồ sơ khác loại đất đọc từ bản đồ", canCu: "Kiểm tra số liệu (đối chiếu GCN, hồ sơ địa chính)" },
   { ma: "NIEM_YET", ten: "Chưa ghi hoàn thành niêm yết công khai phương án", canCu: "điểm a khoản 3 Điều 87 Luật Đất đai 2024" },
 ];
 /** Thẻ hồ sơ chứa ô cần sửa theo từng quy tắc. */
-const TAB_QUY_TAC: Record<string, string> = { DT_VUOT: "thua", DT_TRONG: "thua", PHAP_LY: "thua", DT_LECH: "thua", KHOAN_CHUA_DU: "tinh", DAT_O_HET: "ho-tro", NN_ON_DINH: "ho-tro", TAM_CU_NK: "nhan-khau", TDC_LO: "ho-tro", HO_TRO_TRUNG: "ho-tro", NIEM_YET: "tien-do", DOI_THOAI: "tien-do", MAT_DO: "kiem-dem" };
+const TAB_QUY_TAC: Record<string, string> = { DT_VUOT: "thua", DT_TRONG: "thua", PHAP_LY: "thua", DT_LECH: "thua", KHOAN_CHUA_DU: "tinh", DAT_O_HET: "ho-tro", NN_ON_DINH: "ho-tro", TAM_CU_NK: "nhan-khau", TDC_LO: "ho-tro", HO_TRO_TRUNG: "ho-tro", NIEM_YET: "tien-do", DOI_THOAI: "tien-do", MAT_DO: "kiem-dem", LECH_MAT_DO: "kiem-dem", LECH_GIA_TRI: "kiem-dem", THUA_DU_AN_KHAC: "thua", LOAI_DAT_BD: "thua" };
 const canCu = (ma: string) => QUY_TAC_SOAT.find((q) => q.ma === ma)!.canCu;
 
 const so = (v: string | undefined) => (v && laSoMay(v) ? D(v) : null);
 const khoaThua = (soTo: string, soThua: string) => `${soTo.trim().replace(/^0+(?=\d)/, "")}/${soThua.trim().replace(/^0+(?=\d)/, "")}`;
 
-export function soatPhuongAn(duAn: DuAn, kq: { h: Ho; k: KetQuaHo }[], nguong?: NguongLechDt | null, nguoiCoDat?: Map<string, HoSoNguoi[]>, lich: LichLamViec = LICH_TRONG, homNay = new Date().toISOString().slice(0, 10)): KetQuaSoat[] {
+export function soatPhuongAn(duAn: DuAn, kq: { h: Ho; k: KetQuaHo }[], nguong?: NguongLechDt | null, nguoiCoDat?: Map<string, HoSoNguoi[]>, lich: LichLamViec = LICH_TRONG, homNay = new Date().toISOString().slice(0, 10), thuaMoiDuAn?: Map<string, { h: Ho; duAn: DuAn }[]>): KetQuaSoat[] {
   const out: KetQuaSoat[] = [];
   const bao = (quyTac: string, muc: MucSoat, h: Ho | null, noiDung: string, thuaId?: string) =>
     out.push({ quyTac, muc, hoId: h?.id, doiTuong: h ? `${h.ma} – ${h.ten}` : "Dự án", noiDung, canCu: canCu(quyTac), ...(h ? { tab: TAB_QUY_TAC[quyTac] } : {}), ...(thuaId ? { thuaId } : {}) });
@@ -167,6 +173,8 @@ export function soatPhuongAn(duAn: DuAn, kq: { h: Ho; k: KetQuaHo }[], nguong?: 
     for (const { h } of kq)
       for (const c of canhBaoHoTroTrung(nguoiCoDat, h))
         out.push({ quyTac: "HO_TRO_TRUNG", muc: "CANH_BAO", hoId: h.id, tab: "ho-tro", doiTuong: `${h.ma} – ${h.ten}`, noiDung: c.noiDung, canCu: c.canCu });
+
+  for (const b of ratSoatBatThuong(duAn, kq, thuaMoiDuAn)) bao(b.quyTac, "CANH_BAO", b.h, b.noiDung, b.thuaId);
 
   const thuTu: Record<MucSoat, number> = { LOI: 0, CANH_BAO: 1, THONG_TIN: 2 };
   return out.sort((a, b) => thuTu[a.muc] - thuTu[b.muc]);

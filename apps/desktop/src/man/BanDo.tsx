@@ -25,6 +25,7 @@ import { TheThuaXoa } from "./ban-do/ThuaXoa";
 import { HopCauHinhLop } from "./ban-do/CauHinhLop";
 import { TomTatThuHoi, KiemTraBanDo, ChiTietThua } from "./ban-do/KiemTra";
 import { KhungVe, docCaiDatAnhNen, nguonAnh } from "./ban-do/KhungVe";
+import { HopUocTinh } from "./ban-do/UocTinh";
 import { dungAnhNenIn } from "./ban-do/anh-nen-in";
 import { HopTaoHo } from "./ban-do/TaoHo";
 import { HopCapNhatDt, TheConLai, TheRanhNhap } from "./ban-do/RanhGpmb";
@@ -76,6 +77,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
   const [cheDoChonThua, setCheDoChonThua] = useState(false);
   const [veRanh, setVeRanh] = useState(0);
   const [capNhatDt, setCapNhatDt] = useState(false);
+  const [uocTinh, setUocTinh] = useState(false);
   const [quet, setQuet] = useState<Set<string>>(new Set());
   const [moTimTuyen, setMoTimTuyen] = useState(false);
   const [ghiChuMoi, setGhiChuMoi] = useState<{ loai: "DIEM" | "DUONG"; diem: import("@gpmb/gis").Diem[] } | null>(null);
@@ -650,6 +652,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
                 {cheDoChonThua && <div className="thong-bao thong-bao-xanh chu-nho mb-0">Bấm vào thửa trên bản đồ (hoặc ô ở bảng thửa) để thêm / bỏ khỏi phạm vi thu hồi.</div>}
                 <TheRanhNhap duAn={duAn} dl={dl} veRanh={false} batVe={() => setVeRanh((x) => x + 1)} moCapNhat={() => setCapNhatDt(true)} soDaLienKet={daLienKet.size} />
                 {coPhamVi && <TomTatThuHoi thuHoi={thuHoi} />}
+                {coPhamVi && <button className="nut nut-nho mt-6" title="Ước tính tiền bồi thường về đất (lập dự án, so sánh tuyến): DT thu hồi × giá NQ 152/2025 theo xã, loại đất trên bản đồ" onClick={() => setUocTinh(true)}>Ước tính kinh phí…</button>}
                 {coPhamVi && <TheConLai duAn={duAn} dl={dl} thuHoi={thuHoi} khoaThua={khoaThua} hos={hos} chonThua={setChon} />}
                 {coPhamVi && (() => {
                   const trong = dl.kq.thua.filter((t) => (thuHoi.get(khoaThua(t))?.phamVi ?? "NGOAI") !== "NGOAI");
@@ -667,7 +670,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
             </div>
             </MucBenPhai>
             <MucBenPhai ma="ghi-chu" ten="Ghi chú, điểm đo, kết quả đo" tomTat={`${lopPhu.ketQuaDo.length} kết quả đo`} mo={moMuc} datMo={setMoMuc} macDinh={false}>
-            <TheGhiChu duAn={duAn} hos={hos} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} batCongCu={() => setBatGhiChu((x) => x + 1)} />
+            <TheGhiChu duAn={duAn} hos={hos} dl={dl} daLienKet={daLienKet} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} batCongCu={() => setBatGhiChu((x) => x + 1)} />
             <TheDiemDo duAn={duAn} dl={dl} daLienKet={daLienKet} hos={hos} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} />
             <TheKetQuaDo duAn={duAn} luu={luuBanDoDa} phongToi={(v) => setPhongToi({ vong: v, n: Date.now() })} />
             </MucBenPhai>
@@ -741,6 +744,7 @@ export function BanDo({ duAnId }: { duAnId: string }) {
       {ghiChuMoi && dl && <HopGhiChu dl={dl} loai={ghiChuMoi.loai} diem={ghiChuMoi.diem} daLienKet={daLienKet} hos={hos} dong={() => setGhiChuMoi(null)} luu={(g) => void luuBanDoDa({ ghiChu: [...lopPhu.ghiChu, { ...g, id: taoId(), ngay: new Date().toISOString(), nguoi: nguoiDung }] })} />}
       {hopPhu === "GHEP" && duAn.banDo && <HopTepGhep duAn={duAn} dl={dl} dong={() => setHopPhu(null)} phongToi={(r) => setPhongToi({ vong: [[{ x: r.minX, y: r.minY }, { x: r.maxX, y: r.minY }, { x: r.maxX, y: r.maxY }, { x: r.minX, y: r.maxY }]], n: Date.now(), vua: true })} />}
       {hopPhu === "SO_SANH" && dl && <HopSoSanh duAn={duAn} dl={dl} ketQua={setSoSanh} dong={() => setHopPhu(null)} luu={quyen("SUA_HO_SO") ? async (ds) => luuBanDoDa({ soSanh: ds }) : undefined} />}
+      {uocTinh && dl && <HopUocTinh duAn={duAn} dl={dl} thuHoi={thuHoi} khoaThua={khoaThua} ranh={[...vungDs.map((v, i) => ({ ten: `Vùng thu hồi trên bản đồ ${i + 1} (${v.ma})`, vong: v.vong })), ...ranhNhap.map((r) => ({ ten: r.ten, vong: r.vong }))]} dong={() => setUocTinh(false)} />}
       {capNhatDt && dl && <HopCapNhatDt duAn={duAn} dl={dl} thuHoi={thuHoi} khoaThua={khoaThua} hos={hos} dong={() => setCapNhatDt(false)} />}
       {taoHo && dl && coPhamVi && (
         <div style={taoHoAn ? { display: "none" } : undefined}>

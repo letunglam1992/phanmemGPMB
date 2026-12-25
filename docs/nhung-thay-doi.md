@@ -4,6 +4,22 @@ Mỗi phiên bản một mục `## X.Y.Z`. Khi phát hành, quy trình đóng g�
 (`tools/ghi-chu-phat-hanh.mjs`) — thiếu mục của phiên bản đang phát hành thì dừng, không phát hành. Phần mềm hiện các mục
 mới hơn bản đang dùng khi có bản cập nhật.
 
+## 1.4.5
+
+- Soát phương án: thêm cảnh báo số liệu bất thường. Mật độ cây/ha hoặc giá trị tài sản trên mỗi m² thu hồi cao hơn hẳn các hộ
+  khác trong dự án; thửa đã có trong dự án khác; loại đất trong hồ sơ khác loại đất trên bản đồ. Đây là ngưỡng thống kê để rà
+  lại, không phải quy định.
+- Ảnh hiện trường: ảnh chụp bằng điện thoại có định vị tự đặt lên bản đồ đúng thửa (nút "+ Ảnh có tọa độ" ở mục Ghi chú).
+  Ở thẻ Kiểm đếm, mỗi tài sản gắn được ảnh riêng, hiện giờ chụp và tọa độ.
+- Phương án: nút "Gói tái lập" xuất bản phương án kèm nguyên văn bộ chính sách đã dùng, để nhiều năm sau vẫn tính lại được.
+  "Kiểm tra gói tái lập…" tính lại từng hộ và so với số đã chốt.
+- Chi trả: các đợt chi mới được niêm phong nối tiếp nhau. Đợt chi bị sửa, xóa hay chèn ngoài phần mềm thì thẻ Chi trả báo
+  không khớp.
+- Bản đồ: "Ước tính kinh phí…" (mục Phạm vi thu hồi) tính tiền bồi thường về đất theo bảng giá đất, xã, loại đất trên bản đồ.
+  Đất ở chỉ nêu khoảng giá. Tài sản, hỗ trợ do cán bộ nhập kèm căn cứ. So sánh được các phương án tuyến (từng ranh) và xuất
+  Excel.
+- Gói chính sách: "So sánh hai bộ…" liệt kê tham số, đơn giá, giá đất bổ sung, bãi bỏ hay thay đổi giữa hai bộ, xuất Excel.
+
 ## 1.4.4
 
 - Bản đồ: lần mở đầu tiên sau khi nạp tệp hoặc chốt cấu hình lớp đã nhanh (bản đồ tuyến khoảng 570 thửa: mở lại còn khoảng

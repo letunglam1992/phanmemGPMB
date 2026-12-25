@@ -37,7 +37,7 @@ export function HopXemThuaBanDo(p: { duAn: DuAn; h: Ho; thua: Thua; doi: (h: Ho)
     const ghi = `Gắn thửa bản đồ ${tb.soTo ?? "?"}/${tb.soThua ?? "?"} (DT hình học ${hienSo(dt.toFixed(2))} m²)`;
     p.doi({
       ...p.h,
-      thua: p.h.thua.map((t) => (t.id === p.thua.id ? { ...t, maBanDo: tb.ma, dienTichBanDo: dt, soTo: t.soTo || tb.soTo || "", soThua: t.soThua || tb.soThua || "" } : t)),
+      thua: p.h.thua.map((t) => (t.id === p.thua.id ? { ...t, maBanDo: tb.ma, dienTichBanDo: dt, ...(tb.loaiDatBanDo ? { loaiDatBanDo: tb.loaiDatBanDo } : {}), soTo: t.soTo || tb.soTo || "", soThua: t.soThua || tb.soThua || "" } : t)),
       nhatKy: [...p.h.nhatKy, { luc: new Date().toISOString(), nguoi: nguoiDung, noiDung: `Thửa ${p.thua.soThua || "?"}/${p.thua.soTo || "?"}: ${ghi}` }],
     });
     setGan(false);

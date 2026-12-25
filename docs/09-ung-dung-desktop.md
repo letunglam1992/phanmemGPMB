@@ -22,7 +22,7 @@ Không có máy chủ, không gọi mạng. Vỏ Rust chỉ mở cửa sổ; CSP
 <!-- muc-luc-09: bat dau -->
 ### Tra nhanh theo nhóm (tự tạo bằng `node tools/muc-luc-09.mjs`; tìm dòng đầy đủ bằng Ctrl+F theo tiêu đề)
 
-<details><summary><b>Bản đồ, GIS</b> (70)</summary>
+<details><summary><b>Bản đồ, GIS</b> (72)</summary>
 
 - Dự án: dải bảng điều khiển, mốc tiến độ dự án (dòng thời gian), lập kế hoạch từng bước, bả — Đã chạy
 - Dự án — Đã chạy
@@ -32,6 +32,8 @@ Không có máy chủ, không gọi mạng. Vỏ Rust chỉ mở cửa sổ; CSP
 - Diễn tập khôi phục, kiểm thử di trú
 - Bộ nhớ đệm bền bản đồ đã dựng
 - Diện tích thu hồi ở luồng nền, bản đệm ghi khi nạp/chốt
+- Rà soát bất thường, chống trục lợi
+- Ước tính kinh phí GPMB từ bản đồ
 - Cài đặt chung → Giao diện — Đã chạy
 - Bản đồ: nạp DGN (V7, V8/V8i), cấu hình lớp (thống kê lớp, gợi ý nút gCadas, chốt theo dự á — Đã chạy
 - nạp tệp khác / Xóa bản đồ — Đã chạy
@@ -168,9 +170,10 @@ Không có máy chủ, không gọi mạng. Vỏ Rust chỉ mở cửa sổ; CSP
 
 </details>
 
-<details><summary><b>Chi trả, kinh phí, quyết toán</b> (11)</summary>
+<details><summary><b>Chi trả, kinh phí, quyết toán</b> (12)</summary>
 
 - Cảnh báo tự động: quá hạn kế hoạch; > 30 ngày từ duyệt PA chưa chi trả (k3 Đ94 LĐĐ); QĐ th — Đã kiểm thử
+- Gói tái lập phương án, sổ chi trả niêm phong
 - P1-3 Bước "Không áp dụng"; hoàn thành GPMB = bàn giao — Đã kiểm thử
 - P2-7 Tiến độ, chi trả là bản ghi con — Đã kiểm thử
 - §11.2 Dự báo tiến độ — Đã kiểm thử
@@ -221,13 +224,14 @@ Không có máy chủ, không gọi mạng. Vỏ Rust chỉ mở cửa sổ; CSP
 
 </details>
 
-<details><summary><b>Tính toán bồi thường, hỗ trợ</b> (25)</summary>
+<details><summary><b>Tính toán bồi thường, hỗ trợ</b> (26)</summary>
 
 - Tính đất theo phân lớp (QD-21): cán bộ thêm lớp, vị trí, DT; phần mềm điền giá VT × tỷ lệ  — Đã kiểm thử
 - Kiểm đếm theo thửa, theo đợt; chọn đơn giá QĐ 32 / PL VIII; ngoài danh mục có căn cứ — Đã chạy
 - Tính toán, giải trình từng khoản, trạng thái màu — Đã kiểm thử
 - Làm tròn lên nghìn đồng ở cấp hộ; khấu trừ; chỉ cộng khoản "Tạm tính" — Đã kiểm thử
 - Công cụ → Thiết lập đơn vị — Đã chạy
+- So sánh hai bộ chính sách; tài liệu bàn giao vận hành
 - P2-1 Gói chính sách nạp được — Đã kiểm thử
 - K-9 Lựa chọn mặc định cho điểm linh động — Đã kiểm thử
 - K-1 Phân bổ hạn mức chuyển đổi nghề theo tỷ lệ diện tích — Đã kiểm thử
@@ -283,13 +287,14 @@ Không có máy chủ, không gọi mạng. Vỏ Rust chỉ mở cửa sổ; CSP
 
 </details>
 
-<details><summary><b>Khác</b> (12)</summary>
+<details><summary><b>Khác</b> (13)</summary>
 
 - Hồ sơ hộ: thông tin, nhân khẩu, thửa đất, chọn giá NQ 152 — Đã chạy
 - Đợt giao diện 28/9/2026 (ảnh mẫu người dùng): Tổng quan (Tình trạng chung; Việc cần theo d — Đã chạy
 - Tìm kiếm chung — Đã chạy
 - Bấm vào chỉ số → danh sách chi tiết: thẻ chỉ số, chặng quy trình, hiện trạng, số dự án/hồ  — Đã chạy
 - Hướng dẫn sử dụng — Đã chạy
+- Ảnh hiện trường có tọa độ, thời gian
 - P1-6 Phương án là bản ghi riêng — Đã kiểm thử
 - Luật Đất đai hợp nhất trong Trợ lý AI — Đã kiểm thử
 - Những thay đổi, ghi chú phát hành — Đã kiểm thử
@@ -336,6 +341,11 @@ Ký hiệu: **Đã kiểm thử** = có kiểm thử tự động đạt · **Đ
 | **Bộ nhớ đệm bền bản đồ đã dựng** (KT-5, 19/12/2026; `man/ban-do/dem-ben.ts`, `du-lieu.ts` — `khoaDemBen`, `napTatCa`): mở lại bản đồ đã dựng (cùng phiên bản phần mềm, tệp, cấu hình) đọc kết quả lưu trong IndexedDB riêng `gpmb-dem-ban-do`, không đọc tệp, không dựng lại; giữ 4 dự án gần nhất; xóa bản đồ/dự án thì xóa bản đệm; không vào bản sao lưu | Đã kiểm thử | Đo 22/12/2026 trên tệp thật CT 03 Chiềng Mung (571 thửa, 34.144 phần tử, trình duyệt): nạp lần đầu 3,1 s; mở lại có bản đệm 0,32 s, không có bản đệm 1,15 s. Chưa dựng theo tờ (docs/26 KT-A5) |
 | **Diện tích thu hồi ở luồng nền, bản đệm ghi khi nạp/chốt** (M6, 22/12/2026; `man/ban-do/thu-hoi-nen.ts` — `useDienTichThuHoi`, `NGUONG_NEN` = 2.000 thửa, `thu-hoi.worker.ts`; `BanDo.tsx` — `napTep`, `apDungCauHinh` ghi `ghiDemBen`): tuyến ≥ 2.000 thửa tính diện tích thu hồi ở luồng nền (giữ danh sách thửa trong luồng nền, mỗi lần đổi phạm vi chỉ gửi vùng ranh), mục Phạm vi thu hồi ghi "đang tính…", nút Tạo hồ sơ, xuất GeoJSON/DXF, in PDF khóa trong lúc tính; tuyến nhỏ tính ngay như cũ. Nạp tệp, chốt cấu hình lớp ghi luôn bản đệm — lần mở sau đầu tiên đã nhanh | Đã kiểm thử (Playwright `ban-do-1-4-4.spec.ts`: 2.500 thửa, 110 thửa trong ranh, tải lại trang đọc bản đệm) | Tệp CT 03 thật: thu hồi 7 ms — luồng nền chỉ có ích với tuyến hàng nghìn thửa |
 | **Kênh cập nhật, cài lại bản trước** (KT-6, 19/12/2026; `src-tauri/src/cap_nhat.rs` — `diem_cuoi`, `cap-nhat.ts`, `thanh-phan/CapNhat.tsx`, workflow `kenh`; docs/20): chọn kênh Ổn định / Thử nghiệm; bản thử nghiệm đăng Pre-release, chép `latest.json` vào `kenh-thu-nghiem`; cài lại đúng bản X.Y.Z ≥ 1.4.2 (kiểm chữ ký, sao lưu trước) | Đã kiểm thử (`cargo test chon_diem_cuoi_kenh_va_quay_lai`) | Chưa phát hành thử nghiệm thật trên GitHub; chưa cài trên Windows |
+| **Rà soát bất thường, chống trục lợi** (S1, 25/12/2026; `src/bat-thuong.ts` — `ratSoatBatThuong`, `chiMucThua`; `soat-phuong-an.ts` 4 quy tắc LECH_MAT_DO, LECH_GIA_TRI, THUA_DU_AN_KHAC, LOAI_DAT_BD): Soát phương án cảnh báo mật độ cây/ha, giá trị tài sản/m² thu hồi vượt Q3 + 3·IQR của dự án (≥ 8 mẫu), thửa có trong dự án khác (cùng xã, tờ, thửa), loại đất hồ sơ khác loại đất bản đồ | Đã kiểm thử (`test/bat-thuong.test.ts` 6) | Ngưỡng là thống kê, không phải quy định — chỉ cảnh báo; không làm quy tắc "tài sản tạo lập sau thông báo thu hồi" (người dùng bỏ); dự án liên xã khóa thửa theo xã của dự án |
+| **Ảnh hiện trường có tọa độ, thời gian** (S2, 25/12/2026; `src/anh-exif.ts` — `docExif`; `thanh-phan/HopAnh.tsx`; `man/ban-do/LopPhu.tsx` — "+ Ảnh có tọa độ"; `man/ho/KiemDem.tsx` — nút 📷 từng tài sản): đọc EXIF JPEG (giờ chụp, GPS), đặt ảnh thành ghi chú đúng vị trí, ghi thửa/hộ; ảnh không GPS báo lại; ảnh gắn từng tài sản kiểm đếm, hiện giờ chụp, tọa độ | Đã kiểm thử (`test/anh-exif.test.ts` 3, `e2e/anh-hien-truong.spec.ts`) | Không có ảnh vệ tinh lịch sử để đối chiếu thời điểm tạo lập; EXIF có thể bị sửa — chỉ là thông tin hỗ trợ |
+| **Gói tái lập phương án, sổ chi trả niêm phong** (S3, 25/12/2026; `src/goi-tai-lap.ts` — `taoGoiTaiLap`, `kiemTraGoiTaiLap`; `chi-tra.ts` — `niemPhongDot`, `niemPhongHuy`, `kiemTraSoChi`; `thanh-phan/PhuongAn.tsx` — "Gói tái lập", "Kiểm tra gói tái lập…"; `man/ho/ChiTra.tsx`): tệp `.gpmbtl` gồm bản phương án, nguyên văn bộ chính sách đã dùng, tham số tính, phiên bản phần mềm, mã băm; kiểm tra = băm gói + băm bản + tính lại từng hộ bằng bộ trong gói, chỉ rõ cột lệch. Đợt chi mới nối chuỗi băm (kể cả hủy đợt); thẻ Chi trả báo khớp / sửa / xóa / chèn | Đã kiểm thử (`test/goi-tai-lap.test.ts` 5, `e2e/tai-lap.spec.ts`) | Không có chữ ký số (người dùng bỏ) — người hiểu kỹ thuật có thể tính lại cả chuỗi; đợt chi trước 1.4.5 không có niêm phong; bản chốt trước 1.4.5 thiếu một số tham số (hạn mức đất ở, làm tròn, lựa chọn mặc định) → tính lại theo mặc định |
+| **Ước tính kinh phí GPMB từ bản đồ** (S4, 25/12/2026; `src/uoc-tinh-kinh-phi.ts` — `uocTinhKinhPhiDat`, `tongKhoanNhap`; `man/ban-do/UocTinh.tsx`; Bản đồ → Phạm vi thu hồi → "Ước tính kinh phí…"): DT thu hồi hình học × giá NQ 152/2025 (theo kỳ, gồm NQ 28/2026) theo xã chứa thửa, loại đất trên bản đồ × hệ số dự án; đất ở, TMDV, SXKD chỉ nêu khoảng của xã; loại không có giá → Thiếu căn cứ; khoản tài sản, hỗ trợ, TĐC người dùng nhập kèm căn cứ (không căn cứ không cộng, lưu theo dự án); so sánh theo từng ranh (tuyến A/B); xuất Excel | Đã kiểm thử (`test/uoc-tinh-kinh-phi.test.ts` 4, `e2e/uoc-tinh.spec.ts`) | Số tham khảo; không tự ước tính tài sản, hỗ trợ theo tỷ lệ; so sánh theo ranh tính ngay trên luồng giao diện (tuyến rất lớn có thể chậm vài giây) |
+| **So sánh hai bộ chính sách; tài liệu bàn giao vận hành** (S5, 25/12/2026; `src/so-sanh-bo.ts`; `thanh-phan/SoSanhBo.tsx`; Cài đặt chung → Gói chính sách → "So sánh hai bộ…"; docs/27): liệt kê tham số, đơn giá (theo nguồn + mã), giá đất (theo xã, loại đất / tuyến) bổ sung, bãi bỏ, thay đổi; lọc; xuất Excel. docs/27: quy trình cập nhật chính sách, khóa/mật khẩu ai giữ, phát hành, khôi phục sự cố | Đã kiểm thử (`test/so-sanh-bo.test.ts` 3, `e2e/uoc-tinh.spec.ts`) | Chỉ so dữ liệu có trong máy; không đánh giá đúng sai văn bản |
 | Ảnh nền thanh tiêu đề: tranh núi đồi, ruộng bậc thang tự vẽ (SVG); **Cài đặt chung → Giao diện**: chọn ảnh chụp riêng (thu nhỏ còn rộng 2.000 px, lưu trong cài đặt, có trong sao lưu) | Đã chạy | Không tải ảnh từ Internet |
 | Tài khoản, 4 vai trò (QD-22 — đã nhất trí): đăng nhập (màn theo mẫu người dùng gửi: ô nhập có biểu tượng, hiện/ẩn mật khẩu, hộp chế độ dữ liệu thật của máy — cục bộ / máy chủ / máy trạm, nút Cài đặt mở chế độ kết nối), tạo tài khoản quản trị lần đầu, quản lý tài khoản (tạo, đổi vai trò, khóa, đặt lại mật khẩu → buộc đổi), đổi mật khẩu; khóa nút và chặn ghi theo quyền; tài khoản chỉ xem không sửa được hồ sơ | **Đã kiểm thử** (băm mật khẩu, ma trận quyền, luôn còn quản trị, tách người gửi – người duyệt); đã chạy giao diện với 4 tài khoản (cán bộ gửi duyệt → lãnh đạo xác nhận, chốt; chỉ xem bị khóa ô nhập) | Mật khẩu băm PBKDF2-SHA256 210.000 vòng, có muối; nhập sai 5 lần chờ 30 giây. **Giới hạn:** phân quyền mức ứng dụng để phân định trách nhiệm, tránh thao tác nhầm — dữ liệu trên máy không mã hóa, người đọc được thư mục dữ liệu của Windows vẫn can thiệp được ngoài phần mềm. Quên mật khẩu quản trị duy nhất thì không đặt lại được → nên có 2 tài khoản quản trị. Tài khoản lưu theo máy, không nằm trong tệp sao lưu |
 | Nhật ký hệ thống (đăng nhập, đăng nhập sai, tài khoản, chốt / phê duyệt / hủy phương án, sao lưu, khôi phục, nhập Excel, xóa hồ sơ, dự án) có chuỗi băm SHA-256 | **Đã kiểm thử** (phát hiện sửa, xóa dòng giữa); đã chạy giao diện | Phát hiện sửa/xóa dòng ở giữa; **không** phát hiện được nếu xóa toàn bộ cơ sở dữ liệu hoặc cắt các dòng cuối. Nhật ký từng hồ sơ ghi tên người thực hiện |

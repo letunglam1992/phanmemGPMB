@@ -1,4 +1,4 @@
-# Bàn giao phiên làm việc (cập nhật 22/12/2026) — để mở phiên mới
+# Bàn giao phiên làm việc (cập nhật 25/12/2026) — để mở phiên mới
 
 Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi làm tiếp trên nhánh claude/token-saving-rules-summary-g9xh6e."*
 
@@ -6,11 +6,21 @@ Dán vào phiên mới: *"Đọc CLAUDE.md và docs/22-ban-giao-phien.md rồi l
 
 - **Nhánh làm việc**: `claude/token-saving-rules-summary-g9xh6e` = `claude/great-rubin-4x4alw` (1.3.6) + các commit 1.3.7 của phiên
   28/11/2026. Nhánh mặc định trên GitHub đã là nhánh làm việc (K-7 xong).
-- **Phiên bản trong kho**: 1.4.4 (22/12/2026: M6, M8 — mục 1k; phát hành qua kênh thử nghiệm). 1.4.3 (19/12/2026: KT-1…7, mục 1j; phát hành qua kênh thử nghiệm). 1.4.2 (10/12/2026: mở bản đồ nhanh hơn, thu gọn cột phải — mục 1i). 1.4.1 phát hành 10/12/2026 (N-12 cột phải Bản đồ mục gập, N-13 nhóm lớp). 1.4.0 phát hành 10/12/2026 (nhãn v1.4.0 — rà soát người mới N-01…N-13, mục 1i). 1.3.15 phát hành 08/12/2026 (Thông tin dự án chia 9 mục thu gọn; hộp tạo hồ sơ báo lớp lệch PL 21). 1.3.14 phát hành 08/12/2026. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
+- **Phiên bản trong kho**: 1.4.5 (25/12/2026: S1–S5 — mục 1l; phát hành qua kênh thử nghiệm). 1.4.4 (22/12/2026: M6, M8 — mục 1k). 1.4.3 (19/12/2026: KT-1…7, mục 1j; phát hành qua kênh thử nghiệm). 1.4.2 (10/12/2026: mở bản đồ nhanh hơn, thu gọn cột phải — mục 1i). 1.4.1 phát hành 10/12/2026 (N-12 cột phải Bản đồ mục gập, N-13 nhóm lớp). 1.4.0 phát hành 10/12/2026 (nhãn v1.4.0 — rà soát người mới N-01…N-13, mục 1i). 1.3.15 phát hành 08/12/2026 (Thông tin dự án chia 9 mục thu gọn; hộp tạo hồ sơ báo lớp lệch PL 21). 1.3.14 phát hành 08/12/2026. Lịch sử: 1.3.7 (5 tệp phiên bản + mục `## 1.3.7` trong `docs/nhung-thay-doi.md`). 1.3.6 không phát hành riêng —
   nội dung 1.3.6 nằm trong 1.3.7. **Đã phát hành 1.3.9 (06/12/2026)**; 1.3.8 (29/11/2026, QD-53: bỏ dùng thử, khóa hoàn toàn khi chưa kích hoạt); 1.3.7 (28/11/2026); 1.3.5 (08/11/2026). Phiên bản trong kho: 1.3.9.
 - **Kiểm thử lúc bàn giao 28/11/2026 (đã chạy, đạt hết)**: `npm run typecheck`; `npm test` (core 89, gis 80, desktop 801);
   eslint `--max-warnings=0` (src, test, e2e); Playwright toàn bộ 123 kịch bản (2 luồng); `cargo test` không chạy — Rust không đổi trong phiên
   (chỉ số phiên bản trong Cargo.toml/lock).
+
+## 1l. Phiên 25/12/2026 — S1–S5 (phiên bản 1.4.5)
+Người dùng chọn 5 mục từ đề xuất nâng cấp, bỏ mục 6 và 7. Chi tiết ở các dòng S1–S5 trong docs/09.
+- **S1 rà soát bất thường** (`bat-thuong.ts`, 4 quy tắc trong Soát phương án). Không làm quy tắc "tài sản tạo lập sau thông báo thu hồi" (người dùng bỏ).
+- **S2 ảnh hiện trường** (`anh-exif.ts`, `thanh-phan/HopAnh.tsx`): ảnh GPS thành ghi chú trên bản đồ, ảnh gắn từng tài sản kiểm đếm.
+- **S3 gói tái lập + sổ chi niêm phong** (`goi-tai-lap.ts`, `chi-tra.ts`). Không có chữ ký số (người dùng bỏ). `thamSoDuAn` của bản chốt mới lưu thêm hạn mức đất ở, làm tròn, lựa chọn mặc định, ngày thông báo, đợt thu hồi.
+- **S4 ước tính kinh phí từ bản đồ** (`uoc-tinh-kinh-phi.ts`, `man/ban-do/UocTinh.tsx`). Trường mới `DuAn.uocTinhKinhPhi` lưu các khoản người dùng nhập.
+- **S5 so sánh hai bộ chính sách** (`so-sanh-bo.ts`, `thanh-phan/SoSanhBo.tsx`) và **docs/27** bàn giao vận hành.
+- Kiểm thử mới: `test/bat-thuong`, `anh-exif`, `goi-tai-lap`, `uoc-tinh-kinh-phi`, `so-sanh-bo`; e2e `anh-hien-truong`, `tai-lap`, `uoc-tinh`.
+- Còn mở: chưa có ảnh vệ tinh lịch sử. Bản 1.4.3 và 1.4.4 vẫn là Pre-release, người dùng chuyển sang chính thức bằng tay.
 
 ## 1k. Phiên 22/12/2026 — M6 bản đồ, M8 bản sạch tự đóng gói (phiên bản 1.4.4)
 - **M6:**

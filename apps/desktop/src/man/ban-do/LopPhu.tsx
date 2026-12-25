@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChonTep } from "../../thanh-phan/ChonTep";
-import { diemTrongThua, docBangDiem, docDgn, dungThua, soSanhBanDo, type Diem, type SoSanhThua, type ThuaBanDo } from "@gpmb/gis";
+import { chieuTm, diemTrongThua, docBangDiem, docDgn, dungThua, soSanhBanDo, type Diem, type SoSanhThua, type ThuaBanDo } from "@gpmb/gis";
 import { useUngDung } from "../../ung-dung";
 import { taoId, TEN_NHOM_GHI_CHU, type DiemDoHienTrang, type DuAn, type GhiChuHienTruong, type Ho, type KetQuaDoLuu, type NhomGhiChu } from "../../mo-hinh";
 import { HopThoai, O } from "../../thanh-phan/chung";
+import { HopAnh, laTepAnh, taoTepAnh } from "../../thanh-phan/HopAnh";
+import { docCaiDatAnhNen } from "./khung-ve-chung";
+import { hienLucChup } from "../../anh-exif";
 import { Chon } from "../../thanh-phan/Chon";
 import { taiXuong } from "../../tai-xuong";
-import type { DinhKem } from "../../kho";
-import { xoaMemTep } from "../../dinh-kem-thung-rac";
-import { laAnhXemDuoc, loiTepDinhKem } from "../../thanh-phan/DinhKemHo";
 import { tenTep } from "../../ten-tep";
 import { loiSoToTep } from "./CauHinhLop";
 import { MAU_GHI_CHU } from "./KhungVe";
@@ -58,91 +58,58 @@ export function HopGhiChu(p: { dl: DuLieuBanDo; loai: "DIEM" | "DUONG"; diem: Di
   );
 }
 
-/** Ảnh hiện trường nhận được (xem trước trong phần mềm trừ HEIC). */
-export const DUOI_ANH_GHI_CHU = [".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"];
+export { DUOI_ANH_GHI_CHU } from "../../thanh-phan/HopAnh";
 
-/**
- * Ảnh của ghi chú hiện trường (0.9.27): lưu như tệp đính kèm (của hộ gắn với ghi chú; không gắn hộ → tài liệu chung của dự án,
- * nhóm "Bản đồ, trích đo"), nên có trong bản sao lưu và thùng rác tệp; ghi chú giữ mã tệp.
- */
 function HopAnhGhiChu(p: { duAn: DuAn; g: GhiChuHienTruong; hos: Ho[]; sua: boolean; doiAnh: (anh: string[]) => Promise<unknown>; dong: () => void }) {
-  const { kho, nguoiDung, ghiNhatKy, bao } = useUngDung();
-  const [ds, setDs] = useState<{ meta: DinhKem; url: string | null }[] | null>(null);
-  const [dang, setDang] = useState(false);
-  const anh = p.g.anh ?? [];
-  useEffect(() => {
-    let huy = false;
-    const urls: string[] = [];
-    void (async () => {
-      const tep = (await kho.dsDinhKem(p.duAn.id)).filter((x) => anh.includes(x.id) && !x.daXoa);
-      const out = await Promise.all(tep.map(async (meta) => {
-        const b = laAnhXemDuoc(meta.ten) ? await kho.docDinhKem(meta.id) : null;
-        const url = b ? URL.createObjectURL(new Blob([b.slice()], { type: meta.loai || "image/jpeg" })) : null;
-        if (url) urls.push(url);
-        return { meta, url };
-      }));
-      if (!huy) setDs(out);
-    })().catch(() => !huy && setDs([]));
-    return () => {
-      huy = true;
-      for (const u of urls) URL.revokeObjectURL(u);
-    };
-  }, [kho, p.duAn.id, anh.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
-  const them = async (ts: FileList) => {
-    const loi = [...ts].map((f) => (!DUOI_ANH_GHI_CHU.some((d) => f.name.toLowerCase().endsWith(d)) ? `"${f.name}": chỉ nhận ảnh ${DUOI_ANH_GHI_CHU.join(", ")}` : loiTepDinhKem(f.name, f.size))).filter(Boolean);
-    if (loi.length) return bao(`Không thêm được ảnh: ${loi.join("; ")}`, "loi");
-    setDang(true);
-    try {
-      const h = p.hos.find((x) => x.id === p.g.hoId);
-      const lo = await Promise.all([...ts].map(async (f) => ({
-        meta: { id: taoId(), hoId: h?.id ?? "", duAnId: p.duAn.id, buoc: "", ten: f.name, loai: f.type || "image/jpeg", kichThuoc: f.size, luc: new Date().toISOString(), nguoi: nguoiDung, ghiChu: `Ảnh ghi chú hiện trường: ${p.g.noiDung}`.slice(0, 300), ...(h ? {} : { nhom: "BAN_DO" }) } as DinhKem,
-        bytes: new Uint8Array(await f.arrayBuffer()),
-      })));
-      await kho.ghiLo({ dinhKem: lo });
-      await p.doiAnh([...anh, ...lo.map((x) => x.meta.id)]);
-      await ghiNhatKy("Thêm ảnh ghi chú hiện trường", `${p.duAn.ten}${h ? ` · ${h.ma} ${h.ten}` : ""}: ${p.g.noiDung} — ${lo.map((x) => x.meta.ten).join(", ")}`);
-      bao(`Đã thêm ${lo.length} ảnh`);
-    } catch (e) {
-      bao(`Không thêm được ảnh: ${(e as Error).message}`, "loi");
-    } finally {
-      setDang(false);
-    }
-  };
-  const bo = async (x: DinhKem) => {
-    if (!confirm(`Bỏ ảnh "${x.ten}" khỏi ghi chú? Tệp chuyển vào "Tệp đã xóa", khôi phục được.`)) return;
-    await xoaMemTep(kho, x, nguoiDung);
-    await p.doiAnh(anh.filter((id) => id !== x.id));
-  };
-  return (
-    <HopThoai tieuDe={`Ảnh hiện trường: ${p.g.noiDung.slice(0, 60)}`} dong={p.dong} rong={760} chan={<button className="nut" onClick={p.dong}>Đóng</button>}>
-      <p className="mo chu-nho mt-0">Ảnh lưu cùng tệp đính kèm {p.g.hoId ? "của hồ sơ hộ gắn với ghi chú" : "chung của dự án (Tài liệu, văn bản → Bản đồ, trích đo)"}; có trong bản sao lưu; tối đa 20 MB mỗi ảnh. Ảnh HEIC (iPhone): tải về mở bằng ứng dụng Ảnh.</p>
-      {p.sua && (
-        <label className={`nut nut-chinh ${dang ? "tat" : ""}`}>
-          {dang ? "Đang lưu…" : "Thêm ảnh…"}
-          <input type="file" multiple aria-label="Chọn ảnh hiện trường" accept={DUOI_ANH_GHI_CHU.join(",")} className="an" disabled={dang} onChange={(e) => { const f = e.target.files; if (f?.length) void them(f); e.target.value = ""; }} />
-        </label>
-      )}
-      {ds === null ? <div className="trong">Đang tải…</div> : !ds.length ? <div className="trong">Chưa có ảnh.</div> : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10, marginTop: 10 }}>
-          {ds.map(({ meta, url }) => (
-            <figure key={meta.id} style={{ margin: 0, border: "1px solid var(--vien)", borderRadius: 6, padding: 6 }}>
-              {url ? <img src={url} alt={meta.ten} style={{ width: "100%", height: 150, objectFit: "cover", borderRadius: 4 }} /> : <div className="trong" style={{ height: 150 }}>Không xem trước được</div>}
-              <figcaption className="chu-nho" style={{ display: "flex", gap: 4, alignItems: "center", marginTop: 4 }}>
-                <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={meta.ten}>{meta.ten}</span>
-                <button className="nut nut-chu nut-nho" onClick={async () => { const b = await kho.docDinhKem(meta.id); if (b) await taiXuong(b, meta.ten, meta.loai); }}>Tải</button>
-                {p.sua && <button className="nut nut-chu nut-nguy nut-nho" aria-label={`Bỏ ảnh ${meta.ten}`} onClick={() => void bo(meta)}>✕</button>}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      )}
-    </HopThoai>
-  );
+  const h = p.hos.find((x) => x.id === p.g.hoId);
+  return <HopAnh duAn={p.duAn} hoId={h?.id} tieuDe={`Ảnh hiện trường: ${p.g.noiDung.slice(0, 60)}`} ghiChuTep={`Ảnh ghi chú hiện trường${h ? ` (${h.ma} ${h.ten})` : ""}: ${p.g.noiDung}`} anh={p.g.anh ?? []} sua={p.sua} doiAnh={(a) => p.doiAnh(a)} dong={p.dong} moTa={`Ảnh lưu cùng tệp đính kèm ${p.g.hoId ? "của hồ sơ hộ gắn với ghi chú" : "chung của dự án (Tài liệu, văn bản → Bản đồ, trích đo)"}`} />;
 }
 
 /** Danh sách ghi chú hiện trường: lọc chưa xử lý, phóng tới, đánh dấu đã xử lý, mở hồ sơ, ảnh, xóa. */
-export function TheGhiChu(p: { duAn: DuAn; hos: Ho[]; luu: LuuBanDo; phongToi: (v: Diem[][]) => void; batCongCu: () => void }) {
-  const { quyen, di } = useUngDung();
+export function TheGhiChu(p: { duAn: DuAn; hos: Ho[]; luu: LuuBanDo; phongToi: (v: Diem[][]) => void; batCongCu: () => void; dl?: DuLieuBanDo; daLienKet?: Map<string, Ho> }) {
+  const { quyen, di, kho, nguoiDung, ghiNhatKy, bao } = useUngDung();
+  const [dangAnh, setDangAnh] = useState(false);
+  /**
+   * 1.4.5 (S2): ảnh có tọa độ GPS → mỗi ảnh một ghi chú điểm đúng vị trí chụp; điểm nằm trong thửa đã liên kết hồ sơ thì ảnh
+   * thuộc hồ sơ hộ đó. Tọa độ GPS (WGS-84) chiếu theo kinh tuyến trục, độ dịch của mục "Ảnh vệ tinh" (cùng cách đặt ảnh nền).
+   */
+  const themAnhToaDo = async (ts: FileList) => {
+    const sai = [...ts].filter((f) => !laTepAnh(f.name)).map((f) => f.name);
+    if (sai.length) return bao(`Chỉ nhận ảnh: ${sai.join(", ")}`, "loi");
+    setDangAnh(true);
+    try {
+      const c = docCaiDatAnhNen(p.duAn.id);
+      const ghi: GhiChuHienTruong[] = [], tep: Awaited<ReturnType<typeof taoTepAnh>>[] = [], khongGps: string[] = [], xa: string[] = [];
+      for (const f of [...ts]) {
+        const t0 = await taoTepAnh(f, { duAnId: p.duAn.id, nguoi: nguoiDung, ghiChu: "" });
+        const ch = t0.meta.chup;
+        if (ch?.lat === undefined) { khongGps.push(f.name); continue; }
+        const d0 = chieuTm({ lon: ch.lon!, lat: ch.lat }, { kinhTuyenTruc: c.kt, mui: c.mui });
+        const d = { x: d0.x + c.dx, y: d0.y + c.dy };
+        const pv = p.dl?.pham;
+        if (pv && (d.x < pv.minX - 2000 || d.x > pv.maxX + 2000 || d.y < pv.minY - 2000 || d.y > pv.maxY + 2000)) { xa.push(f.name); continue; }
+        const thua = p.dl ? thuaChua(p.dl, d) : undefined;
+        const h = thua ? p.daLienKet?.get(thua.ma) : undefined;
+        const noiDung = `Ảnh ${f.name}${ch.luc ? ` — chụp ${hienLucChup(ch.luc)}` : ""}${thua ? ` — thửa ${thua.soThua ?? "?"} tờ ${thua.soTo ?? "?"}` : ""}`;
+        const { nhom: _nhom, ...cuaHo } = t0.meta;
+        const ghiChuTep = `Ảnh hiện trường có tọa độ${h ? ` (${h.ma} ${h.ten})` : ""}: ${noiDung}`.slice(0, 300);
+        const meta = h ? { ...cuaHo, hoId: h.id, ghiChu: ghiChuTep } : { ...t0.meta, ghiChu: ghiChuTep };
+        tep.push({ meta, bytes: t0.bytes });
+        ghi.push({ id: taoId(), loai: "DIEM", nhom: "KHAC", noiDung, diem: [d], ...(h ? { hoId: h.id } : {}), ngay: new Date().toISOString().slice(0, 10), nguoi: nguoiDung, anh: [meta.id] });
+      }
+      if (tep.length) {
+        await kho.ghiLo({ dinhKem: tep });
+        await p.luu({ ghiChu: [...(p.duAn.banDo?.ghiChu ?? []), ...ghi] });
+        await ghiNhatKy("Thêm ảnh hiện trường có tọa độ", `${p.duAn.ten}: ${tep.length} ảnh — ${tep.map((x) => x.meta.ten).join(", ")}`);
+      }
+      const loi = [khongGps.length ? `${khongGps.length} ảnh không có tọa độ GPS (${khongGps.join(", ")}) — thêm vào ghi chú bằng nút 📷` : "", xa.length ? `${xa.length} ảnh nằm xa phạm vi bản đồ hơn 2 km (${xa.join(", ")}) — kiểm tra kinh tuyến trục, độ dịch ở mục Ảnh vệ tinh` : ""].filter(Boolean);
+      bao(`Đã đặt ${tep.length} ảnh lên bản đồ theo tọa độ chụp${loi.length ? `; ${loi.join("; ")}` : ""}`, loi.length && !tep.length ? "loi" : undefined);
+    } catch (e) {
+      bao(`Không thêm được ảnh: ${(e as Error).message}`, "loi");
+    } finally {
+      setDangAnh(false);
+    }
+  };
   const [tatCa, setTatCa] = useState(false);
   const [xemAnh, setXemAnh] = useState<string | null>(null);
   const ds = (p.duAn.banDo?.ghiChu ?? []).filter((g) => tatCa || !g.daXuLy);
@@ -151,7 +118,13 @@ export function TheGhiChu(p: { duAn: DuAn; hos: Ho[]; luu: LuuBanDo; phongToi: (
   const tong = p.duAn.banDo?.ghiChu?.length ?? 0;
   return (
     <div className="the co-dinh" aria-label="Danh sách ghi chú hiện trường">
-      <div className="the-dau"><h3>Ghi chú hiện trường</h3><span className="mo chu-nho">{ds.length}/{tong}</span><div className="phai"><button className="nut nut-nho" disabled={!sua} onClick={p.batCongCu} title="Chọn công cụ 📌 rồi bấm vị trí trên bản đồ">+ Ghi chú</button></div></div>
+      <div className="the-dau"><h3>Ghi chú hiện trường</h3><span className="mo chu-nho">{ds.length}/{tong}</span><div className="phai">
+        <label className={`nut nut-nho ${!sua || dangAnh ? "tat" : ""}`} title="Ảnh JPEG chụp bằng điện thoại có bật định vị: mỗi ảnh thành một ghi chú đúng vị trí chụp; trong thửa đã có hồ sơ thì ảnh thuộc hồ sơ đó">
+          {dangAnh ? "Đang đặt ảnh…" : "+ Ảnh có tọa độ"}
+          <input type="file" multiple accept=".jpg,.jpeg" aria-label="Chọn ảnh có tọa độ GPS" className="an" disabled={!sua || dangAnh} onChange={(e) => { const f = e.target.files; if (f?.length) void themAnhToaDo(f); e.target.value = ""; }} />
+        </label>
+        <button className="nut nut-nho" disabled={!sua} onClick={p.batCongCu} title="Chọn công cụ 📌 rồi bấm vị trí trên bản đồ">+ Ghi chú</button>
+      </div></div>
       <div className="the-than chu-nho" style={{ display: "grid", gap: 4 }}>
         <label><input type="checkbox" checked={tatCa} onChange={(e) => setTatCa(e.target.checked)} /> Hiện cả ghi chú đã xử lý</label>
         {ds.map((g) => {
