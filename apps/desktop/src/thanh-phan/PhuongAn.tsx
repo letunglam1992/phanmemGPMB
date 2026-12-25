@@ -42,6 +42,10 @@ import { Chon } from "./Chon";
 import { coDot, dsDot, tenDot, timDot } from "../dot-thu-hoi";
 import { excelSoSanhPhuongAn } from "../phuong-an";
 import { taiXuong } from "../tai-xuong";
+import { docGoiTaiLap, kiemTraGoiTaiLap, taoGoiTaiLap, type KetQuaKiemTraGoi } from "../goi-tai-lap";
+import { BO_CHINH_SACH } from "../du-lieu";
+import { PHIEN_BAN } from "../phien-ban";
+import { tenTep } from "../ten-tep";
 import { QUY_TAC_SOAT, TEN_MUC_SOAT, demSoat, soatPhuongAn, type KetQuaSoat } from "../soat-phuong-an";
 
 const dong = (x: string | null | undefined) => (x == null ? "—" : dinhDang(D(x), 0));
@@ -78,6 +82,28 @@ export function ThePhuongAn({ duAn, kq }: { duAn: DuAn; kq: { h: Ho; k: KetQuaHo
   const capNhat = async (p: PhienBanPA) => luuDuAn({ ...duAn, phuongAn: (duAn.phuongAn ?? []).map((x) => (x.id === p.id ? p : x)) }, "HUY_PA");
 
   const docMauExcel = useMauExcel();
+  // 1.4.5 (S3): gói tái lập — xuất bản đã chốt/phê duyệt kèm bộ chính sách; kiểm tra gói (tính lại bằng bộ trong gói)
+  const [kqGoi, setKqGoi] = useState<(KetQuaKiemTraGoi & { tenTep: string; ban: string }) | null>(null);
+  const xuatGoi = async (p: PhienBanPA) => {
+    setLoi("");
+    try {
+      const g = await taoGoiTaiLap(p, duAn, (k) => BO_CHINH_SACH[k], { phanMem: PHIEN_BAN, nguoi: nguoiDung });
+      if (await taiXuong(new TextEncoder().encode(JSON.stringify(g)), tenTep(`Goi-tai-lap_${duAn.ten}_PA-${p.so}.gpmbtl`), "application/json"))
+        await ghiNhatKy("Xuất gói tái lập phương án", `${duAn.ten} – bản ${p.so} (mã băm gói ${g.bam.slice(0, 12)}…)`);
+    } catch (e) {
+      setLoi((e as Error).message);
+    }
+  };
+  const kiemGoi = async (f: File) => {
+    setLoi("");
+    try {
+      const g = docGoiTaiLap(await f.text());
+      const r = await kiemTraGoiTaiLap(g, PHIEN_BAN);
+      setKqGoi({ ...r, tenTep: f.name, ban: `${g.duAn.ten} – bản ${g.phuongAn.so} "${g.phuongAn.ten}"` });
+    } catch (e) {
+      setLoi((e as Error).message);
+    }
+  };
   const xuat = async (p: PhienBanPA) => {
     setLoi("");
     const r = tinhLaiBan(chinhSach(duAnTheoBan(duAn, p)), duAn, p);
@@ -98,6 +124,10 @@ export function ThePhuongAn({ duAn, kq }: { duAn: DuAn; kq: { h: Ho; k: KetQuaHo
           <button className="nut" disabled={!ds.some((p) => p.trangThai === "DA_PHE_DUYET")} title="Phải trả, đã chi, còn lại, tiền chậm trả tạm tính theo bản đã phê duyệt" onClick={() => void xuatExcelChiTra(duAn, kq.map((x) => x.h), tyLeCham, homNayIso())}>Theo dõi chi trả (Excel)</button>
           <button className="nut" disabled={kq.length === 0} title="Kiểm tra chéo hồ sơ trước khi chốt: DT thu hồi, thửa trùng, khoản thiếu căn cứ, TĐC, ổn định đời sống…" onClick={() => setHop({ loai: "soat" })}>Soát phương án</button>
           <button className="nut" disabled={ds.length === 0} onClick={() => setHop({ loai: "so-sanh" })}>So sánh</button>
+          <label className="nut" title="Mở gói tái lập (.gpmbtl) đã xuất: kiểm tra mã băm, tính lại từng hộ bằng bộ chính sách lưu trong gói, so với số đã chốt">
+            Kiểm tra gói tái lập…
+            <input type="file" accept=".gpmbtl,.json" aria-label="Chọn gói tái lập phương án" className="an" onChange={(e) => { const f = e.target.files?.[0]; if (f) void kiemGoi(f); e.target.value = ""; }} />
+          </label>
           <button className="nut" disabled={ds.length === 0} title="Mỗi bản một dòng: nhận hồ sơ, thẩm định, tờ trình, phê duyệt, gửi QĐ, chi trả, chỉnh lý hồ sơ địa chính, bàn giao — hạn và số ngày chậm" onClick={async () => { if (await xuatTienDoThuTuc(duAn, kq.map((x) => hoHieuLuc(duAn, x.h)), homNayIso(), lich)) bao("Đã xuất tiến độ thủ tục phương án"); }}>Tiến độ thủ tục (Excel)</button>
           {quyen("CHOT_PA") && <button className="nut nut-chinh" disabled={kq.length === 0} onClick={() => setHop({ loai: "chot" })}>Chốt phương án…</button>}
         </div>
@@ -172,6 +202,7 @@ export function ThePhuongAn({ duAn, kq }: { duAn: DuAn; kq: { h: Ho; k: KetQuaHo
                   <td className="khong-xuong-dong">
                     <button className="nut nut-nho" onClick={() => setHop({ loai: "xem", p })}>Xem</button>{" "}
                     <button className="nut nut-nho" onClick={() => void xuat(p)}>Excel</button>{" "}
+                    {p.trangThai !== "DA_HUY" && <><button className="nut nut-nho" disabled={!toanVen[p.id]} title="Gói tái lập (.gpmbtl): bản phương án + nguyên văn bộ chính sách + tham số tính + phiên bản phần mềm, có mã băm — lưu hồ sơ, giao thanh tra, kiểm toán; nhiều năm sau mở lại tính lại được. Gói chứa dữ liệu cá nhân của các hộ." onClick={() => void xuatGoi(p)}>Gói tái lập</button>{" "}</>}
                     {p.trangThai === "DA_CHOT" && (
                       <>
                         {quyen("PHE_DUYET_PA") && (!p.thamDinh || !p.thamDinh.so || !p.thamDinh.ngay) && <><button className="nut nut-nho" disabled={!toanVen[p.id]} title="Ghi nhận báo cáo/văn bản thẩm định phương án (khoản 3 Điều 3 Nghị định 88/2024/NĐ-CP)" onClick={() => setHop({ loai: "tham-dinh", p })}>{p.thamDinh ? "Bổ sung thẩm định…" : "Thẩm định…"}</button>{" "}</>}
@@ -260,6 +291,19 @@ export function ThePhuongAn({ duAn, kq }: { duAn: DuAn; kq: { h: Ho; k: KetQuaHo
       )}
       {hop?.loai === "huy" && <HopHuy p={hop.p} dong={() => setHop(null)} luu={async (lyDo) => { await capNhat(huyBan(hop.p, lyDo, nguoiDung)); await ghiNhatKy("Hủy bản phương án", `${duAn.ten} – bản ${hop.p.so}: ${lyDo}`); }} />}
       {hop?.loai === "xem" && <HopXem p={hop.p} dong={() => setHop(null)} />}
+      {kqGoi && (
+        <HopThoai tieuDe="Kiểm tra gói tái lập phương án" dong={() => setKqGoi(null)} rong={820}>
+          <div data-ket-qua-goi>
+            <p className="mt-0">{kqGoi.ban} · tệp {kqGoi.tenTep} · lập bằng phiên bản {kqGoi.phanMemLap}, kiểm tra bằng {kqGoi.phanMemKiem}</p>
+            <div className={`thong-bao ${kqGoi.khop ? "thong-bao-xanh" : "thong-bao-do"}`}>
+              {kqGoi.khop ? `Khớp: gói nguyên vẹn, tính lại ${kqGoi.ho.length} hộ bằng bộ chính sách trong gói ra đúng số đã chốt.` : [!kqGoi.bamGoi && "Mã băm gói không khớp — nội dung gói đã bị sửa sau khi xuất", !kqGoi.bamPhuongAn && "Mã băm bản phương án không khớp", kqGoi.ho.some((x) => !x.khop) && `${kqGoi.ho.filter((x) => !x.khop).length} hộ tính lại khác số đã chốt`].filter(Boolean).join(". ") + "."}
+            </div>
+            <table className="bang"><thead><tr><th>Hộ</th><th className="so">Đã chốt (đ)</th><th className="so">Tính lại (đ)</th><th>Kết quả</th></tr></thead>
+              <tbody>{kqGoi.ho.map((x) => <tr key={x.ma}><td>{x.ma} – {x.ten}</td><td className="so">{dong(x.tongChot)}</td><td className="so">{x.tongTinhLai ? dong(x.tongTinhLai) : "—"}</td><td className="chu-nho">{x.khop ? <span className="nhan nhan-xanh">Khớp</span> : x.lech.length ? x.lech.map((l) => `${l.cot}: ${dong(l.chot)} → ${dong(l.tinhLai)}`).join("; ") : <span className="nhan nhan-do">Lệch / thiếu bộ chính sách</span>}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </HopThoai>
+      )}
       {hop?.loai === "so-sanh" && <HopSoSanh ds={ds} kq={kq} tenDuAn={duAn.ten} dong={() => setHop(null)} />}
     </div>
   );

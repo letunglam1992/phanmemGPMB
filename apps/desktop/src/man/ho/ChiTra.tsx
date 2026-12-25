@@ -1,11 +1,11 @@
 import { moTaQd } from "../../phuong-an";
 import { ONgay } from "../../thanh-phan/ONgay";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { D, dinhDang } from "@gpmb/core";
 import type Decimal from "decimal.js";
 import { useUngDung } from "../../ung-dung";
 import { O, ngayVN } from "../../thanh-phan/chung";
-import { TEN_HINH_THUC, tinhChiTra, type DotChi, type HinhThucChi } from "../../chi-tra";
+import { TEN_HINH_THUC, kiemTraSoChi, niemPhongDot, niemPhongHuy, tinhChiTra, type DotChi, type HinhThucChi, type KetQuaSoChi } from "../../chi-tra";
 import { taoId, type DuAn, type Ho } from "../../mo-hinh";
 import { homNayIso } from "../../trang-thai";
 import { Chon } from "../../thanh-phan/Chon";
@@ -28,6 +28,9 @@ export function TabChiTra({ h, duAn, doi }: { h: Ho; duAn: DuAn; doi: (h: Ho) =>
   const [moi, setMoi] = useState<{ ngay: string; soTien: string; hinhThuc: HinhThucChi; chungTu: string; ghiChu: string; nganHang: string }>({ ngay: homNayIso(), soTien: "", hinhThuc: "CHUYEN_KHOAN", chungTu: "", ghiChu: "", nganHang: "" });
   const [traLai, setTraLai] = useState<{ id: string; ngay: string; tienLai: string; chungTu: string } | null>(null);
   const [loi, setLoi] = useState("");
+  // 1.4.5 (S3): kiểm tra chuỗi niêm phong sổ chi
+  const [soChi, setSoChi] = useState<KetQuaSoChi | null>(null);
+  useEffect(() => { let huy = false; void kiemTraSoChi(h.chiTra).then((r) => !huy && setSoChi(r)); return () => { huy = true; }; }, [h.chiTra]);
   const datCt = (p: Partial<typeof ct>) => doi({ ...h, chiTra: { ...ct, ...p } });
 
   const them = () => {
@@ -37,7 +40,7 @@ export function TabChiTra({ h, duAn, doi }: { h: Ho; duAn: DuAn; doi: (h: Ho) =>
     if (!moi.chungTu.trim()) return setLoi("Ghi số chứng từ (phiếu chi, ủy nhiệm chi, biên bản…)");
     if (moi.hinhThuc === "GUI_NGAN_HANG" && !moi.nganHang.trim()) return setLoi("Gửi ngân hàng: ghi ngân hàng thương mại, số tài khoản tiền gửi của đơn vị (k4 Đ94)");
     const d: DotChi = { id: taoId(), ngay: moi.ngay, soTien: so, hinhThuc: moi.hinhThuc, chungTu: moi.chungTu.trim(), ghiChu: moi.ghiChu.trim() || undefined, nguoiGhi: nguoiDung, ...(moi.hinhThuc === "GUI_NGAN_HANG" ? { guiNH: { nganHang: moi.nganHang.trim() } } : {}) };
-    datCt({ dot: [...ct.dot, d] });
+    void niemPhongDot(ct, d).then((x) => datCt({ dot: [...ct.dot, x.dot], niemPhong: x.niemPhong }));
     setMoi({ ...moi, soTien: "", chungTu: "", ghiChu: "" });
   };
 
@@ -54,6 +57,11 @@ export function TabChiTra({ h, duAn, doi }: { h: Ho; duAn: DuAn; doi: (h: Ho) =>
 
   return (
     <div className="luoi">
+      {soChi && (soChi.daNiemPhong > 0 || soChi.loi.length > 0) && (
+        <div className={`thong-bao ${soChi.loi.length ? "thong-bao-do" : "thong-bao-xanh"} mb-0 chu-nho`} data-so-chi>
+          {soChi.loi.length ? <>Sổ chi trả không khớp niêm phong: {soChi.loi.join("; ")}. Đối chiếu bản sao lưu, chứng từ gốc.</> : <>Sổ chi trả: {soChi.daNiemPhong} đợt đã niêm phong, khớp{soChi.chuaNiemPhong ? ` (${soChi.chuaNiemPhong} đợt ghi trước 1.4.5 chưa niêm phong)` : ""}.</>}
+        </div>
+      )}
       <div className="luoi luoi-4">
         <div className="the the-than"><div className="mo chu-nho">Phải trả theo bản {r.ban!.so} ({moTaQd(r.ban!.pheDuyet)})</div><div className="so-mau" style={{ fontSize: 20 }}>{tien(r.phaiTra)} đ</div></div>
         <div className="the the-than"><div className="mo chu-nho">Đã chi</div><div className="so-mau" style={{ fontSize: 20 }}>{tien(r.daChi)} đ</div></div>
@@ -95,7 +103,7 @@ export function TabChiTra({ h, duAn, doi }: { h: Ho; duAn: DuAn; doi: (h: Ho) =>
                     <button className="nut nut-nho nut-nguy" title="Hủy đợt chi ghi sai (giữ lại dòng để truy vết, không tính vào số đã chi)" onClick={() => {
                       const lyDo = prompt("Lý do hủy đợt chi (bắt buộc, vd. ghi nhầm số tiền, nhầm hộ):")?.trim();
                       if (!lyDo) return;
-                      datCt({ dot: ct.dot.map((x) => (x.id === d.id ? { ...x, huy: { luc: new Date().toISOString(), nguoi: nguoiDung, lyDo } } : x)) });
+                      void niemPhongHuy(d, { luc: new Date().toISOString(), nguoi: nguoiDung, lyDo }).then((dh) => datCt({ dot: ct.dot.map((x) => (x.id === d.id ? dh : x)) }));
                     }}>Hủy</button>
                   )}
                 </td>

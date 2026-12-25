@@ -14,7 +14,7 @@
 import { D } from "@gpmb/core";
 import type Decimal from "decimal.js";
 import type { Ho } from "./mo-hinh";
-import { hoDaPheDuyet, type PhienBanPA } from "./phuong-an";
+import { hoDaPheDuyet, sha256, type PhienBanPA } from "./phuong-an";
 
 export type HinhThucChi = "TIEN_MAT" | "CHUYEN_KHOAN" | "GUI_NGAN_HANG";
 export const TEN_HINH_THUC: Record<HinhThucChi, string> = { TIEN_MAT: "Tiền mặt", CHUYEN_KHOAN: "Chuyển khoản", GUI_NGAN_HANG: "Gửi ngân hàng (không nhận / tranh chấp — k4 Đ94)" };
@@ -34,6 +34,9 @@ export interface DotChi {
    * đất nhận tiền thì ghi ngày trả, tiền lãi theo sao kê ngân hàng (trả cho người có đất, không cộng vào số phải trả).
    */
   guiNH?: { nganHang: string; traLai?: { ngay: string; tienLai: string; chungTu: string; nguoi: string } };
+  /** 1.4.5 (S3): niêm phong — mã băm của đợt trước (chuỗi chỉ ghi thêm) và của chính đợt này (niemPhongDot). */
+  bamTruoc?: string;
+  bam?: string;
 }
 
 /** Các khoản đang gửi ngân hàng chưa trả cho người có đất (k4 Đ94). */
@@ -43,6 +46,8 @@ export const dangGuiNH = (ct: Pick<ChiTraHo, "dot"> | undefined | null) => dotHi
 export const dotHieuLuc = (ct: Pick<ChiTraHo, "dot"> | undefined | null) => (ct?.dot ?? []).filter((d) => !d.huy);
 
 export interface ChiTraHo {
+  /** 1.4.5 (S3): mã băm đợt niêm phong cuối và số đợt đã niêm phong — phát hiện đợt cuối bị xóa ngoài phần mềm. */
+  niemPhong?: { bamCuoi: string; soDot: number };
   /** Ngày QĐ phê duyệt có hiệu lực (mặc định = ngày QĐ); cán bộ sửa nếu QĐ ghi hiệu lực khác. */
   ngayHieuLuc?: string;
   dot: DotChi[];
@@ -153,4 +158,54 @@ export function tinhChiTra(h: Ho, dsPA: PhienBanPA[], giaiDoan: GiaiDoanTyLe[], 
     trangThai,
     canhBao,
   };
+}
+
+/*
+ * 1.4.5 (S3) — Sổ chi trả chỉ ghi thêm, niêm phong bằng chuỗi băm: mỗi đợt chi mới mang mã băm của đợt trước; hủy đợt cũng
+ * được niêm phong. Sửa số tiền, ngày, chứng từ, xóa hay chèn đợt ngoài phần mềm (sửa tệp sao lưu, CSDL) làm chuỗi không khớp.
+ * Hạn chế: không có chữ ký số nên người hiểu kỹ thuật vẫn có thể tính lại cả chuỗi — đối chiếu thêm với bản sao lưu, chứng từ.
+ * Đợt ghi trước 1.4.5 không có mã niêm phong (không kết luận được), vẫn tính bình thường.
+ */
+const chuoiBamDot = (d: DotChi) => JSON.stringify([d.bamTruoc ?? "", d.id, d.ngay, d.soTien, d.hinhThuc, d.chungTu, d.ghiChu ?? "", d.nguoiGhi, d.guiNH?.nganHang ?? ""]);
+const chuoiBamHuy = (d: DotChi) => JSON.stringify([d.bam ?? "", d.huy?.luc, d.huy?.nguoi, d.huy?.lyDo]);
+
+/** Đợt chi mới → bản đã niêm phong + thông tin niêm phong mới của sổ. */
+export async function niemPhongDot(ct: Pick<ChiTraHo, "dot" | "niemPhong">, d: DotChi): Promise<{ dot: DotChi; niemPhong: NonNullable<ChiTraHo["niemPhong"]> }> {
+  const x: DotChi = { ...d, bamTruoc: ct.niemPhong?.bamCuoi ?? "" };
+  const bam = await sha256(chuoiBamDot(x));
+  return { dot: { ...x, bam }, niemPhong: { bamCuoi: bam, soDot: (ct.niemPhong?.soDot ?? 0) + 1 } };
+}
+
+/** Hủy đợt (giữ dòng) — niêm phong thông tin hủy. */
+export async function niemPhongHuy(d: DotChi, huy: NonNullable<DotChi["huy"]>): Promise<DotChi> {
+  const x = { ...d, huy };
+  return d.bam ? { ...x, huy: { ...huy, bam: await sha256(chuoiBamHuy(x)) } as typeof huy } : x;
+}
+
+export interface KetQuaSoChi {
+  daNiemPhong: number;
+  chuaNiemPhong: number;
+  loi: string[];
+}
+
+export async function kiemTraSoChi(ct: Pick<ChiTraHo, "dot" | "niemPhong"> | undefined | null): Promise<KetQuaSoChi> {
+  const out: KetQuaSoChi = { daNiemPhong: 0, chuaNiemPhong: 0, loi: [] };
+  let truoc = "";
+  const ten = (d: DotChi) => `đợt chi ngày ${d.ngay.split("-").reverse().join("/")} (${d.chungTu || "không số chứng từ"})`;
+  for (const d of ct?.dot ?? []) {
+    if (!d.bam) {
+      if (out.daNiemPhong) out.loi.push(`${ten(d)} không có mã niêm phong mà nằm sau đợt đã niêm phong — có thể được thêm ngoài phần mềm`);
+      else out.chuaNiemPhong++;
+      continue;
+    }
+    out.daNiemPhong++;
+    if ((d.bamTruoc ?? "") !== truoc) out.loi.push(`Chuỗi sổ chi bị đứt trước ${ten(d)} — có đợt bị xóa, chèn hoặc đổi thứ tự`);
+    if ((await sha256(chuoiBamDot(d))) !== d.bam) out.loi.push(`${ten(d)}: số tiền, ngày, chứng từ hoặc người ghi đã bị sửa sau khi ghi`);
+    const bh = (d.huy as { bam?: string } | undefined)?.bam;
+    if (d.huy && bh && (await sha256(chuoiBamHuy(d))) !== bh) out.loi.push(`${ten(d)}: thông tin hủy đã bị sửa`);
+    truoc = d.bam;
+  }
+  if (ct?.niemPhong && (ct.niemPhong.bamCuoi !== truoc || ct.niemPhong.soDot !== out.daNiemPhong)) out.loi.push(`Sổ ghi ${ct.niemPhong.soDot} đợt đã niêm phong nhưng còn ${out.daNiemPhong} — có đợt bị xóa ngoài phần mềm`);
+  if (!ct?.niemPhong && out.daNiemPhong) out.loi.push("Mất thông tin niêm phong của sổ chi");
+  return out;
 }

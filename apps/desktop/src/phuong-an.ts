@@ -78,7 +78,8 @@ export interface PhienBanPA {
   /** Lý do lập bản (bắt buộc khi điều chỉnh hộ đã có trong bản phê duyệt). */
   lyDo: string;
   boChinhSach: string;
-  thamSoDuAn: Pick<DuAn, "xa" | "giaGao" | "hanMucNN" | "heSoGiaDat"> & Pick<Partial<DuAn>, "hanMucNNLoai">;
+  /** 1.4.5 (S3): bản mới lưu thêm hạn mức đất ở, làm tròn, lựa chọn mặc định, ngày thông báo, đợt thu hồi — đủ để tính lại (goi-tai-lap.ts). */
+  thamSoDuAn: Pick<DuAn, "xa" | "giaGao" | "hanMucNN" | "heSoGiaDat"> & Pick<Partial<DuAn>, "hanMucNNLoai" | "hanMucDatO" | "lamTron" | "luaChonMacDinh" | "ngayThongBao" | "dotThuHoi">;
   ho: HoChot[];
   tong: string;
   bam: string;
@@ -170,7 +171,15 @@ export async function chotPhuongAn(
   });
   const base = {
     boChinhSach: duAn.boChinhSach,
-    thamSoDuAn: structuredClone({ xa: duAn.xa, giaGao: duAn.giaGao, hanMucNN: duAn.hanMucNN, heSoGiaDat: duAn.heSoGiaDat, ...(duAn.hanMucNNLoai ? { hanMucNNLoai: duAn.hanMucNNLoai } : {}) }),
+    thamSoDuAn: structuredClone({
+      xa: duAn.xa, giaGao: duAn.giaGao, hanMucNN: duAn.hanMucNN, heSoGiaDat: duAn.heSoGiaDat,
+      ...(duAn.hanMucNNLoai ? { hanMucNNLoai: duAn.hanMucNNLoai } : {}),
+      ...(duAn.hanMucDatO ? { hanMucDatO: duAn.hanMucDatO } : {}),
+      ...(duAn.lamTron ? { lamTron: duAn.lamTron } : {}),
+      ...(duAn.luaChonMacDinh ? { luaChonMacDinh: duAn.luaChonMacDinh } : {}),
+      ...(duAn.ngayThongBao ? { ngayThongBao: duAn.ngayThongBao } : {}),
+      ...(duAn.dotThuHoi?.length ? { dotThuHoi: duAn.dotThuHoi } : {}),
+    }),
     ho,
     tong: s(ds.reduce((a, x) => a.plus(x.k.tong.tongLamTron), D(0))),
     ...(dot ? { dotId: dot.id } : {}),
